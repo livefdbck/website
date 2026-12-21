@@ -49,6 +49,7 @@ flow:
     work: 2021-live-feedback
   - type: series
     series: feedback-systems
+    sep: false
   - type: diagram
     diagram: loop
   - type: work
