@@ -75,5 +75,5 @@ flow:
   - type: text
     text: cv
 graph_style:
-  stroke: 3
+  stroke: 2
 ---
