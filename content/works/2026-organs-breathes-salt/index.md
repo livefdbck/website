@@ -24,6 +24,7 @@ videos:
 images:
   - file: ./01.jpg
     presentation: naval-store
+    width: 105
   - file: ./02.jpg
     presentation: naval-store
   - file: ./03.jpg
