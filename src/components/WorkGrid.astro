@@ -10,7 +10,7 @@ const { works, lang, showOrder = false } = Astro.props;
 ) : (
   <ul class="grid">
     {works.map((w) => (
-      <li class="card">
+      <li class="card" data-work-id={w.id} data-work-src={w.filePath} data-private={w.data.draft ? '' : undefined}>
         <a href={url(`/works/${w.id}/`, lang)}>
           <div class="thumb">
             {w.data.cover && <Image src={w.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 25vw, 100vw" />}

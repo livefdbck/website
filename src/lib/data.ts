@@ -3,9 +3,10 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 export type Work = CollectionEntry<'works'>;
 export type Series = CollectionEntry<'series'>;
 
-/** 작품 전체: 최신 연도 먼저, 같은 해 안에서는 order 순 */
-export async function allWorks() {
-  const works = await getCollection('works', (w) => !w.data.draft);
+/** 작품 전체: 최신 연도 먼저, 같은 해 안에서는 order 순.
+ *  withPrivate 이면 비공개(draft) 작업도 넣어요 — 작업 목록·작품 페이지에서 편집하는 사람에게만 보이게 쓸 때 */
+export async function allWorks(withPrivate = false) {
+  const works = await getCollection('works', (w) => withPrivate || !w.data.draft);
   return works.sort(
     (a, b) => b.data.year - a.data.year || (a.data.order ?? 0) - (b.data.order ?? 0),
   );

@@ -5,13 +5,14 @@ import { allWorks } from '../lib/data';
 import { ui, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const works = await allWorks();
+const works = await allWorks(true); // 비공개 작업은 칸이 숨겨진 채로 들어가고, 편집할 때만 보여요
 const years = [...new Set(works.map((w) => w.data.year))];
+const publicYears = new Set(works.filter((w) => !w.data.draft).map((w) => w.data.year));
 ---
 <Base lang={lang} title={ui.works[lang]}>
   <h1 data-add-work>{ui.works[lang]}</h1>
   {years.map((y) => (
-    <section data-year={y}>
+    <section data-year={y} data-private-only={publicYears.has(y) ? undefined : ''}>
       <h2>{y}</h2>
       <WorkGrid works={works.filter((w) => w.data.year === y)} lang={lang} />
     </section>

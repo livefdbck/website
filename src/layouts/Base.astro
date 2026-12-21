@@ -3,8 +3,8 @@ import '../styles/global.css';
 import { getEntry } from 'astro:content';
 import { url, pathInfo, t, ed, designCss, type Lang } from '../lib/site';
 
-interface Props { lang: Lang; title?: string; description?: string; }
-const { lang, title, description } = Astro.props;
+interface Props { lang: Lang; title?: string; description?: string; noindex?: boolean }
+const { lang, title, description, noindex } = Astro.props;
 const about = (await getEntry('pages', 'about'))!;
 const d = about.data;
 const siteName = `${d.name?.en ?? ''} ${d.name?.ko ?? ''}`.trim();
@@ -20,6 +20,7 @@ const src = about.filePath;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title ? `${title} | ${siteName}` : siteName}</title>
     {description && <meta name="description" content={description} />}
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="alternate" hreflang="en" href={url(rest, 'en')} />
     <link rel="alternate" hreflang="ko" href={url(rest, 'ko')} />

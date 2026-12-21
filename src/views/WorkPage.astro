@@ -38,8 +38,9 @@ const editInfo = JSON.stringify({ id: work.id, series: allSeries, themes: themeL
 const src = work.filePath;
 const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId(link)}`;
 ---
-<Base lang={lang} title={t(d.title, lang)}>
-  <article data-edit={`works/${work.id}`}>
+<Base lang={lang} title={t(d.title, lang)} noindex={d.draft}>
+  <article data-edit={`works/${work.id}`} data-work-id={work.id} data-work-src={work.filePath} data-private={d.draft ? '' : undefined}>
+    {d.draft && <p class="private-badge">{lang === 'ko' ? '비공개 작업이에요. 방문자에게는 목록에 보이지 않아요.' : 'Private work — hidden from visitors.'}</p>}
     <h1 {...ed(work.filePath, 'title')}>{t(d.title, lang)}</h1>
 
     <dl class="meta" data-work-meta={editInfo} data-src-file={src}>

@@ -158,3 +158,12 @@ dl.meta .row[data-empty] { display: none; }
 .ed-metatools { font-size: 0.8rem; margin: 0.3rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; align-items: center; color: #3150b4; }
 .ed-homebox { margin: 1rem 0; padding: 0.5rem 0.7rem; border: 1px dashed #9db0e6; border-radius: 6px; }
 .ed-homebox [hidden] { display: none; }
+/* 비공개 작업: 방문자에게는 숨기고, 로그인한 편집자에게만 흐리게 보여요 */
+.card[data-private], section[data-private-only] { display: none; }
+.is-admin .card[data-private], .is-admin section[data-private-only] { display: block; }
+.is-admin .card[data-private] { opacity: 0.45; }
+.private-badge { font-size: 0.85rem; color: #e8292b; border: 1px dashed #e8292b; padding: 0.3rem 0.6rem; display: inline-block; }
+.ed-cardtools { position: absolute; top: 0.3rem; right: 0.3rem; display: flex; gap: 0.25rem; z-index: 5; }
+.card { position: relative; }
+.ed-cardtools.ed-workpage { position: static; justify-content: flex-end; margin-bottom: 0.3rem; }
+article[data-work-id] { position: relative; }

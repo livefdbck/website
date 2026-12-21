@@ -1111,6 +1111,86 @@ function addWorkButtons(token: string) {
   }
 }
 
+// ───── 작업 비공개·삭제 (작업 목록의 칸, 작품 페이지) ─────
+async function setPrivate(token: string, src: string, on: boolean) {
+  setValue(src, ['draft'], on ? true : null);
+  return saveAll(token);
+}
+async function deleteWork(token: string, id: string) {
+  status('작업을 지우는 중…');
+  try {
+    // 1) 첫 화면 스크롤에서 이 작업을 빼요
+    const HOME = 'content/pages/home.md';
+    const { sha, text } = await getFile(token, HOME);
+    const m = text.match(/^---\n([\s\S]*?)\n?---\n?([\s\S]*)$/);
+    if (m) {
+      const doc = parseDocument(m[1]);
+      const seq: any = doc.getIn(['flow'], true);
+      const before = seq?.items?.length ?? 0;
+      if (seq?.items) seq.items = seq.items.filter((it: any) => !(it?.get?.('type') === 'work' && it?.get?.('work') === id));
+      if ((seq?.items?.length ?? 0) !== before) {
+        const out = `---\n${doc.toString({ lineWidth: 0 })}---\n${m[2]}`;
+        await putFile(token, HOME, b64encode(new TextEncoder().encode(out)), `첫 화면에서 뺌: ${id}`, sha);
+      }
+    }
+    // 2) 작업 폴더의 파일(글·사진)을 모두 지워요
+    const files: any[] = await gh(token, `/contents/${encPath(`content/works/${id}`)}?ref=${BRANCH}`);
+    for (const f of files) {
+      if (f.type !== 'file') continue;
+      await gh(token, `/contents/${encPath(f.path)}`, {
+        method: 'DELETE',
+        body: JSON.stringify({ message: `작업 삭제: ${f.path}`, sha: f.sha, branch: BRANCH }),
+      });
+    }
+    status('지웠어요. 1~2분 뒤 사이트에서 사라져요.', 8000);
+    return true;
+  } catch (e: any) {
+    console.error(e);
+    status(`지우지 못했어요 (${e.message}).`, 8000);
+    return false;
+  }
+}
+const DELETE_MSG = (title: string) =>
+  `「${title}」 작업을 지울까요?\n\n글과 사진 파일이 모두 지워지고 첫 화면 스크롤에서도 빠져요. 사이트에서는 되돌릴 수 없어요. (GitHub 기록에는 남아서 필요하면 되살릴 수 있어요.)\n\n잠시 숨기기만 하려면 '비공개'를 쓰세요.`;
+function workControls(token: string, holder: HTMLElement, title: string, onDeleted: () => void) {
+  const id = holder.dataset.workId!, src = holder.dataset.workSrc!;
+  const box = h(`<span class="ed-cardtools"><button class="ed-mini" data-priv></button><button class="ed-mini" data-delw>삭제</button></span>`);
+  const priv = box.querySelector<HTMLButtonElement>('[data-priv]')!;
+  const sync = () => (priv.textContent = holder.dataset.private != null ? '공개하기' : '비공개');
+  sync();
+  priv.onclick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const on = holder.dataset.private == null;
+    if (!(await setPrivate(token, src, on))) return;
+    if (on) holder.dataset.private = '';
+    else delete holder.dataset.private;
+    sync();
+    status(on ? '비공개로 바꿨어요. 방문자에게는 1~2분 뒤 안 보여요.' : '다시 공개했어요. 1~2분 뒤 보여요.', 6000);
+  };
+  box.querySelector<HTMLButtonElement>('[data-delw]')!.onclick = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm(DELETE_MSG(title))) return;
+    if (count() && !(await saveAll(token))) return;
+    if (await deleteWork(token, id)) onDeleted();
+  };
+  return box;
+}
+function addWorkCardTools(token: string) {
+  for (const li of document.querySelectorAll<HTMLElement>('li.card[data-work-id]')) {
+    const title = li.querySelector('.t')?.textContent?.trim() ?? li.dataset.workId!;
+    li.append(workControls(token, li, title, () => li.remove()));
+  }
+  const art = document.querySelector<HTMLElement>('article[data-work-id]');
+  if (art) {
+    const title = art.querySelector('h1')?.textContent?.trim() ?? art.dataset.workId!;
+    const box = workControls(token, art, title, () => location.assign(`${SITE_BASE}/works/`));
+    box.classList.add('ed-workpage');
+    art.prepend(box);
+  }
+}
+
 // ───── 작품 페이지: 형식·시리즈·주제어 고르기, 첫 화면에 넣기 ─────
 function addWorkMetaTools(token: string) {
   const dl = document.querySelector<HTMLElement>('dl[data-work-meta]');
@@ -1224,7 +1304,7 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note, .ed-newcard, .ed-metatools').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note, .ed-newcard, .ed-metatools, .ed-cardtools').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
@@ -1268,6 +1348,7 @@ function enableEditing(token: string, on: boolean) {
   addListTools(token);
   addWorkButtons(token);
   addWorkMetaTools(token);
+  addWorkCardTools(token);
 }
 
 function addSectionButtons() {
