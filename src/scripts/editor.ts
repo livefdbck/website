@@ -1094,23 +1094,32 @@ function addWorkButtons(token: string) {
     }
     grid.append(newCard(() => y));
   }
-  const top = document.querySelector<HTMLElement>('[data-add-work]');
-  if (top) {
-    const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addwork', textContent: '＋ 다른 연도에 새 작업' });
+  // 목록에 없는 연도: 위(최근)와 아래(이전) 양쪽에 버튼
+  const yearButton = (anchor: HTMLElement, text: string, where: 'after' | 'before', guess: () => number) => {
+    const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addwork', textContent: text });
     btn.onclick = () => {
-      const y = Number(prompt('연도', String(new Date().getFullYear())));
+      const y = Number(prompt('연도', String(guess())));
       if (!y) return;
-      let sec = sections.find((x) => Number(x.dataset.year) === y);
+      let sec = [...document.querySelectorAll<HTMLElement>('section[data-year]')].find((x) => Number(x.dataset.year) === y);
       if (!sec) {
         sec = h(`<section data-year="${y}"><h2>${y}</h2><ul class="grid"></ul></section>`);
-        btn.after(sec);
+        // 연도 순서(최근이 위)에 맞는 자리에 넣어요
+        const after = [...document.querySelectorAll<HTMLElement>('section[data-year]')].find((x) => Number(x.dataset.year) < y);
+        if (after) after.before(sec);
+        else (document.querySelector('[data-add-work-bottom]') ?? btn).before(sec);
       }
       const li = newCard(() => y);
       sec.querySelector('ul.grid')!.append(li);
+      li.scrollIntoView({ block: 'center' });
       createWork(token, y, li);
     };
-    top.after(btn);
-  }
+    anchor[where](btn);
+  };
+  const years = sections.map((x) => Number(x.dataset.year));
+  const top = document.querySelector<HTMLElement>('[data-add-work]');
+  if (top) yearButton(top, '＋ 다른 연도에 새 작업', 'after', () => new Date().getFullYear());
+  const bottom = document.querySelector<HTMLElement>('[data-add-work-bottom]');
+  if (bottom) yearButton(bottom, '＋ 이전 연도에 새 작업', 'after', () => (years.length ? Math.min(...years) - 1 : new Date().getFullYear()));
 }
 
 // ───── 작업 비공개·삭제 (작업 목록의 칸, 작품 페이지) ─────

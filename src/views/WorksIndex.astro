@@ -1,20 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import WorkGrid from '../components/WorkGrid.astro';
+import { getEntry } from 'astro:content';
 import { allWorks } from '../lib/data';
-import { ui, type Lang } from '../lib/site';
+import { t, ui, ed, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const page = await getEntry('pages', 'works');
+const pageSrc = page?.filePath;
+const heading = page ? t(page.data.title, lang) : ui.works[lang];
 const works = await allWorks(true); // 비공개 작업은 칸이 숨겨진 채로 들어가고, 편집할 때만 보여요
 const years = [...new Set(works.map((w) => w.data.year))];
 const publicYears = new Set(works.filter((w) => !w.data.draft).map((w) => w.data.year));
 ---
-<Base lang={lang} title={ui.works[lang]}>
-  <h1 data-add-work>{ui.works[lang]}</h1>
+<Base lang={lang} title={heading}>
+  <h1 data-add-work {...ed(pageSrc, 'title')}>{heading}</h1>
   {years.map((y) => (
     <section data-year={y} data-private-only={publicYears.has(y) ? undefined : ''}>
-      <h2>{y}</h2>
+      <h2 {...ed(pageSrc, `year_labels.${y}`, 'plain', false)}>{page?.data.year_labels?.[String(y)] ?? y}</h2>
       <WorkGrid works={works.filter((w) => w.data.year === y)} lang={lang} />
     </section>
   ))}
+  <div data-add-work-bottom></div>
 </Base>

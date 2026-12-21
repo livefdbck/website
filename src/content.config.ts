@@ -108,6 +108,7 @@ const pages = defineCollection({
       name: bi.optional(),
       disciplines: bi.optional(),
       links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+      year_labels: z.record(z.string(), z.string()).optional(), // 작업 목록의 연도 제목 바꾸기
       bio_title: bi.optional(), // 소개 페이지 바이오 제목
       contacts: z.array(z.object({ label: z.string(), value: z.string() })).default([]), // 연락처 (소개 페이지)
       themes: z

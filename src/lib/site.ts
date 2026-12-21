@@ -31,7 +31,7 @@ export function t(v: Bi, lang: Lang): string {
 
 /** 화면에 고정으로 쓰이는 말 */
 export const ui = {
-  works: { en: 'Works', ko: '작품' },
+  works: { en: 'Works', ko: '작업' },
   about: { en: 'About', ko: '소개' },
   comingSoon: { en: 'Coming soon', ko: '작품 준비 중' },
   year: { en: 'Year', ko: '연도' },
