@@ -1134,7 +1134,17 @@ async function deleteWork(token: string, id: string) {
       }
     }
     // 2) 작업 폴더의 파일(글·사진)을 모두 지워요
-    const files: any[] = await gh(token, `/contents/${encPath(`content/works/${id}`)}?ref=${BRANCH}`);
+    let files: any[] = [];
+    try {
+      files = await gh(token, `/contents/${encPath(`content/works/${id}`)}?ref=${BRANCH}`);
+    } catch (e: any) {
+      // 404: 이미 지워진 작업이에요 (사이트가 다시 만들어지기 전이라 아직 보이는 것)
+      if (e.status === 404) {
+        status('이미 지워진 작업이에요. 1~2분 뒤 사이트에서 사라져요.', 8000);
+        return true;
+      }
+      throw e;
+    }
     for (const f of files) {
       if (f.type !== 'file') continue;
       await gh(token, `/contents/${encPath(f.path)}`, {
