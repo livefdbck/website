@@ -49,11 +49,12 @@ const works = defineCollection({
             credit: z.string().optional(),
             width: z.number().min(10).max(100).optional(), // 화면 폭 대비 % (편집 모드에서 조절)
             align: z.enum(['left', 'center', 'right']).optional(),
+            pair: z.boolean().optional(), // true 이면 앞 사진과 나란히
           }),
         )
         .default([]),
       videos: z
-        .array(z.object({ youtube: z.string().url(), presentation: z.string().optional() }))
+        .array(z.object({ youtube: z.string(), presentation: z.string().optional() }))
         .default([]),
       cover: image().optional(),
       featured: z.boolean().default(false),

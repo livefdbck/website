@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
+import ImageRows from '../components/ImageRows.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
 import { url, t, ui, ed, imageBoxStyle, youtubeId, formNames, kindNames, type Lang } from '../lib/site';
@@ -52,7 +53,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
       <section>
         <h2>{ui.presentations[lang]}</h2>
         {d.presentations.map((p) => {
-          const vids = d.videos.filter((v) => v.presentation === p.id);
+          const vids = d.videos.map((v, j) => ({ ...v, j })).filter((v) => v.presentation === p.id);
           const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => img.presentation === p.id);
           const k = kindNames[p.kind]?.[lang] ?? p.kind;
           const cap = caption(work, p.id, lang);
@@ -66,23 +67,18 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
                   {p.performers.map((x) => t(x.name, lang) + (x.role ? ` (${t(x.role, lang)})` : '')).join(', ')}
                 </p>
               )}
-              <div class="media">
+              <div class="media" data-img-block data-add-image={work.filePath} data-add-video={work.filePath} data-presentation={p.id} data-count={d.images.length} data-video-count={d.videos.length}>
                 {vids.map((v) => (
-                  <div class="video">
-                    <iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowfullscreen></iframe>
+                  <div data-video={v.j}>
+                    <div class="video">
+                      <iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowfullscreen></iframe>
+                    </div>
+                    <p class="cap small"><a href={v.youtube}><span {...ed(work.filePath, `videos.${v.j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
                   </div>
                 ))}
-                {imgs.map((img) => (
-                  <figure style={imageBoxStyle(img)} data-img={img.i} data-img-src={work.filePath}>
-                    <Image {...ed(work.filePath, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 72rem) 72rem, 100vw" />
-                    <figcaption>
-                      {img.caption ? t(img.caption, lang) : cap.title + cap.rest}
-                      {img.credit && <div>Photo: {img.credit}</div>}
-                    </figcaption>
-                  </figure>
-                ))}
+                <ImageRows images={imgs} src={work.filePath} lang={lang} alt={cap.title} autoCaption={cap.title + cap.rest} />
               </div>
             </div>
           );

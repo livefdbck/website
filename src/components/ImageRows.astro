@@ -1,0 +1,25 @@
+---
+// 사진들을 줄 단위로 보여 줍니다. pair 가 켜진 사진은 앞 사진과 나란히.
+import { Image } from 'astro:assets';
+import { ed, t, imageBoxStyle, groupRows, type Lang } from '../lib/site';
+type Img = { file: any; i: number; caption?: { ko?: string; en?: string }; credit?: string; width?: number; align?: string; pair?: boolean };
+interface Props { images: Img[]; src: string; lang: Lang; alt: string; autoCaption?: string }
+const { images, src, lang, alt, autoCaption } = Astro.props;
+const rows = groupRows(images);
+---
+<div class="imgrows" data-rows>
+  {rows.map((row) => (
+    <div class="imgrow">
+      {row.map((img) => (
+        <figure style={imageBoxStyle(img)} data-img={img.i} data-img-src={src} data-pair={img.pair ? '1' : undefined}>
+          <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : alt} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+          {img.caption ? (
+            <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}{img.credit && <div>Photo: {img.credit}</div>}</figcaption>
+          ) : autoCaption ? (
+            <figcaption>{autoCaption}{img.credit && <div>Photo: {img.credit}</div>}</figcaption>
+          ) : null}
+        </figure>
+      ))}
+    </div>
+  ))}
+</div>

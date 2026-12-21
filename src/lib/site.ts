@@ -153,5 +153,15 @@ export function imageBoxStyle(img: { width?: number; align?: string }) {
   const w = img.width ?? 100;
   const ml = img.align === 'left' ? '0' : 'auto';
   const mr = img.align === 'right' ? '0' : 'auto';
-  return `flex:0 0 ${w}%;max-width:${w}%;margin-left:${ml};margin-right:${mr}`;
+  return `flex:0 1 ${w}%;max-width:${w}%;margin-left:${ml};margin-right:${mr}`;
+}
+
+/** 사진을 줄로 묶어요: pair 가 켜진 사진은 앞 사진과 같은 줄에 나란히 놓여요. */
+export function groupRows<T extends { pair?: boolean }>(imgs: T[]): T[][] {
+  const rows: T[][] = [];
+  for (const img of imgs) {
+    if (img.pair && rows.length) rows[rows.length - 1].push(img);
+    else rows.push([img]);
+  }
+  return rows;
 }

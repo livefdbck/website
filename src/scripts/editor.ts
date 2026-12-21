@@ -63,7 +63,7 @@ const ops = new Map<string, Op[]>(); // 파일 → 바꿀 것들 (순서대로)
 const DESIGN = 'content/pages/design.md';
 
 const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', emDelimiter: '*' });
-td.keep(['span', 'font', 'u', 'mark']); // 색을 입힌 글자 등은 그대로 남김
+td.keep(['span', 'font', 'u', 'mark'] as any); // 색을 입힌 글자 등은 그대로 남김
 
 function fieldPath(el: HTMLElement): Path {
   const parts: Path = el.dataset.field!.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
@@ -124,6 +124,7 @@ async function saveAll(token: string): Promise<boolean> {
       }
     }
     ops.clear();
+    clearHistory();
     document.querySelectorAll('.ed-dirty').forEach((el) => el.classList.remove('ed-dirty'));
     refresh();
     status('저장했어요. 1~2분 뒤 사이트에 반영돼요.', 6000);
@@ -173,7 +174,92 @@ async function uploadImage(token: string, mdPath: string, file: File) {
   status('사진을 줄여서 올리는 중…');
   const bytes = await toWebp(file);
   await putFile(token, `${dir}/${name}`, b64encode(bytes), `사진 올림: ${dir}/${name}`);
-  return { name, preview: URL.createObjectURL(new Blob([bytes], { type: 'image/webp' })) };
+  return { name, preview: URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'image/webp' })) };
+}
+
+// ───────── 되돌리기 (⌘Z / ⌘⇧Z) ─────────
+// 저장하기 전까지의 바꾼 것을 되돌려요. 저장하면 기록이 비워져요.
+type Item = { el: HTMLElement; style: string | null; pair?: string | null; html?: string };
+type Snap = { ops: string; items: Item[]; root?: string | null; after?: () => void };
+const undoStack: Snap[] = [];
+const redoStack: Snap[] = [];
+const opsJson = () => JSON.stringify([...ops.entries()]);
+function snapshot(els: Iterable<HTMLElement>, o: { html?: boolean; root?: boolean; after?: () => void } = {}): Snap {
+  return {
+    ops: opsJson(),
+    items: [...els].map((el) => ({
+      el,
+      style: el.getAttribute('style'),
+      pair: el.matches('figure') ? el.getAttribute('data-pair') : undefined,
+      html: o.html ? el.innerHTML : undefined,
+    })),
+    root: o.root ? document.documentElement.getAttribute('style') : undefined,
+    after: o.after,
+  };
+}
+function applySnap(s: Snap) {
+  ops.clear();
+  for (const [k, v] of JSON.parse(s.ops)) ops.set(k, v);
+  for (const it of s.items) {
+    it.style == null ? it.el.removeAttribute('style') : it.el.setAttribute('style', it.style);
+    if (it.pair !== undefined) it.pair == null ? it.el.removeAttribute('data-pair') : it.el.setAttribute('data-pair', it.pair);
+    if (it.html !== undefined) it.el.innerHTML = it.html;
+  }
+  if (s.root !== undefined) s.root == null ? document.documentElement.removeAttribute('style') : document.documentElement.setAttribute('style', s.root);
+  s.after?.();
+  refresh();
+}
+let lastRecord = { key: '', time: 0 };
+/** 바꾸기 직전에 불러요. 같은 것을 연달아 바꾸면(색 고르기 등) 한 번으로 묶어요. */
+function record(els: Iterable<HTMLElement>, o: { html?: boolean; root?: boolean; after?: () => void; key?: string } = {}) {
+  const now = Date.now();
+  if (o.key && o.key === lastRecord.key && now - lastRecord.time < 1200) {
+    lastRecord.time = now;
+    return;
+  }
+  lastRecord = { key: o.key ?? '', time: now };
+  undoStack.push(snapshot(els, o));
+  if (undoStack.length > 200) undoStack.shift();
+  redoStack.length = 0;
+}
+function undoRedo(redo: boolean) {
+  endBurst();
+  const from = redo ? redoStack : undoStack;
+  const to = redo ? undoStack : redoStack;
+  const s = from.pop();
+  if (!s) return status(redo ? '다시 할 것이 없어요.' : '되돌릴 것이 없어요.', 2500);
+  to.push(snapshot(s.items.map((i) => i.el), { html: s.items.some((i) => i.html !== undefined), root: s.root !== undefined, after: s.after }));
+  applySnap(s);
+  lastRecord = { key: '', time: 0 };
+}
+// 글자 입력은 잠깐 멈출 때마다 한 묶음으로 기록
+let burstEl: HTMLElement | null = null;
+let burstTimer = 0;
+let stable: Snap | null = null;
+function textFocus(el: HTMLElement) {
+  endBurst();
+  stable = snapshot([el], { html: true });
+}
+function textInput(el: HTMLElement) {
+  if (burstEl !== el) {
+    endBurst();
+    if (stable && stable.items[0]?.el === el) undoStack.push(stable);
+    else undoStack.push(snapshot([el], { html: true }));
+    redoStack.length = 0;
+    burstEl = el;
+  }
+  clearTimeout(burstTimer);
+  burstTimer = window.setTimeout(endBurst, 800);
+}
+function endBurst() {
+  clearTimeout(burstTimer);
+  if (burstEl) stable = snapshot([burstEl], { html: true });
+  burstEl = null;
+}
+function clearHistory() {
+  undoStack.length = 0;
+  redoStack.length = 0;
+  stable = null;
 }
 
 // ───────── 화면 ─────────
@@ -209,6 +295,7 @@ function sameEls(el: HTMLElement) {
 }
 function setStyle(prop: string, value: unknown, css: Record<string, string>) {
   if (!target) return;
+  record(sameEls(target), { key: `style:${styleKey(target)}:${prop}` });
   for (const el of sameEls(target)) Object.assign(el.style, css);
   setValue(DESIGN, ['elements', styleKey(target), prop], value);
 }
@@ -268,6 +355,7 @@ function buildPanel() {
           setStyle('align', b.dataset.a, { textAlign: b.dataset.a! });
           break;
         case 'reset':
+          record(sameEls(target));
           for (const el of sameEls(target)) el.removeAttribute('style');
           setValue(DESIGN, ['elements', styleKey(target)], null);
           break;
@@ -292,6 +380,8 @@ function buildPanel() {
     b.onclick = () => {
       if (!target) return;
       const cmd = b.dataset.s!;
+      endBurst();
+      record([target], { html: true });
       if (cmd === 'link') {
         const href = prompt('링크 주소', 'https://');
         if (href) document.execCommand('createLink', false, href);
@@ -301,6 +391,8 @@ function buildPanel() {
   });
   panel.querySelector<HTMLInputElement>('.ed-selcolor')!.onchange = (e) => {
     if (!target) return;
+    endBurst();
+    record([target], { html: true });
     document.execCommand('styleWithCSS', false, 'true');
     document.execCommand('foreColor', false, (e.target as HTMLInputElement).value);
     document.execCommand('styleWithCSS', false, 'false');
@@ -345,6 +437,7 @@ function buildDesignPanel() {
     inp.addEventListener(inp.type === 'color' ? 'input' : 'change', () => {
       const k = inp.dataset.g!;
       const v = inp.type === 'number' ? Number(inp.value) : inp.value;
+      record([], { root: true, key: `global:${k}` });
       if (k === 'font') root.style.fontFamily = FONTS[v as keyof typeof FONTS];
       if (k === 'size') root.style.fontSize = v + 'px';
       if (k === 'color') root.style.setProperty('--fg', String(v));
@@ -358,21 +451,58 @@ function buildDesignPanel() {
 }
 
 // ───── 사진 도구 ─────
+const blockOf = (fig: HTMLElement) => fig.closest<HTMLElement>('[data-img-block]')!;
+const figsOf = (block: HTMLElement) => [...block.querySelectorAll<HTMLElement>('figure[data-img-src]')];
+/** data-pair 표시대로 사진 줄을 다시 짜요. */
+function relayout(block: HTMLElement) {
+  const containers = [...block.querySelectorAll<HTMLElement>('[data-rows]')];
+  if (!containers.length) return;
+  const rows: HTMLElement[][] = [];
+  for (const f of figsOf(block)) {
+    if (f.dataset.pair && rows.length) rows[rows.length - 1].push(f);
+    else rows.push([f]);
+  }
+  containers.forEach((c) => c.replaceChildren());
+  rows.forEach((row, k) => {
+    const div = document.createElement('div');
+    div.className = 'imgrow';
+    div.append(...row);
+    (containers.length > 1 && k > 0 ? containers[1] : containers[0]).append(div);
+  });
+  for (const f of figsOf(block)) syncPairBtn(f);
+}
+function syncPairBtn(fig: HTMLElement) {
+  const btn = fig.querySelector<HTMLButtonElement>('[data-pairbtn]');
+  if (!btn) return;
+  const isFirst = figsOf(blockOf(fig))[0] === fig;
+  btn.hidden = isFirst;
+  btn.textContent = fig.dataset.pair ? '따로 두기' : '앞 사진과 나란히';
+}
+let dragFig: HTMLElement | null = null;
+
 function addImageTools(token: string, fig: HTMLElement) {
   const tools = h(`
     <div class="ed-imgtools">
+      <span class="ed-grip" title="끌어서 순서 바꾸기">⠿</span>
       <label title="크기">크기 <input type="range" min="20" max="100" step="5"></label>
       <button data-al="left" title="왼쪽">⇤</button><button data-al="center" title="가운데">↔</button><button data-al="right" title="오른쪽">⇥</button>
-      <button data-mv="-1" title="앞으로">↑</button><button data-mv="1" title="뒤로">↓</button>
+      <button data-pairbtn></button>
       <button data-rep>바꾸기</button><button data-del title="이 사진 빼기">삭제</button>
     </div>`);
   fig.prepend(tools);
+  // 손잡이(⠿)를 잡았을 때만 끌 수 있게 (캡션 글자 선택과 겹치지 않게)
+  const grip = tools.querySelector<HTMLElement>('.ed-grip')!;
+  grip.addEventListener('pointerdown', () => (fig.draggable = true));
+  grip.addEventListener('pointerup', () => (fig.draggable = false));
+  syncPairBtn(fig);
   const range = tools.querySelector<HTMLInputElement>('input')!;
   range.value = String(Math.round(parseFloat(fig.style.maxWidth) || 100));
+  range.draggable = false;
+  range.addEventListener('dragstart', (e) => e.preventDefault());
   const src = () => fig.dataset.imgSrc!;
   const idx = () => Number(fig.dataset.img);
   const apply = (w: number, al?: string) => {
-    fig.style.flex = `0 0 ${w}%`;
+    fig.style.flex = `0 1 ${w}%`;
     fig.style.maxWidth = `${w}%`;
     if (al) {
       fig.style.marginLeft = al === 'left' ? '0' : 'auto';
@@ -380,21 +510,32 @@ function addImageTools(token: string, fig: HTMLElement) {
     }
   };
   range.oninput = () => {
+    record([fig], { key: `w:${src()}:${idx()}` });
     apply(Number(range.value));
     setValue(src(), ['images', idx(), 'width'], Number(range.value) === 100 ? null : Number(range.value));
   };
   tools.querySelectorAll<HTMLButtonElement>('[data-al]').forEach((b) => {
     b.onclick = () => {
+      record([fig]);
       apply(Number(range.value), b.dataset.al);
       setValue(src(), ['images', idx(), 'align'], b.dataset.al === 'center' ? null : b.dataset.al);
     };
   });
+  tools.querySelector<HTMLButtonElement>('[data-pairbtn]')!.onclick = () => {
+    const block = blockOf(fig);
+    record(figsOf(block), { after: () => relayout(block) });
+    if (fig.dataset.pair) delete fig.dataset.pair;
+    else fig.dataset.pair = '1';
+    setValue(src(), ['images', idx(), 'pair'], fig.dataset.pair ? true : null);
+    relayout(block);
+  };
   tools.querySelector<HTMLButtonElement>('[data-rep]')!.onclick = async () => {
     const img = fig.querySelector('img')!;
     const file = await pickFile();
     if (!file) return;
     try {
       const { name, preview } = await uploadImage(token, src(), file);
+      record([fig], { html: false });
       img.srcset = '';
       img.src = preview;
       setValue(src(), ['images', idx(), 'file'], name);
@@ -404,32 +545,117 @@ function addImageTools(token: string, fig: HTMLElement) {
       status(`사진을 올리지 못했어요 (${err.message}).`, 8000);
     }
   };
-  tools.querySelectorAll<HTMLButtonElement>('[data-mv]').forEach((b) => {
-    b.onclick = async () => {
-      const from = idx();
-      const to = from + Number(b.dataset.mv);
-      const total = Number(document.querySelector<HTMLElement>(`[data-add-image="${src()}"]`)?.dataset.count ?? 999);
-      if (to < 0 || to >= total) return;
-      const other = document.querySelector<HTMLElement>(`figure[data-img-src="${src()}"][data-img="${to}"]`);
-      if (!(await structural(token, src(), { t: 'move', arr: ['images'], from, to }))) return;
-      renumber(src(), (i) => (i === from ? to : i === to ? from : i));
-      if (other) {
-        // 화면에서도 두 사진 자리를 바꿔요
-        const mark = document.createComment('');
-        fig.replaceWith(mark);
-        other.replaceWith(fig);
-        mark.replaceWith(other);
-      } else status('순서를 바꿨어요. 1~2분 뒤 새로 고치면 보여요.', 6000);
-    };
-  });
   tools.querySelector<HTMLButtonElement>('[data-del]')!.onclick = async () => {
     if (!confirm('이 사진을 작품에서 뺄까요? (사진 파일은 저장소에 남아요)')) return;
     const i = idx();
+    const block = blockOf(fig);
     if (!(await structural(token, src(), { t: 'del', arr: ['images'], index: i }))) return;
     fig.remove();
     renumber(src(), (n) => (n > i ? n - 1 : n));
     document.querySelectorAll<HTMLElement>(`[data-add-image="${src()}"]`).forEach((b) => (b.dataset.count = String(Number(b.dataset.count) - 1)));
+    relayout(block);
   };
+
+  // 끌어서 순서 바꾸기: 다른 사진 위에 놓으면 그 자리(같은 줄)로 가요
+  fig.addEventListener('dragstart', (e) => {
+    dragFig = fig;
+    fig.classList.add('ed-dragging');
+    e.dataTransfer?.setData('text/plain', '');
+  });
+  fig.addEventListener('dragend', () => {
+    fig.draggable = false;
+    fig.classList.remove('ed-dragging');
+    document.querySelectorAll('.ed-drop-before, .ed-drop-after').forEach((x) => x.classList.remove('ed-drop-before', 'ed-drop-after'));
+    dragFig = null;
+  });
+  fig.addEventListener('dragover', (e) => {
+    if (!dragFig || dragFig === fig || blockOf(dragFig) !== blockOf(fig)) return;
+    e.preventDefault();
+    const r = fig.getBoundingClientRect();
+    const after = e.clientX > r.left + r.width / 2;
+    fig.classList.toggle('ed-drop-after', after);
+    fig.classList.toggle('ed-drop-before', !after);
+  });
+  fig.addEventListener('dragleave', () => fig.classList.remove('ed-drop-before', 'ed-drop-after'));
+  fig.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    const moving = dragFig;
+    const after = fig.classList.contains('ed-drop-after');
+    fig.classList.remove('ed-drop-before', 'ed-drop-after');
+    if (!moving || moving === fig) return;
+    // 순서를 바꾸기 전에 지금까지 고친 것을 먼저 저장해요 (번호가 섞이지 않게)
+    if (count() && !(await saveAll(token))) return;
+    const block = blockOf(fig);
+    const s = moving.dataset.imgSrc!;
+    const before = figsOf(block).map((f) => ({ f, pair: f.dataset.pair ?? null }));
+    // 화면에서 옮기기: 놓은 사진과 같은 줄로
+    if (after) fig.after(moving);
+    else fig.before(moving);
+    // 새 순서대로 번호 매기기 (이 묶음 안의 번호들만 서로 바뀜)
+    const oldIdx = before.map((b) => Number(b.f.dataset.img));
+    const sorted = [...oldIdx].sort((a, b) => a - b);
+    const newOrder = figsOf(block);
+    const map = new Map<number, number>();
+    newOrder.forEach((f, k) => map.set(Number(f.dataset.img), sorted[k]));
+    // 같은 줄 정보 다시 계산
+    for (const f of newOrder) {
+      const row = f.parentElement!;
+      const first = row.querySelector('figure') === f;
+      if (first) delete f.dataset.pair;
+      else f.dataset.pair = '1';
+    }
+    // 저장할 것: 사진 목록을 새 순서로 다시 쓰고, 나란히 표시를 맞춤
+    const from = Number(moving.dataset.img);
+    const to = map.get(from)!;
+    ops.set(s, [...(ops.get(s) ?? []), { t: 'move', arr: ['images'], from, to }]);
+    renumber(s, (i) => (i === from ? to : from < to && i > from && i <= to ? i - 1 : to < from && i >= to && i < from ? i + 1 : i));
+    for (const f of newOrder) setValue(s, ['images', Number(f.dataset.img), 'pair'], f.dataset.pair ? true : null);
+    relayout(block);
+    await saveAll(token);
+  });
+}
+
+// ───── 영상 (유튜브) ─────
+function addVideoTools(token: string) {
+  for (const v of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    const span = v.querySelector<HTMLElement>('[data-field^="videos."]');
+    if (!span) continue;
+    const src = span.dataset.src!;
+    const del = h(`<button class="ed-mini" title="이 영상 빼기">×</button>`);
+    del.onclick = async () => {
+      if (!confirm('이 영상을 작품에서 뺄까요?')) return;
+      const n = Number(v.dataset.video);
+      if (!(await structural(token, src, { t: 'del', arr: ['videos'], index: n }))) return;
+      v.remove();
+      for (const el of document.querySelectorAll<HTMLElement>(`[data-src="${src}"][data-field^="videos."]`)) {
+        el.dataset.field = el.dataset.field!.replace(/^videos\.(\d+)/, (_, k) => `videos.${Number(k) > n ? Number(k) - 1 : k}`);
+        const holder = el.closest<HTMLElement>('[data-video]');
+        if (holder) holder.dataset.video = el.dataset.field!.split('.')[1];
+      }
+      document.querySelectorAll<HTMLElement>(`[data-add-video="${src}"]`).forEach((b) => (b.dataset.videoCount = String(Number(b.dataset.videoCount) - 1)));
+    };
+    span.closest('a')!.after(del);
+    span.addEventListener('input', () => span.closest('a')!.setAttribute('href', span.innerText.trim()));
+  }
+  for (const block of document.querySelectorAll<HTMLElement>('[data-add-video]')) {
+    const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg', textContent: '＋ 영상 추가' });
+    btn.onclick = async () => {
+      const link = prompt('유튜브 주소 (예: https://youtu.be/…)');
+      if (!link) return;
+      const src = block.dataset.addVideo!;
+      const n = Number(block.dataset.videoCount ?? 0);
+      const item: Record<string, string> = { youtube: link.trim() };
+      if (block.dataset.presentation) item.presentation = block.dataset.presentation;
+      setValue(src, ['videos', n], item);
+      if (await saveAll(token)) {
+        document.querySelectorAll<HTMLElement>(`[data-add-video="${src}"]`).forEach((b) => (b.dataset.videoCount = String(n + 1)));
+        const p = h(`<p class="cap" data-video="${n}">${lang === 'ko' ? '영상 기록' : 'Video documentation'}: <a href="${item.youtube}">${item.youtube.replace(/</g, '&lt;')}</a></p>`);
+        btn.before(p);
+        status('영상을 추가했어요. 1~2분 뒤 사이트에 반영돼요.', 6000);
+      }
+    };
+    block.append(btn);
+  }
 }
 
 // ───── 머리글 링크 ─────
@@ -488,8 +714,14 @@ function enableEditing(token: string, on: boolean) {
     if (el.dataset.kind === 'image') continue;
     if (on) {
       el.contentEditable = el.dataset.kind === 'md' ? 'true' : 'plaintext-only';
-      el.oninput = () => mark(el);
-      el.onfocus = () => showPanelFor(el);
+      el.oninput = () => {
+        textInput(el);
+        mark(el);
+      };
+      el.onfocus = () => {
+        textFocus(el);
+        showPanelFor(el);
+      };
       // 링크 안의 글자를 누르면 이동하지 않고 고치게
       el.closest('a')?.addEventListener('click', blockLink);
     } else {
@@ -500,8 +732,10 @@ function enableEditing(token: string, on: boolean) {
     }
   }
   document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini').forEach((b) => b.remove());
+  document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
+  addVideoTools(token);
   document.querySelectorAll<HTMLElement>('figure[data-img-src]').forEach((f) => addImageTools(token, f));
   for (const block of document.querySelectorAll<HTMLElement>('[data-add-image]')) {
     const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg', textContent: '＋ 사진 추가' });
@@ -520,9 +754,11 @@ function enableEditing(token: string, on: boolean) {
           const fig = document.createElement('figure');
           fig.dataset.img = String(idx);
           fig.dataset.imgSrc = src;
+          const containers = block.querySelectorAll<HTMLElement>('[data-rows]');
+          (containers[containers.length - 1] ?? block).append(fig);
           fig.innerHTML = `<img src="${preview}" alt="" data-src="${src}" data-field="images.${idx}.file" data-kind="image">`;
-          (block.querySelector('[data-imgs-for]') ?? block).append(fig);
           addImageTools(token, fig);
+          relayout(block);
         }
       } catch (err: any) {
         status(`사진을 올리지 못했어요 (${err.message}).`, 8000);
@@ -579,6 +815,19 @@ export function startEditor(token: string) {
     localStorage.removeItem('sveltia-cms.user');
     location.reload();
   };
+  document.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('editing')) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      undoRedo(e.shiftKey);
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      undoRedo(true);
+    } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveAll(token);
+    }
+  });
   window.addEventListener('beforeunload', (e) => {
     if (count()) e.preventDefault();
   });

@@ -103,10 +103,11 @@ figure.ref { max-width: 40rem; margin: 2.5rem auto; }
 .ed-login form { background: #fff; padding: 1.5rem; max-width: 24rem; width: calc(100% - 2rem); border-radius: 6px; display: grid; gap: 0.6rem; }
 .ed-login input { font: inherit; padding: 0.45rem; border: 1px solid #ccc; border-radius: 3px; }
 .ed-login p { margin: 0; font-size: 0.85rem; color: #555; }
-.imgs { display: flex; flex-wrap: wrap; margin: 0 -0.5rem; }
-.imgs > figure { padding: 0 0.5rem; box-sizing: border-box; margin-top: 1.5rem; }
-.wblock .imgs:first-child > figure { margin-top: 0; }
-.imgs > figure img { width: auto; max-width: 100%; max-height: 85vh; margin: 0 auto; display: block; }
+.imgrow { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; }
+.wblock > .imgrows:first-child > .imgrow:first-child { margin-top: 0; }
+.imgrow > figure { margin: 0; min-width: 0; }
+.imgrow > figure img { width: auto; max-width: 100%; max-height: 85vh; margin: 0 auto; display: block; }
+.imgrow:has(> figure + figure) > figure img { max-height: none; }
 .ed-panel { position: fixed; left: 50%; bottom: 4.2rem; transform: translateX(-50%); z-index: 55; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 0.5rem 0.75rem; font-size: 0.8rem; display: grid; gap: 0.4rem; max-width: calc(100vw - 2rem); }
 .ed-panel[hidden] { display: none; }
 .ed-panel .ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
@@ -121,3 +122,8 @@ figure.ref { max-width: 40rem; margin: 2.5rem auto; }
 .editing figure[data-img-src] { position: relative; outline: 1px dashed #9db0e6; outline-offset: -1px; }
 .editing figure[data-img-src]:hover .ed-imgtools { opacity: 1; }
 .ed-mini { margin-left: 0.3rem; padding: 0 0.35rem; font-size: 0.7rem; }
+.ed-grip { cursor: grab; font-size: 1rem; padding: 0 0.2rem; user-select: none; }
+.ed-dragging { opacity: 0.4; }
+.ed-drop-before { box-shadow: -4px 0 0 #3150b4; }
+.ed-drop-after { box-shadow: 4px 0 0 #3150b4; }
+.ed-imgtools [hidden] { display: none; }

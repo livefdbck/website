@@ -1,41 +1,31 @@
 ---
 // 첫 화면(포트폴리오 형식)에서 작품 하나를 보여 주는 블록: 사진 → 캡션 → 영상 링크 → 설명 → 나머지 사진
-import { Image } from 'astro:assets';
 import Prose from './Prose.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
-import { url, t, ui, ed, imageBoxStyle, type Lang } from '../lib/site';
+import { url, t, ui, ed, groupRows, type Lang } from '../lib/site';
+import ImageRows from './ImageRows.astro';
 interface Props { work: Work; lang: Lang; presentation?: string }
 const { work, lang, presentation } = Astro.props;
 const d = work.data;
 const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => !presentation || img.presentation === presentation);
 const src = work.filePath;
-const vids = presentation ? d.videos.filter((v) => v.presentation === presentation) : d.videos;
+const vids = d.videos.map((v, j) => ({ ...v, j })).filter((v) => !presentation || v.presentation === presentation);
 const cap = caption(work, presentation ?? imgs[0]?.presentation, lang);
-const [first, ...rest] = imgs;
+const rows = groupRows(imgs);
+const top = rows[0] ?? [];
+const rest = rows.slice(1).flat();
+const first = top[0];
 const anchor = presentation ? `${work.id}-${presentation}` : work.id;
 ---
-<article class="wblock" id={anchor} data-edit={`works/${work.id}`} data-add-image={src} data-presentation={presentation ?? imgs[0]?.presentation ?? ''} data-count={d.images.length}>
-  {first && (
-    <div class="imgs">
-      <figure style={imageBoxStyle(first)} data-img={first.i} data-img-src={src}>
-        <Image {...ed(src, `images.${first.i}.file`, 'image', false)} src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
-      </figure>
-    </div>
-  )}
+<article class="wblock" id={anchor} data-edit={`works/${work.id}`} data-img-block data-add-image={src} data-presentation={presentation ?? imgs[0]?.presentation ?? ''} data-count={d.images.length} data-add-video={src} data-video-count={d.videos.length}>
+  {top.length > 0 && <ImageRows images={top.map((x, k) => (k === 0 ? { ...x, caption: undefined } : x))} src={src} lang={lang} alt={cap.title} />}
   <p class="cap">
     {first?.caption ? <span {...ed(src, `images.${first.i}.caption`)}>{t(first.caption, lang)}</span> : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
   </p>
   {vids.map((v) => (
-    <p class="cap">{ui.video[lang]}: <a href={v.youtube}>{v.youtube}</a></p>
+    <p class="cap" data-video={v.j}>{ui.video[lang]}: <a href={v.youtube}><span {...ed(src, `videos.${v.j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
   ))}
   {!presentation && <Prose text={work.data.text} lang={lang} src={src} />}
-  <div class="imgs" data-imgs-for={src}>
-    {rest.map((img) => (
-      <figure style={imageBoxStyle(img)} data-img={img.i} data-img-src={src}>
-        <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
-        {img.caption && <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}</figcaption>}
-      </figure>
-    ))}
-  </div>
+  <ImageRows images={rest} src={src} lang={lang} alt={cap.title} />
 </article>
