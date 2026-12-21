@@ -25,6 +25,7 @@ images:
   - file: ./02.jpg
     presentation: sfx-seoul
     pair: true
+    gap: 4
   - file: ./03.jpg
     presentation: sfx-seoul
 cover: ./01.jpg
