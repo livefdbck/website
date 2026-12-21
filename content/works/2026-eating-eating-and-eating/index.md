@@ -18,12 +18,12 @@ videos:
   - youtube: https://youtu.be/Bc8hn5_4mSo
     presentation: sfx-seoul
 images:
-  - file: ./02.jpg
-    presentation: sfx-seoul
   - file: ./01.jpg
     presentation: sfx-seoul
     caption: { ko: "〈먹고, 먹고, 또 먹고 & 소화불량〉, 2026, 사운드 조각, 직접 만든 호흡 피드백 장치(라텍스 풍선, 색소폰 리드, 입안 드럼 마이크), 라이브 퍼포먼스. 사운드 이펙트 서울 2026, 얼트스페이스루프, 서울", en: "Eating, Eating, and Eating & Dyspepsia, 2026, Sound sculptures, custom breath-feedback apparatuses (latex balloon, saxophone reed, intra-oral drum microphone), live performance. Presented at Sound Effects Seoul 2026, ALT SPACE LOOP, Seoul" }
     align: left
+  - file: ./02.jpg
+    presentation: sfx-seoul
   - file: ./03.jpg
     presentation: sfx-seoul
 cover: ./01.jpg
