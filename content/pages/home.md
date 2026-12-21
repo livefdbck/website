@@ -76,4 +76,5 @@ flow:
     text: cv
 graph_style:
   stroke: 2
+  label_size: 23
 ---
