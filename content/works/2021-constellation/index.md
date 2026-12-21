@@ -2,7 +2,7 @@
 title: { ko: 기라성, en: Constellation }
 year: 2021
 theme: balance
-forms: [installation, sound]
+forms: [ installation, sound ]
 materials:
   ko: 스피커, 금속 막대, 키네틱 조명
   en: speakers, metal rods, kinetic lighting
@@ -19,5 +19,6 @@ videos:
 images:
   - file: ./01.jpg
     presentation: hangaram
+    width: 104
 cover: ./01.jpg
 ---
