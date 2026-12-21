@@ -2,5 +2,5 @@
 # 사이트 디자인. 편집 모드의 '사이트 디자인'과 글자 꾸미기 상자에서 바뀌어요.
 title: { ko: 디자인, en: Design }
 global: {}
-elements: {}
+elements: { content/pages/statement.md#title: { size: 19 } }
 ---
