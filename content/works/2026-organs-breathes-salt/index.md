@@ -3,7 +3,7 @@ title:
   ko: "Organs, Breathes, Salt"
   en: "Organs, Breathes, Salt"
 year: 2026
-forms: [installation, sound, performance]
+forms: [ installation, sound, performance ]
 materials:
   ko: 버려진 부표, 돛, 스피커, 마이크, 멀티채널 사운드 시스템 등
   en: abandoned buoys, sails, speakers, microphones, multi-channel sound system
@@ -32,6 +32,7 @@ images:
   - file: ./04.jpg
     presentation: naval-store
     caption: { ko: "퍼포먼스: 세이지 피빗", en: "Performed by Sage Pbbbt" }
+    pair: true
 cover: ./01.jpg
 recent: true
 text:
