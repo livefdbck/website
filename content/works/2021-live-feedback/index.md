@@ -2,7 +2,7 @@
 title: { ko: 라이브 피드백, en: Live Feedback }
 year: 2021
 series: video-feedback
-forms: [installation, video]
+forms: [ installation, video ]
 materials:
   ko: 스마트폰, 프로젝터, 라이브 방송 시스템 등
   en: Smartphone, projector, live broadcasting system
@@ -16,5 +16,6 @@ presentations:
 images:
   - file: ./01.jpg
     presentation: oci
+    width: 105
 cover: ./01.jpg
 ---
