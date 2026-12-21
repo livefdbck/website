@@ -23,5 +23,6 @@ videos:
 images:
   - file: ./install-01.jpg
     presentation: gmoma
+    width: 105
 cover: ./install-01.jpg
 ---
