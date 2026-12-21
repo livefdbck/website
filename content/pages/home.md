@@ -91,16 +91,16 @@ loop_diagram:
   input:
     radius: 0.97
     angle: 174
-    color: "#000000"
-    bg: "#ffdbdb"
+    color: "#ffffff"
+    bg: "#000000"
   output:
     angle: 121
     radius: 0.95
-    bg: "#00ff00"
+    bg: "#000000"
   medium:
     radius: 0.2
     angle: 315
-    bg: "#0000ff"
+    bg: "#000000"
   upright: true
   tag_bg: "#000000"
   direction: -1
