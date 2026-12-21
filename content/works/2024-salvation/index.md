@@ -21,12 +21,12 @@ videos:
   - youtube: https://youtu.be/T8h8b_NZDcg
     presentation: b39
 images:
+  - file: ./install-02.jpg
+    presentation: b39
   - file: ./install-01.jpg
     presentation: b39
     width: 55
     align: right
-  - file: ./install-02.jpg
-    presentation: b39
     pair: true
 cover: ./install-02.jpg
 ---
