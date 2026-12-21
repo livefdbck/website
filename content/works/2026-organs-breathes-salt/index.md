@@ -34,6 +34,7 @@ images:
     presentation: naval-store
     caption: { ko: "퍼포먼스: 세이지 피빗", en: "Performed by Sage Pbbbt" }
     pair: true
+    gap: 4
 cover: ./01.jpg
 recent: true
 text:
