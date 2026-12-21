@@ -90,7 +90,8 @@ loop_diagram:
     angle: 121
     radius: 0.95
   medium:
-    radius: 0.79
+    radius: 0.2
+    angle: 315
   upright: true
   tag_bg: "#000000"
   direction: -1
