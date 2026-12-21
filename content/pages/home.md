@@ -81,4 +81,17 @@ graph_style:
   label_size: 23
 research_diagram:
   font_size: 15
+loop_diagram:
+  font_size: 14
+  input:
+    radius: 0.97
+    angle: 174
+  output:
+    angle: 121
+    radius: 0.95
+  medium:
+    radius: 0.79
+  upright: true
+  tag_bg: "#000000"
+  direction: -1
 ---
