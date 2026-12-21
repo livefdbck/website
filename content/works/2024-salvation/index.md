@@ -5,8 +5,8 @@ title:
 year: 2024
 series: ecdysis-and-atonement
 theme: transformation
-related_themes: [eternity]   # 예시로 넣은 값. 확인 후 고치세요
-forms: [sculpture, installation, sound]
+related_themes: [ eternity ] # 예시로 넣은 값. 확인 후 고치세요
+forms: [ sculpture, installation, sound ]
 materials:
   ko: 트랜스듀서, 실리콘, 전자부품, 멀티채널 사운드 시스템
   en: transducers, silicone, electronics, multi-channel sound system
@@ -23,7 +23,10 @@ videos:
 images:
   - file: ./install-01.jpg
     presentation: b39
+    width: 55
+    align: right
   - file: ./install-02.jpg
     presentation: b39
+    pair: true
 cover: ./install-02.jpg
 ---
