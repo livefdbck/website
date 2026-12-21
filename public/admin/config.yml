@@ -1,0 +1,458 @@
+# 관리자 화면 설정 (Sveltia CMS)
+# 여기서 고치면 GitHub 저장소의 content/ 파일이 바뀌고, 1~2분 뒤 사이트에 반영됩니다.
+backend:
+  name: github
+  repo: livefdbck/website
+  branch: main
+  auth_methods: [token]   # GitHub 토큰으로 로그인 (따로 가입할 서비스 없음)
+  commit_messages:
+    create: "추가: {{collection}} {{slug}}"
+    update: "수정: {{collection}} {{slug}}"
+    delete: "삭제: {{collection}} {{slug}}"
+    uploadMedia: "사진 올림: {{path}}"
+    deleteMedia: "사진 삭제: {{path}}"
+
+site_url: https://livefdbck.github.io/website/
+display_url: https://livefdbck.github.io/website/
+
+# 사진은 각 작품 폴더 안에 저장
+media_folder: content/media
+media_libraries:
+  default:
+    config:
+      max_file_size: 20000000          # 20MB까지 올릴 수 있음
+      slugify_filename: true
+      transformations:
+        raster_image:                   # 올릴 때 자동으로 줄여서 WebP로 저장
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ───────────── 작품 ─────────────
+  - name: works
+    label: 작품
+    label_singular: 작품
+    description: 작품 하나 = 폴더 하나. 사진은 그 폴더에 함께 저장돼요.
+    folder: content/works
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    create: true
+    delete: true
+    identifier_field: title.en
+    slug: "{{fields.year}}-{{fields.title.en}}"
+    summary: "{{year}} · {{title.ko}} {{title.en}}"
+    sortable_fields: [year, title.en]
+    view_groups:
+      - { label: 연도, field: year }
+    view_filters:
+      - { label: 숨긴 작품, field: draft, pattern: true }
+      - { label: 최근 프로젝트, field: recent, pattern: true }
+    preview_path: "works/{{slug}}/"
+    fields:
+      - label: 제목
+        name: title
+        widget: object
+        fields:
+          - { label: 한국어, name: ko, widget: string, required: false }
+          - { label: English, name: en, widget: string }
+      - { label: 연도, name: year, widget: number, value_type: int }
+      - label: 숨기기
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: 켜면 사이트에 안 보여요. 준비 중인 작품을 미리 적어 둘 때 쓰세요.
+      - label: 최근 프로젝트
+        name: recent
+        widget: boolean
+        default: false
+        required: false
+      - label: 속한 시리즈·묶음
+        name: series
+        widget: relation
+        collection: series
+        value_field: "{{slug}}"
+        display_fields: ["{{title.ko}} {{title.en}}"]
+        search_fields: [title.ko, title.en]
+        required: false
+      - label: 연작 안 순서
+        name: order
+        widget: number
+        value_type: int
+        required: false
+      - label: 주된 주제어
+        name: theme
+        widget: select
+        required: false
+        options:
+          - { label: 균형 BALANCE, value: balance }
+          - { label: 변형 TRANSFORMATION, value: transformation }
+          - { label: 영원 ETERNITY, value: eternity }
+      - label: 얽힌 주제어
+        name: related_themes
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: 균형 BALANCE, value: balance }
+          - { label: 변형 TRANSFORMATION, value: transformation }
+          - { label: 영원 ETERNITY, value: eternity }
+      - label: 형식
+        name: forms
+        widget: select
+        multiple: true
+        options:
+          - { label: 사운드, value: sound }
+          - { label: 조각, value: sculpture }
+          - { label: 설치, value: installation }
+          - { label: 퍼포먼스, value: performance }
+          - { label: 영상, value: video }
+      - label: 재료
+        name: materials
+        widget: object
+        fields:
+          - { label: 한국어, name: ko, widget: string, required: false }
+          - { label: English, name: en, widget: string, required: false }
+      - label: 크기
+        name: dimensions
+        widget: object
+        required: false
+        fields:
+          - { label: 한국어, name: ko, widget: string, required: false }
+          - { label: English, name: en, widget: string, required: false }
+      - label: 길이 (영상·퍼포먼스)
+        name: duration
+        widget: object
+        required: false
+        fields:
+          - { label: 한국어, name: ko, widget: string, required: false }
+          - { label: English, name: en, widget: string, required: false }
+      - label: 대표 사진
+        name: cover
+        widget: image
+        required: false
+        hint: 작품 목록에 보이는 사진이에요.
+      - label: 발표 이력
+        name: presentations
+        widget: list
+        required: false
+        summary: "{{fields.year}} · {{fields.kind}} · {{fields.venue.ko}} {{fields.venue.en}}"
+        fields:
+          - { label: "짧은 이름 (사진·영상과 연결용, 영문)", name: id, widget: string }
+          - { label: 연도, name: year, widget: number, value_type: int }
+          - label: 형식
+            name: kind
+            widget: select
+            options:
+              - { label: 설치, value: installation }
+              - { label: 퍼포먼스, value: performance }
+              - { label: 전시, value: exhibition }
+          - label: 전시명·공연명
+            name: title
+            widget: object
+            required: false
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 장소
+            name: venue
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 도시
+            name: city
+            widget: object
+            required: false
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 퍼포머
+            name: performers
+            widget: list
+            required: false
+            summary: "{{fields.name.ko}} {{fields.name.en}}"
+            fields:
+              - label: 이름
+                name: name
+                widget: object
+                fields:
+                  - { label: 한국어, name: ko, widget: string, required: false }
+                  - { label: English, name: en, widget: string, required: false }
+              - label: 역할
+                name: role
+                widget: object
+                required: false
+                fields:
+                  - { label: 한국어, name: ko, widget: string, required: false }
+                  - { label: English, name: en, widget: string, required: false }
+      - label: 사진
+        name: images
+        widget: list
+        required: false
+        summary: "{{fields.file}}"
+        hint: 순서를 끌어서 바꿀 수 있어요. 첫 번째 사진이 첫 화면에 크게 나와요.
+        fields:
+          - { label: 사진, name: file, widget: image }
+          - { label: "어느 발표의 사진인지 (발표 이력의 짧은 이름)", name: presentation, widget: string, required: false }
+          - label: 캡션 (비워 두면 자동)
+            name: caption
+            widget: object
+            required: false
+            collapsed: true
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - { label: 사진 크레딧, name: credit, widget: string, required: false }
+      - label: 영상 (유튜브)
+        name: videos
+        widget: list
+        required: false
+        summary: "{{fields.youtube}}"
+        fields:
+          - { label: 유튜브 주소, name: youtube, widget: string }
+          - { label: "어느 발표의 영상인지 (발표 이력의 짧은 이름)", name: presentation, widget: string, required: false }
+      - label: 작품 설명
+        name: text
+        widget: object
+        required: false
+        fields:
+          - { label: 한국어, name: ko, widget: markdown, required: false }
+          - { label: English, name: en, widget: markdown, required: false }
+      - label: 함께 연결할 다른 묶음
+        name: related_series
+        widget: relation
+        collection: series
+        value_field: "{{slug}}"
+        display_fields: ["{{title.ko}} {{title.en}}"]
+        search_fields: [title.ko, title.en]
+        multiple: true
+        required: false
+      - { label: 강조, name: featured, widget: boolean, default: false, required: false }
+
+  # ───────────── 시리즈·묶음 ─────────────
+  - name: series
+    label: 시리즈·묶음
+    label_singular: 시리즈
+    folder: content/series
+    create: true
+    delete: true
+    identifier_field: title.en
+    slug: "{{fields.title.en}}"
+    summary: "{{title.ko}} {{title.en}}"
+    sortable_fields: [order, title.en]
+    preview_path: "series/{{slug}}/"
+    fields:
+      - label: 이름
+        name: title
+        widget: object
+        fields:
+          - { label: 한국어, name: ko, widget: string, required: false }
+          - { label: English, name: en, widget: string }
+      - label: 주된 주제어
+        name: theme
+        widget: select
+        required: false
+        options:
+          - { label: 균형 BALANCE, value: balance }
+          - { label: 변형 TRANSFORMATION, value: transformation }
+          - { label: 영원 ETERNITY, value: eternity }
+      - label: 상위 묶음
+        name: parent
+        widget: relation
+        collection: series
+        value_field: "{{slug}}"
+        display_fields: ["{{title.ko}} {{title.en}}"]
+        search_fields: [title.ko, title.en]
+        required: false
+      - { label: 순서 (작을수록 위), name: order, widget: number, value_type: int, default: 100, required: false }
+      - { label: 가칭, name: tentative, widget: boolean, default: false, required: false }
+      - label: 설명글
+        name: text
+        widget: object
+        required: false
+        fields:
+          - { label: 한국어, name: ko, widget: markdown, required: false }
+          - { label: English, name: en, widget: markdown, required: false }
+
+  # ───────────── 첫 화면·글 ─────────────
+  - name: pages
+    label: 첫 화면·글
+    files:
+      - name: home
+        label: 첫 화면 (순서·그래프)
+        file: content/pages/home.md
+        media_folder: images
+        public_folder: images
+        preview_path: ""
+        fields:
+          - label: 제목
+            name: title
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 그래프 단어를 누르면 내려갈 곳
+            name: graph
+            widget: object
+            hint: 시리즈 이름(예 true-balancer)이나 작품 폴더 이름을 적어요.
+            fields:
+              - { label: FEEDBACK 피드백, name: feedback, widget: string }
+              - { label: BALANCE 균형, name: balance, widget: string }
+              - { label: TRANSFORMATION 변형, name: transformation, widget: string }
+              - { label: ETERNITY 영원, name: eternity, widget: string }
+          - label: 주제어
+            name: themes
+            widget: list
+            allow_add: false
+            allow_remove: false
+            summary: "{{fields.name.ko}} {{fields.name.en}}"
+            fields:
+              - { label: id, name: id, widget: hidden }
+              - label: 이름
+                name: name
+                widget: object
+                fields:
+                  - { label: 한국어, name: ko, widget: string, required: false }
+                  - { label: English, name: en, widget: string, required: false }
+              - label: 짧은 설명
+                name: summary
+                widget: object
+                required: false
+                fields:
+                  - { label: 한국어, name: ko, widget: string, required: false }
+                  - { label: English, name: en, widget: string, required: false }
+          - label: 첫 화면 순서
+            name: flow
+            widget: list
+            hint: 끌어서 순서를 바꾸고, 아래 '추가'로 작품·글·사진·제목을 넣어요.
+            typeKey: type
+            types:
+              - label: 작품
+                name: work
+                summary: "작품 · {{fields.work}} {{fields.presentation}}"
+                fields:
+                  - label: 작품
+                    name: work
+                    widget: relation
+                    collection: works
+                    value_field: "{{slug}}"
+                    display_fields: ["{{year}} {{title.ko}} {{title.en}}"]
+                    search_fields: [title.ko, title.en]
+                  - { label: "이 발표의 사진만 (선택, 발표 이력의 짧은 이름)", name: presentation, widget: string, required: false }
+              - label: 시리즈 설명글
+                name: series
+                summary: "시리즈 · {{fields.series}}"
+                fields:
+                  - label: 시리즈
+                    name: series
+                    widget: relation
+                    collection: series
+                    value_field: "{{slug}}"
+                    display_fields: ["{{title.ko}} {{title.en}}"]
+                    search_fields: [title.ko, title.en]
+              - label: 큰 제목
+                name: heading
+                summary: "제목 · {{fields.heading.ko}} {{fields.heading.en}}"
+                fields:
+                  - label: 제목
+                    name: heading
+                    widget: object
+                    fields:
+                      - { label: 한국어, name: ko, widget: string, required: false }
+                      - { label: English, name: en, widget: string, required: false }
+              - label: 글 (작업 설명글·연구 개요·약력)
+                name: text
+                summary: "글 · {{fields.text}}"
+                fields:
+                  - label: 글
+                    name: text
+                    widget: select
+                    options:
+                      - { label: 작업 설명글, value: statement }
+                      - { label: 예술 연구 개요, value: research }
+                      - { label: 작가 약력 CV, value: cv }
+              - label: 참고 이미지
+                name: image
+                summary: "이미지 · {{fields.image}}"
+                fields:
+                  - { label: 이미지, name: image, widget: image }
+                  - label: 캡션
+                    name: caption
+                    widget: object
+                    required: false
+                    fields:
+                      - { label: 한국어, name: ko, widget: string, required: false }
+                      - { label: English, name: en, widget: string, required: false }
+              - label: 도표
+                name: diagram
+                summary: "도표 · {{fields.diagram}}"
+                fields:
+                  - label: 도표
+                    name: diagram
+                    widget: select
+                    options:
+                      - { label: 세 원 (예술 연구 개요), value: research }
+                      - { label: 입력·출력 순환 (피드백 시스템), value: loop }
+
+      - name: about
+        label: 작가 정보 (이름·분야·링크)
+        file: content/pages/about.md
+        fields:
+          - label: 페이지 제목
+            name: title
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 이름
+            name: name
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 분야
+            name: disciplines
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 링크
+            name: links
+            widget: list
+            summary: "{{fields.label}}"
+            fields:
+              - { label: 보이는 글자, name: label, widget: string }
+              - { label: 주소, name: url, widget: string }
+
+      - name: statement
+        label: 작업 설명글
+        file: content/pages/statement.md
+        fields: &textpage
+          - label: 제목
+            name: title
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: string, required: false }
+              - { label: English, name: en, widget: string, required: false }
+          - label: 본문
+            name: text
+            widget: object
+            fields:
+              - { label: 한국어, name: ko, widget: markdown, required: false }
+              - { label: English, name: en, widget: markdown, required: false }
+      - name: research
+        label: 예술 연구 개요
+        file: content/pages/research.md
+        fields: *textpage
+      - name: cv
+        label: 작가 약력 CV
+        file: content/pages/cv.md
+        fields: *textpage

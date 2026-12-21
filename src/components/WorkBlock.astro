@@ -14,7 +14,7 @@ const cap = caption(work, presentation ?? imgs[0]?.presentation, lang);
 const [first, ...rest] = imgs;
 const anchor = presentation ? `${work.id}-${presentation}` : work.id;
 ---
-<article class="wblock" id={anchor}>
+<article class="wblock" id={anchor} data-edit={`works/${work.id}`}>
   {first && <Image src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
   <p class="cap">
     {first?.caption ? t(first.caption, lang) : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
@@ -22,7 +22,7 @@ const anchor = presentation ? `${work.id}-${presentation}` : work.id;
   {vids.map((v) => (
     <p class="cap">{ui.video[lang]}: <a href={v.youtube}>{v.youtube}</a></p>
   ))}
-  {!presentation && <Prose body={work.body} lang={lang} />}
+  {!presentation && <Prose text={work.data.text} lang={lang} />}
   {rest.map((img) => (
     <figure>
       <Image src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />

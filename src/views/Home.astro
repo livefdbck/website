@@ -15,37 +15,38 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const home = (await getEntry('pages', 'home'))!;
 const pages = await getCollection('pages');
-const works = await getCollection('works');
+const works = await getCollection('works', (w) => !w.data.draft);
 const series = await getCollection('series');
 const find = <T extends { id: string }>(list: T[], id: string, kind: string) => {
   const x = list.find((e) => e.id === id);
-  if (!x) throw new Error(`home.md flow: ${kind} "${id}" 을(를) 찾을 수 없어요`);
-  return x;
+  return x; // 없거나 숨긴 항목은 건너뜀
 };
 ---
 <Base lang={lang}>
-  <section class="intro">
+  <section class="intro" data-edit="pages/home">
     <FeedbackGraph targets={home.data.graph ?? {}} />
   </section>
 
   {home.data.flow.map((item) => {
     if ('text' in item) {
       const pg = find(pages, item.text, 'text');
+      if (!pg) return null;
       return (
-        <section class="flow-text" id={pg.id}>
+        <section class="flow-text" id={pg.id} data-edit={`pages/${pg.id}`}>
           <h2>{t(pg.data.title, lang)}</h2>
-          <Prose body={pg.body} lang={lang} />
+          <Prose text={pg.data.text} lang={lang} />
         </section>
       );
     }
     if ('heading' in item) return <h2 class="flow-heading">{t(item.heading, lang)}</h2>;
-    if ('work' in item) return <WorkBlock work={find(works, item.work, 'work')} presentation={item.presentation} lang={lang} />;
+    if ('work' in item) { const w = find(works, item.work, 'work'); return w && <WorkBlock work={w} presentation={item.presentation} lang={lang} />; }
     if ('series' in item) {
       const s = find(series, item.series, 'series');
+      if (!s) return null;
       return (
-        <section class="flow-series" id={s.id}>
+        <section class="flow-series" id={s.id} data-edit={`series/${s.id}`}>
           <h3>{t(s.data.title, lang)}</h3>
-          <Prose body={s.body} lang={lang} />
+          <Prose text={s.data.text} lang={lang} />
         </section>
       );
     }

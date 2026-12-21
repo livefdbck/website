@@ -77,3 +77,12 @@ figure.ref { max-width: 40rem; margin: 2.5rem auto; }
 #cv h3 { margin-top: 2rem; font-size: 0.95rem; }
 #cv ul { list-style: none; padding: 0; }
 .wblock img { max-height: 85vh; width: auto; margin: 0 auto; }
+
+/* 관리자로 로그인했을 때만 보이는 수정 버튼 */
+.is-admin [data-edit] { position: relative; outline: 1px dashed transparent; outline-offset: 6px; }
+.is-admin [data-edit]:hover { outline-color: #3150b4; }
+.edit-btn { position: absolute; top: 0; right: 0; z-index: 5; background: #3150b4; color: #fff !important; font-size: 0.75rem; padding: 0.15rem 0.5rem; text-decoration: none; border-radius: 3px; opacity: 0; transition: opacity 0.15s; }
+.is-admin [data-edit]:hover > .edit-btn { opacity: 1; }
+.admin-bar { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); display: flex; gap: 1rem; background: #111; color: #fff; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.85rem; z-index: 50; }
+.admin-bar a { color: #fff; text-decoration: none; }
+.admin-bar a:hover { text-decoration: underline; }

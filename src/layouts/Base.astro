@@ -41,5 +41,25 @@ const { rest } = pathInfo(Astro.url.pathname);
       </main>
       <footer class="site">© {siteName}</footer>
     </div>
+    <script>
+      // 관리자 화면에 로그인한 상태면, 고칠 수 있는 부분마다 '수정' 버튼과 위쪽 관리자 막대를 보여 줍니다.
+      // (로그인 정보는 이 브라우저에만 저장돼 있어요. 방문자에게는 아무것도 안 보여요.)
+      const admin = import.meta.env.BASE_URL.replace(/\/$/, '') + '/admin/';
+      if (localStorage.getItem('sveltia-cms.user')) {
+        document.body.classList.add('is-admin');
+        for (const el of document.querySelectorAll<HTMLElement>('[data-edit]')) {
+          const [col, id] = el.dataset.edit!.split('/');
+          const a = document.createElement('a');
+          a.className = 'edit-btn';
+          a.href = `${admin}#/collections/${col}/entries/${id}`;
+          a.textContent = '수정';
+          el.prepend(a);
+        }
+        const bar = document.createElement('div');
+        bar.className = 'admin-bar';
+        bar.innerHTML = `<a href="${admin}">관리자 화면</a><a href="${admin}#/collections/works/new">+ 작품 추가</a><a href="${admin}#/collections/pages/entries/home">첫 화면 순서</a>`;
+        document.body.append(bar);
+      }
+    </script>
   </body>
 </html>

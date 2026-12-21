@@ -4,9 +4,31 @@
 
 첫 화면은 포트폴리오 문서처럼 위에서 아래로 이어지는 한 장이에요. 순서는 `content/pages/home.md` 의 `flow:` 목록에서 바꿉니다 (작품 추가 후 첫 화면에 보이게 하려면 여기에 `- work: 폴더이름` 한 줄을 넣으세요). 그래프 단어를 눌렀을 때 내려갈 곳은 같은 파일의 `graph:` 에서 정해요.
 
-영어 페이지가 기본 주소이고, 한국어 페이지는 주소 뒤에 `/ko/` 가 붙어요 (오른쪽 위 EN / KO). 글 파일 안의 `## en` 부분은 영어 페이지에, `## ko` 부분은 한국어 페이지에 나와요. 한쪽 언어만 있으면 두 페이지 모두 그 글을 보여 줘요.
+영어 페이지가 기본 주소이고, 한국어 페이지는 주소 뒤에 `/ko/` 가 붙어요 (오른쪽 위 EN / KO). 글의 `text.en` 은 영어 페이지에, `text.ko` 는 한국어 페이지에 나와요. 한쪽 언어만 있으면 두 페이지 모두 그 글을 보여 줘요.
 
 `main` 브랜치에 변경이 올라가면 몇 분 뒤 사이트에 자동으로 반영됩니다.
+
+## 관리자 화면 (글·사진 수정, 작품 추가)
+
+주소: https://livefdbck.github.io/website/admin/
+
+- 작품, 시리즈 설명글, 작업 설명글, 약력, 첫 화면 순서, 이름·링크를 고칠 수 있어요. 사진은 끌어다 놓으면 올라가고, 자동으로 줄여서 WebP로 저장돼요.
+- 저장하면 GitHub에 바로 반영되고 1~2분 뒤 사이트가 바뀌어요.
+- 관리자 화면에 로그인한 브라우저로 사이트를 보면, 각 부분에 마우스를 올렸을 때 **수정** 버튼이, 아래쪽에 관리자 막대가 보여요. 방문자에게는 보이지 않아요.
+- 작품의 **숨기기**를 켜면 사이트에서 빠져요 (파일은 남아 있음).
+
+### 처음 한 번: 로그인 열쇠(토큰) 만들기
+
+관리자 화면은 GitHub 계정으로 지켜져요. 비밀번호 대신 이 저장소만 고칠 수 있는 열쇠(토큰)를 한 번 만들어 넣습니다.
+
+1. GitHub에 로그인 → 오른쪽 위 프로필 → **Settings** → 왼쪽 맨 아래 **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
+2. Token name: `website admin`, Expiration: 원하는 기간 (예: 1년)
+3. Repository access: **Only select repositories** → `livefdbck/website`
+4. Permissions → Repository permissions → **Contents: Read and write**
+5. **Generate token** 을 누르고 나온 글자(`github_pat_…`)를 복사
+6. 관리자 화면에서 **Sign In Using Access Token** 을 누르고 붙여 넣기
+
+토큰은 그 브라우저에만 저장돼요. 다른 컴퓨터에서는 같은 토큰을 다시 넣거나 새로 만들면 돼요. 토큰은 비밀번호처럼 남에게 보여 주지 마세요. 잃어버리면 GitHub에서 지우고 새로 만들면 됩니다.
 
 ## 폴더 구조
 
@@ -75,12 +97,12 @@ videos:
 cover: ./install-01.jpg         # 목록에 보일 대표 사진
 order: 1                        # 연작 안 순서 (선택)
 recent: true                    # 첫 화면 '최근 프로젝트'에 보이기 (선택)
+text:                           # 작품 설명 (선택, 마크다운)
+  ko: |
+    작품에만 해당하는 설명
+  en: |
+    English description
 ---
-## ko
-작품에만 해당하는 설명이 있으면 여기에. 없으면 비워 두세요.
-
-## en
-English description, if any.
 ```
 
 사진 캡션(〈제목〉, 재료, 크기, 연도 (설치 전경: 장소, 도시))은 위 정보로 자동으로 만들어집니다. 다르게 쓰고 싶은 사진만 `caption: { ko: ..., en: ... }`을 붙이세요.
@@ -95,12 +117,12 @@ title: { ko: "트루발란서", en: "The True Balancer" }
 theme: balance            # 주제어 아래에 보이게 하려면 (선택)
 parent: feedback-systems  # 다른 묶음의 하위 묶음이면 (선택)
 order: 10                 # 첫 화면에서의 순서 (작을수록 위)
+text:
+  ko: |
+    국문 설명글
+  en: |
+    English description
 ---
-## ko
-국문 설명글
-
-## en
-English description
 ```
 
 - `theme`도 `parent`도 없는 묶음은 첫 화면에서 피드백 시스템처럼 독립된 칸으로 나옵니다.

@@ -22,7 +22,7 @@ const loose = {
 const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId(link)}`;
 ---
 <Base lang={lang} title={t(d.title, lang)}>
-  <article>
+  <article data-edit={`works/${work.id}`}>
     <h1>{t(d.title, lang)}</h1>
 
     <dl class="meta">
@@ -46,7 +46,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
       )}
     </dl>
 
-    <section><Prose body={work.body} lang={lang} /></section>
+    <section><Prose text={work.data.text} lang={lang} /></section>
 
     {d.presentations.length > 0 && (
       <section>
@@ -110,7 +110,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
     {series && (
       <section>
         <h2><a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a></h2>
-        <Prose body={series.body} lang={lang} />
+        <Prose text={series.data.text} lang={lang} />
       </section>
     )}
   </article>

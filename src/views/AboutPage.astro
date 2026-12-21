@@ -11,21 +11,21 @@ const cv = await getEntry('pages', 'cv');
 const d = about.data;
 ---
 <Base lang={lang} title={ui.about[lang]}>
-  <h1>{t(d.name, lang)}</h1>
+  <h1 data-edit="pages/about">{t(d.name, lang)}</h1>
   {d.disciplines && <p>{t(d.disciplines, lang)}</p>}
   <ul>
     {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
   </ul>
   {statement && (
-    <section>
+    <section data-edit="pages/statement">
       <h2>{t(statement.data.title, lang)}</h2>
-      <Prose body={statement.body} lang={lang} />
+      <Prose text={statement.data.text} lang={lang} />
     </section>
   )}
   {cv && (
-    <section id="cv">
+    <section id="cv" data-edit="pages/cv">
       <h2>{t(cv.data.title, lang)}</h2>
-      <Prose body={cv.body} lang={lang} />
+      <Prose text={cv.data.text} lang={lang} />
     </section>
   )}
 </Base>

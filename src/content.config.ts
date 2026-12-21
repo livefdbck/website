@@ -58,6 +58,8 @@ const works = defineCollection({
       order: z.number().optional(),
       related_series: z.array(z.string()).default([]),
       recent: z.boolean().default(false),
+      draft: z.boolean().default(false), // true 이면 사이트에 안 보임 (숨김)
+      text: bi.optional(), // 작품 설명 (마크다운)
     }),
 });
 
@@ -69,17 +71,18 @@ const series = defineCollection({
     parent: z.string().optional(), // 상위 묶음 (예: audio-feedback → feedback-systems)
     order: z.number().default(100), // 첫 화면·목록에서의 순서 (작을수록 위)
     tentative: z.boolean().default(false), // 이름이 가칭이면 true
+    text: bi.optional(), // 설명글 (마크다운)
   }),
 });
 
 const flowItem = (image: any) =>
   z.union([
-    z.object({ text: z.string() }),
-    z.object({ heading: bi }),
-    z.object({ work: z.string(), presentation: z.string().optional() }),
-    z.object({ series: z.string() }),
-    z.object({ image: image(), caption: bi.optional() }),
-    z.object({ diagram: z.enum(['research', 'loop']) }),
+    z.object({ type: z.literal('text'), text: z.string() }),
+    z.object({ type: z.literal('heading'), heading: bi }),
+    z.object({ type: z.literal('work'), work: z.string(), presentation: z.string().optional() }),
+    z.object({ type: z.literal('series'), series: z.string() }),
+    z.object({ type: z.literal('image'), image: image(), caption: bi.optional() }),
+    z.object({ type: z.literal('diagram'), diagram: z.enum(['research', 'loop']) }),
   ]);
 
 const pages = defineCollection({
@@ -95,6 +98,7 @@ const pages = defineCollection({
         .default([]),
       graph: z.record(z.string(), z.string()).optional(),
       flow: z.array(flowItem(image)).default([]),
+      text: bi.optional(),
     }),
 });
 
