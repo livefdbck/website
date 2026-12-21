@@ -1,19 +1,32 @@
 ---
 // 첫 화면의 세 축 그래프. 스스로 천천히 회전하고, 마우스(손가락)로 끌어 돌릴 수도 있어요.
 // 단어를 누르면 home.md 의 graph: 에 적힌 곳으로 스크롤합니다.
-interface Props { targets: Record<string, string> }
-const { targets } = Astro.props;
-const axes = [
+// 길이·굵기·색·글자 크기·속도는 home.md 의 graph_style 에서 바꿀 수 있어요 (편집 모드의 '그래프 설정').
+interface Props {
+  targets: Record<string, string>;
+  cfg?: { length?: number; stroke?: number; speed?: number; label_size?: number; center_size?: number; colors?: Record<string, string> };
+  src?: string;
+}
+const { targets, cfg = {}, src } = Astro.props;
+const conf = {
+  length: cfg.length ?? 400,
+  stroke: cfg.stroke ?? 5,
+  speed: cfg.speed ?? 1,
+  label_size: cfg.label_size ?? 30,
+  center_size: cfg.center_size ?? 26,
+};
+const base = [
   // 축 방향(x, y, z), 색, 끝에 붙는 단어
   { key: 'balance', dir: [1, 0, 0], color: '#8cc04b', en: 'BALANCE', ko: '균형' },
   { key: 'eternity', dir: [0, 1, 0], color: '#3150b4', en: 'ETERNITY', ko: '영원' },
   { key: 'transformation', dir: [0, 0, 1], color: '#e8292b', en: 'TRANSFORMATION', ko: '변형' },
 ];
+const axes = base.map((a) => ({ ...a, color: cfg.colors?.[a.key] ?? a.color }));
 ---
-<figure class="fgraph" data-axes={JSON.stringify(axes.map((a) => a.dir))}>
+<figure class="fgraph" data-axes={JSON.stringify(axes.map((a) => a.dir))} data-keys={axes.map((a) => a.key).join(' ')} data-conf={JSON.stringify(conf)} data-graph-src={src} style={`--fg-label:${conf.label_size}px;--fg-center:${conf.center_size}px`}>
   <svg viewBox="-500 -500 1000 1000" role="img" aria-label="Feedback: Balance, Transformation, Eternity">
     {axes.map((a) => (
-      <line class="axis" stroke={a.color} stroke-width="5" stroke-linecap="butt" x1="0" y1="0" x2="0" y2="0" />
+      <line class="axis" stroke={a.color} stroke-width={conf.stroke} stroke-linecap="butt" x1="0" y1="0" x2="0" y2="0" />
     ))}
     {axes.map((a) => (
       <a class="label" href={`#${targets[a.key] ?? ''}`}>
@@ -21,7 +34,7 @@ const axes = [
       </a>
     ))}
     <a class="label center" href={`#${targets.feedback ?? ''}`}>
-      <text text-anchor="start" x="18" y="-18"><tspan class="en">FEEDBACK</tspan><tspan class="ko" x="18" dy="1.25em">피드백</tspan></text>
+      <g class="center-plane"><text text-anchor="start" x="18" y="-1.5em"><tspan class="en">FEEDBACK</tspan><tspan class="ko" x="18" dy="1.25em">피드백</tspan></text></g>
     </a>
   </svg>
 </figure>
@@ -32,11 +45,13 @@ const axes = [
     const svg = fig.querySelector('svg')!;
     const lines = [...svg.querySelectorAll<SVGLineElement>('line.axis')];
     const labels = [...svg.querySelectorAll<SVGAElement>('a.label:not(.center)')];
-    const R = 400; // 축 반 길이
+    const conf = JSON.parse(fig.dataset.conf!);
+    let R: number = conf.length; // 축 반 길이
+    const center = svg.querySelector<SVGGElement>('.center-plane')!;
     const tilt = 0.45; // 위에서 내려다보는 기울기
     const obliquity = (23.4 * Math.PI) / 180; // 파란 축 기울기 (지구 자전축처럼 23.4도)
     let yaw = -0.75; // 처음 각도: 빨간 축이 대각선으로 보이게
-    let speed = 0.0035;
+    let speed = 0.0035 * conf.speed;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) speed = 0;
 
@@ -65,7 +80,23 @@ const axes = [
         lab.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})`);
         lab.style.opacity = String(0.55 + 0.45 * ((t.depth + 1) / 2));
       });
+      // 가운데 FEEDBACK: 초록(균형) 축 방향을 따라 함께 돌아요. 글자가 뒤집히지 않게 반대쪽을 가리키면 180도 돌려요.
+      const px = project([1, 0, 0]);
+      let ang = Math.atan2(px.y, px.x);
+      if (Math.cos(ang) < 0) ang += Math.PI;
+      center.setAttribute('transform', `rotate(${((ang * 180) / Math.PI).toFixed(2)})`);
     };
+    // 편집 모드에서 설정을 바꾸면 바로 보여 줘요
+    fig.addEventListener('fgraph:set', (e) => {
+      const d = (e as CustomEvent).detail as Record<string, any>;
+      if (d.length != null) R = Number(d.length);
+      if (d.stroke != null) lines.forEach((l) => l.setAttribute('stroke-width', String(d.stroke)));
+      if (d.speed != null && !reduce) speed = 0.0035 * Number(d.speed);
+      if (d.label_size != null) fig.style.setProperty('--fg-label', d.label_size + 'px');
+      if (d.center_size != null) fig.style.setProperty('--fg-center', d.center_size + 'px');
+      if (d.color) lines[Number(d.color.i)].setAttribute('stroke', d.color.value);
+      draw();
+    });
 
     let hover = false, dragging = false, lastX = 0, moved = 0;
     fig.addEventListener('pointerenter', () => (hover = true));
@@ -94,8 +125,8 @@ const axes = [
   .fgraph { margin: 0 auto; width: 100%; max-width: 44rem; touch-action: pan-y; user-select: none; }
   .fgraph svg { width: 100%; height: auto; overflow: visible; cursor: grab; }
   .fgraph svg:active { cursor: grabbing; }
-  .label text { font-size: 30px; font-weight: 600; fill: var(--fg); }
-  .label .ko { font-size: 24px; font-weight: 400; }
+  .label text { font-size: var(--fg-label, 30px); font-weight: 600; fill: var(--fg); }
+  .label .ko { font-size: 0.8em; font-weight: 400; }
   .label:hover text { fill: #000; text-decoration: underline; }
-  .center text { font-size: 26px; }
+  .center text { font-size: var(--fg-center, 26px); }
 </style>

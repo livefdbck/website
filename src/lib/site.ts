@@ -149,8 +149,13 @@ export function designCss(design: { global?: any; elements?: Record<string, Text
 }
 
 /** 사진 크기·배치 */
+/** 사진 크기·배치. width 는 본문 폭 기준 %, 100 을 넘으면 화면 폭까지 커져요 (가운데 정렬). */
 export function imageBoxStyle(img: { width?: number; align?: string }) {
   const w = img.width ?? 100;
+  if (w > 100) {
+    const size = `min(${w}%, 100vw)`;
+    return `flex:0 0 ${size};max-width:none;margin-left:calc(50% - ${size} / 2);margin-right:0`;
+  }
   const ml = img.align === 'left' ? '0' : 'auto';
   const mr = img.align === 'right' ? '0' : 'auto';
   return `flex:0 1 ${w}%;max-width:${w}%;margin-left:${ml};margin-right:${mr}`;

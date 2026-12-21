@@ -47,7 +47,7 @@ const works = defineCollection({
             presentation: z.string().optional(),
             caption: bi.optional(),
             credit: z.string().optional(),
-            width: z.number().min(10).max(100).optional(), // 화면 폭 대비 % (편집 모드에서 조절)
+            width: z.number().min(10).max(400).optional(), // 본문 폭 대비 % (100 넘으면 화면 폭까지)
             align: z.enum(['left', 'center', 'right']).optional(),
             pair: z.boolean().optional(), // true 이면 앞 사진과 나란히
           }),
@@ -84,7 +84,7 @@ const flowItem = (image: any) =>
     z.object({ type: z.literal('heading'), heading: bi }),
     z.object({ type: z.literal('work'), work: z.string(), presentation: z.string().optional() }),
     z.object({ type: z.literal('series'), series: z.string() }),
-    z.object({ type: z.literal('image'), image: image(), caption: bi.optional() }),
+    z.object({ type: z.literal('image'), image: image(), caption: bi.optional(), width: z.number().optional(), align: z.enum(['left', 'center', 'right']).optional() }),
     z.object({ type: z.literal('diagram'), diagram: z.enum(['research', 'loop']) }),
   ]);
 
@@ -110,6 +110,16 @@ const pages = defineCollection({
         .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
         .default([]),
       graph: z.record(z.string(), z.string()).optional(),
+      graph_style: z
+        .object({
+          length: z.number().optional(), // 축 반 길이 (기본 400)
+          stroke: z.number().optional(), // 선 두께
+          speed: z.number().optional(), // 회전 속도 배율
+          label_size: z.number().optional(),
+          center_size: z.number().optional(),
+          colors: z.record(z.string(), z.string()).optional(),
+        })
+        .optional(),
       flow: z.array(flowItem(image)).default([]),
       text: bi.optional(),
       global: z

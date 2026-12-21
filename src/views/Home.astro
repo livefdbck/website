@@ -9,7 +9,7 @@ import FeedbackGraph from '../components/FeedbackGraph.astro';
 import WorkBlock from '../components/WorkBlock.astro';
 import ResearchDiagram from '../components/ResearchDiagram.astro';
 import LoopDiagram from '../components/LoopDiagram.astro';
-import { t, ed, type Lang } from '../lib/site';
+import { t, ed, imageBoxStyle, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -24,7 +24,7 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
 ---
 <Base lang={lang}>
   <section class="intro" data-edit="pages/home">
-    <FeedbackGraph targets={home.data.graph ?? {}} />
+    <FeedbackGraph targets={home.data.graph ?? {}} cfg={home.data.graph_style ?? {}} src={home.filePath} />
   </section>
 
   {home.data.flow.map((item, n) => {
@@ -52,10 +52,14 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
     }
     if ('image' in item)
       return (
-        <figure class="ref">
-          <Image src={item.image} alt={t(item.caption, lang)} widths={[600, 1200]} sizes="(min-width: 40rem) 40rem, 100vw" />
-          <figcaption {...ed(home.filePath, `flow.${n}.caption`)}>{t(item.caption, lang)}</figcaption>
-        </figure>
+        <div class="imgrows ref" data-rows data-img-block data-ref={n}>
+          <div class="imgrow">
+            <figure style={item.width || item.align ? imageBoxStyle(item) : undefined} data-img={n} data-img-base={`flow.${n}`} data-img-field="image" data-upload-sub="images" data-img-src={home.filePath} data-w={item.width}>
+              <Image {...ed(home.filePath, `flow.${n}.image`, 'image', false)} src={item.image} alt={t(item.caption, lang)} widths={[600, 1200, 2000]} sizes="(min-width: 40rem) 40rem, 100vw" />
+              <figcaption {...ed(home.filePath, `flow.${n}.caption`)}>{t(item.caption, lang)}</figcaption>
+            </figure>
+          </div>
+        </div>
       );
     if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram lang={lang} /> : <LoopDiagram lang={lang} />;
     return null;
