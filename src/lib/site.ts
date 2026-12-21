@@ -147,9 +147,12 @@ export function designCss(design: { global?: any; elements?: Record<string, Text
   if (g.sep_length != null) root.push(`--sep-len:${g.sep_length}%`);
   let css = root.length ? `html:root{${root.join(';')}}` : '';
   for (const [key, s] of Object.entries(design.elements ?? {})) {
-    const [src, field] = key.split('#');
+    // 'src#field' 는 본문, 'src#field@header' 처럼 @ 가 붙으면 그 자리(머리글 등)에만 적용돼요
+    const [src, rest] = key.split('#');
+    const [field, scope] = (rest ?? '').split('@');
     const rule = textStyleCss(s);
-    if (src && field && rule) css += `[data-src="${src}"][data-field="${field}"]{${rule}}`;
+    const where = scope ? `[data-scope="${scope}"]` : ':not([data-scope])';
+    if (src && field && rule) css += `[data-src="${src}"][data-field="${field}"]${where}{${rule}}`;
   }
   return css;
 }

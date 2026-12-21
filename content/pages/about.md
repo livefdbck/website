@@ -11,6 +11,7 @@ links:
 contacts:
   - label: asdfjkl0191@gmail.com
     value: ""
+bio_title: { ko: 작가 소개글, en: Bio }
 text:
   # 바이오 (소개 페이지 이름 아래에 보여요)
   ko: |

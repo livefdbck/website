@@ -303,9 +303,11 @@ function blockLink(e: Event) {
 // ───── 글자 꾸미기 상자 ─────
 let panel: HTMLElement;
 let target: HTMLElement | null = null;
-const styleKey = (el: HTMLElement) => `${el.dataset.src}#${el.dataset.field}`;
+// 머리글처럼 data-scope 가 있는 곳은 본문과 따로 꾸며요
+const styleKey = (el: HTMLElement) => `${el.dataset.src}#${el.dataset.field}${el.dataset.scope ? '@' + el.dataset.scope : ''}`;
 function sameEls(el: HTMLElement) {
-  return document.querySelectorAll<HTMLElement>(`[data-src="${el.dataset.src}"][data-field="${el.dataset.field}"]`);
+  const scope = el.dataset.scope ? `[data-scope="${el.dataset.scope}"]` : ':not([data-scope])';
+  return document.querySelectorAll<HTMLElement>(`[data-src="${el.dataset.src}"][data-field="${el.dataset.field}"]${scope}`);
 }
 function setStyle(prop: string, value: unknown, css: Record<string, string>) {
   if (!target) return;

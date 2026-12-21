@@ -25,7 +25,10 @@ const d = about.data;
       ))}
     </ul>
   )}
-  <section class="bio"><Prose text={d.text} lang={lang} src={about.filePath} /></section>
+  <section class="bio">
+    <h2 {...ed(about.filePath, 'bio_title')}>{t(d.bio_title ?? { ko: '작가 소개글', en: 'Bio' }, lang)}</h2>
+    <Prose text={d.text} lang={lang} src={about.filePath} />
+  </section>
   {statement && (
     <section data-edit="pages/statement">
       <h2 {...ed(statement.filePath, 'title')}>{t(statement.data.title, lang)}</h2>
