@@ -84,6 +84,8 @@ research_diagram:
   font_size: 15
   stroke: 1
   fill_opacity: 5
+  label_bg: "#000000"
+  label_bg_opacity: 0
 loop_diagram:
   font_size: 14
   input:
