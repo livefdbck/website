@@ -1,6 +1,6 @@
 ---
 # 사이트 디자인. 편집 모드의 '사이트 디자인'과 글자 꾸미기 상자에서 바뀌어요.
 title: { ko: 디자인, en: Design }
-global: { sep_style: solid }
+global: { sep_style: solid, background: "#ffffff" }
 elements: { content/pages/statement.md#title: { size: 19 }, content/pages/home.md#research_diagram.labels.feedback: { size: 17, weight: bold } }
 ---
