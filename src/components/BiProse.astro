@@ -1,0 +1,12 @@
+---
+// "## ko" / "## en" 으로 나뉜 본문을 두 단으로 보여 줍니다.
+import { splitBilingual } from '../lib/site';
+interface Props { body?: string }
+const { ko, en } = splitBilingual(Astro.props.body);
+---
+{(ko || en) && (
+  <div class="bi">
+    {ko && <div lang="ko" set:html={ko} />}
+    {en && <div lang="en" set:html={en} />}
+  </div>
+)}

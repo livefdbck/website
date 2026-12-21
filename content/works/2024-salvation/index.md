@@ -1,0 +1,29 @@
+---
+title:
+  ko: 셀베이션
+  en: Salvation
+year: 2024
+series: ecdysis-and-atonement
+theme: transformation
+related_themes: [eternity]   # 예시로 넣은 값. 확인 후 고치세요
+forms: [sculpture, installation, sound]
+materials:
+  ko: 트랜스듀서, 실리콘, 전자부품, 멀티채널 사운드 시스템
+  en: transducers, silicone, electronics, multi-channel sound system
+dimensions: { ko: 가변크기, en: dimensions variable }
+presentations:
+  - id: b39
+    year: 2024
+    kind: installation
+    venue: { ko: 부천아트벙커 B39, en: Bucheon Art Bunker B39 }
+    city: { ko: 부천, en: Bucheon }
+videos:
+  - youtube: https://youtu.be/T8h8b_NZDcg
+    presentation: b39
+images:
+  - file: ./install-01.jpg
+    presentation: b39
+  - file: ./install-02.jpg
+    presentation: b39
+cover: ./install-02.jpg
+---

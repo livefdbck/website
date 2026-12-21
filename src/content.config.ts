@@ -1,0 +1,88 @@
+// 작품·시리즈 파일에 어떤 항목을 적을 수 있는지 정하는 곳입니다.
+// 항목 설명은 README.md 를 보세요. 필수 항목이 빠지면 사이트를 만들 때 오류로 알려 줍니다.
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/** 한국어·영어 한 쌍. 한쪽만 있어도 됩니다. */
+const bi = z.object({ ko: z.string().optional(), en: z.string().optional() });
+
+const themeName = z.enum(['eternity', 'balance', 'transformation']);
+
+const works = defineCollection({
+  // content/works/<폴더>/index.md 하나가 작품 하나
+  loader: glob({
+    pattern: '*/index.md',
+    base: './content/works',
+    generateId: ({ entry }) => entry.split('/')[0],
+  }),
+  schema: ({ image }) =>
+    z.object({
+      title: bi,
+      year: z.number(),
+      series: z.string().optional(),
+      theme: themeName.optional(),
+      related_themes: z.array(themeName).default([]),
+      forms: z.array(z.string()).default([]),
+      materials: bi,
+      dimensions: bi.optional(),
+      duration: bi.optional(),
+      presentations: z
+        .array(
+          z.object({
+            id: z.string(),
+            year: z.number(),
+            kind: z.string(),
+            title: bi.optional(), // 전시명 / 공연명
+            venue: bi,
+            city: bi.optional(),
+            performers: z.array(z.object({ name: bi, role: bi.optional() })).default([]),
+          }),
+        )
+        .default([]),
+      images: z
+        .array(
+          z.object({
+            file: image(),
+            presentation: z.string().optional(),
+            caption: bi.optional(),
+            credit: z.string().optional(),
+          }),
+        )
+        .default([]),
+      videos: z
+        .array(z.object({ youtube: z.string().url(), presentation: z.string().optional() }))
+        .default([]),
+      cover: image().optional(),
+      featured: z.boolean().default(false),
+      order: z.number().optional(),
+      related_series: z.array(z.string()).default([]),
+      recent: z.boolean().default(false),
+    }),
+});
+
+const series = defineCollection({
+  loader: glob({ pattern: '*.md', base: './content/series' }),
+  schema: z.object({
+    title: bi,
+    theme: themeName.optional(), // 주된 주제어 (있으면 첫 화면에서 그 주제어 아래에 보임)
+    parent: z.string().optional(), // 상위 묶음 (예: audio-feedback → feedback-systems)
+    order: z.number().default(100), // 첫 화면·목록에서의 순서 (작을수록 위)
+    tentative: z.boolean().default(false), // 이름이 가칭이면 true
+  }),
+});
+
+const pages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './content/pages' }),
+  schema: z.object({
+    title: bi,
+    name: bi.optional(),
+    disciplines: bi.optional(),
+    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+    themes: z
+      .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
+      .default([]),
+  }),
+});
+
+export const collections = { works, series, pages };

@@ -1,0 +1,124 @@
+# JSUK HAN 한재석 작업 아카이브
+
+사이트 주소: https://livefdbck.github.io/website/
+
+`main` 브랜치에 변경이 올라가면 몇 분 뒤 사이트에 자동으로 반영됩니다.
+
+## 폴더 구조
+
+```
+content/                  ← 내용은 모두 여기 (글, 사진)
+  pages/
+    home.md               ← 첫 화면: 피드백 소개 글, 세 주제어(균형·변형·영원)
+    about.md              ← 소개: 작업 설명글, 링크
+  series/                 ← 시리즈·묶음 설명글 (여러 작품을 묶는 글)
+    true-balancer.md
+    feedback-systems.md   ← 상위 묶음
+    audio-feedback.md     ← parent: feedback-systems (하위 묶음)
+    ...
+  works/                  ← 작품 하나 = 폴더 하나
+    2022-the-true-balancer/
+      index.md            ← 작품 정보
+      install-01.jpg      ← 웹용 사진
+src/                      ← 디자인과 화면 구성 (내용과 분리)
+  styles/global.css       ← 색, 글꼴, 간격
+```
+
+## 작품 추가하는 법
+
+1. `content/works/` 안에 새 폴더를 만듭니다. 이름은 `연도-영문-제목` (예: `2022-howling-hive`). 이 이름이 주소가 됩니다: `.../works/2022-howling-hive/`
+2. 기존 작품 폴더의 `index.md`를 복사해 새 폴더에 넣고 내용을 고칩니다.
+3. 사진은 같은 폴더에 넣고, `index.md`에서 `./파일이름.jpg`로 적습니다.
+   - 사진은 긴 변 1600~2000px, 1MB 이하로 줄여서 넣어 주세요. 원본은 구글 드라이브에 보관합니다. (사이트가 알아서 더 작은 크기로 다시 만들어 줘요.)
+4. 영상은 유튜브에 올리고 주소만 적습니다.
+5. 저장(커밋)하면 몇 분 뒤 사이트에 나옵니다.
+
+GitHub 웹사이트에서 바로 할 수도 있어요: 저장소 → `content/works` → **Add file → Upload files** 로 사진을 올리고, **Add file → Create new file** 에서 `새폴더이름/index.md` 라고 적으면 폴더가 함께 만들어집니다.
+
+### 작품 파일 예시
+
+```yaml
+---
+title:
+  ko: 하울링 하이브
+  en: Howling Hive
+year: 2022
+series: audio-feedback          # content/series/ 안의 파일 이름 (없으면 지우기)
+theme: balance                  # 주된 주제어 하나: balance / transformation / eternity (없으면 지우기)
+related_themes: [eternity]      # 함께 얽힌 주제어 (여러 개 가능)
+forms: [installation, sound]    # sound, sculpture, installation, performance, video
+materials:
+  ko: 6개의 스피커, 일렉트릭 기타, 컴퓨터, 나무 프레임 등
+  en: 6 loudspeakers, electric guitar, computer, wooden frames, etc.
+dimensions: { ko: 가변크기, en: dimensions variable }
+presentations:                  # 발표 이력 (설치, 퍼포먼스 따로)
+  - id: r5                      # 아래 사진·영상과 잇는 짧은 이름
+    year: 2022
+    kind: installation          # installation / performance
+    title: { ko: 전시명, en: Exhibition title }   # 선택
+    venue: { ko: 화성 ICT 생활문화센터 R5, en: Hwaseong ICT Culture Center R5 }
+    city: { ko: 화성, en: Hwaseong }
+    performers:                 # 퍼포먼스일 때만
+      - name: { ko: 한재석, en: JSUK HAN }
+        role: { ko: 사운드, en: sound }
+images:
+  - file: ./install-01.jpg
+    presentation: r5
+    credit: 사진가 이름          # 선택
+videos:
+  - youtube: https://youtu.be/영상주소
+    presentation: r5
+cover: ./install-01.jpg         # 목록에 보일 대표 사진
+order: 1                        # 연작 안 순서 (선택)
+recent: true                    # 첫 화면 '최근 프로젝트'에 보이기 (선택)
+---
+## ko
+작품에만 해당하는 설명이 있으면 여기에. 없으면 비워 두세요.
+
+## en
+English description, if any.
+```
+
+사진 캡션(〈제목〉, 재료, 크기, 연도 (설치 전경: 장소, 도시))은 위 정보로 자동으로 만들어집니다. 다르게 쓰고 싶은 사진만 `caption: { ko: ..., en: ... }`을 붙이세요.
+
+## 시리즈·묶음 추가하는 법
+
+`content/series/` 에 `영문-이름.md` 파일을 만듭니다.
+
+```yaml
+---
+title: { ko: "트루발란서", en: "The True Balancer" }
+theme: balance            # 주제어 아래에 보이게 하려면 (선택)
+parent: feedback-systems  # 다른 묶음의 하위 묶음이면 (선택)
+order: 10                 # 첫 화면에서의 순서 (작을수록 위)
+---
+## ko
+국문 설명글
+
+## en
+English description
+```
+
+- `theme`도 `parent`도 없는 묶음은 첫 화면에서 피드백 시스템처럼 독립된 칸으로 나옵니다.
+- 작품 파일의 `series:`에 이 파일 이름(확장자 빼고)을 적으면 작품이 이 묶음에 들어갑니다.
+
+## 실수했을 때
+
+필수 항목(`title`, `year`, `materials`)이 빠졌거나 형식이 틀리면 사이트가 새로 만들어지지 않고, 이전 상태 그대로 남아 있습니다. 저장소의 **Actions** 탭에서 빨간 X가 보이면 오류 내용을 확인하세요.
+
+## 도메인을 산 뒤에
+
+1. `astro.config.mjs`에서 `site`를 새 주소로, `base`를 `'/'`로 바꿉니다.
+2. 저장소 **Settings → Pages → Custom domain**에 도메인을 적습니다.
+3. 도메인 회사 설정에서 GitHub Pages를 가리키게 합니다 (GitHub 안내 문서: "Managing a custom domain for your GitHub Pages site").
+
+## 내 컴퓨터에서 미리 보기 (선택)
+
+Node.js 22 이상을 설치한 뒤:
+
+```
+npm install
+npm run dev
+```
+
+브라우저에서 http://localhost:4321/website/ 를 엽니다.

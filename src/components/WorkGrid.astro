@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import type { Work } from '../lib/data';
+import { url } from '../lib/site';
+interface Props { works: Work[]; showOrder?: boolean }
+const { works, showOrder = false } = Astro.props;
+---
+{works.length === 0 ? (
+  <p class="muted small">작품 준비 중 <span class="en">Coming soon</span></p>
+) : (
+  <ul class="grid">
+    {works.map((w) => (
+      <li class="card">
+        <a href={url(`/works/${w.id}/`)}>
+          <div class="thumb">
+            {w.data.cover && <Image src={w.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 25vw, 100vw" />}
+          </div>
+          <div class="t">
+            {showOrder && w.data.order && <span class="muted">{w.data.order}. </span>}
+            {w.data.title.ko}
+            <div class="en small">{w.data.title.en}, {w.data.year}</div>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+)}

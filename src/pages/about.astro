@@ -1,0 +1,19 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Bi from '../components/Bi.astro';
+import BiProse from '../components/BiProse.astro';
+const about = (await getEntry('pages', 'about'))!;
+const d = about.data;
+---
+<Base title="소개 About">
+  <h1><Bi v={d.name} /></h1>
+  {d.disciplines && <p><Bi v={d.disciplines} sep=" / " /></p>}
+  <ul>
+    {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+  </ul>
+  <section>
+    <h2>작업 설명글 <span class="en">Artist Statement</span></h2>
+    <BiProse body={about.body} />
+  </section>
+</Base>

@@ -1,0 +1,75 @@
+---
+// 첫 화면: 피드백(사이트 전체의 축) → 세 주제어 → 피드백 시스템·연구 갈래 → 최근 프로젝트
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Bi from '../components/Bi.astro';
+import BiProse from '../components/BiProse.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { allWorks, allSeries, worksIn } from '../lib/data';
+import { url } from '../lib/site';
+
+const home = (await getEntry('pages', 'home'))!;
+const works = await allWorks();
+const series = await allSeries();
+
+// 주제어마다: 그 주제어의 시리즈 + 시리즈 없이 그 주제어에 속한 작품
+const themes = home.data.themes.map((t) => ({
+  ...t,
+  series: series.filter((s) => s.data.theme === t.id && !s.data.parent),
+  loose: works.filter((w) => w.data.theme === t.id && !w.data.series),
+}));
+// 주제어가 없는 최상위 묶음 (피드백 시스템, 플로킹 피드백 연구 등)
+const branches = series
+  .filter((s) => !s.data.theme && !s.data.parent)
+  .map((s) => ({ s, children: series.filter((c) => c.data.parent === s.id) }));
+const recent = works.filter((w) => w.data.recent);
+---
+<Base>
+  <section>
+    <h1><Bi v={home.data.title} sep=" / " /></h1>
+    <BiProse body={home.body} />
+  </section>
+
+  <section class="themes">
+    {themes.map((t) => (
+      <div>
+        <h2><a href={url(`/themes/${t.id}/`)}><Bi v={t.name} /></a></h2>
+        {t.summary && <p class="small"><Bi v={t.summary} sep=" / " /></p>}
+        <ul>
+          {t.series.map((s) => (
+            <li><a href={url(`/series/${s.id}/`)}><Bi v={s.data.title} /></a></li>
+          ))}
+          {t.loose.map((w) => (
+            <li><a href={url(`/works/${w.id}/`)}><Bi v={w.data.title} /></a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  {branches.map(({ s, children }) => (
+    <section>
+      <h2>
+        <a href={url(`/series/${s.id}/`)}><Bi v={s.data.title} /></a>
+        {s.data.tentative && <span class="muted small"> (가칭)</span>}
+      </h2>
+      {children.length > 0 ? (
+        children.map((c) => (
+          <div>
+            <h3><a href={url(`/series/${c.id}/`)}><Bi v={c.data.title} /></a></h3>
+            <WorkGrid works={worksIn(works, c.id)} />
+          </div>
+        ))
+      ) : (
+        <WorkGrid works={worksIn(works, s.id)} showOrder />
+      )}
+    </section>
+  ))}
+
+  {recent.length > 0 && (
+    <section>
+      <h2>최근 프로젝트 <span class="en">Recent Projects</span></h2>
+      <WorkGrid works={recent} />
+    </section>
+  )}
+</Base>
