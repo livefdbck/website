@@ -83,7 +83,7 @@ graph_style:
 research_diagram:
   font_size: 15
   stroke: 1
-  fill_opacity: 5
+  fill_opacity: 10
   label_bg: "#000000"
   label_bg_opacity: 0
 loop_diagram:
