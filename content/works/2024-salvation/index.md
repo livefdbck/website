@@ -23,7 +23,7 @@ videos:
 images:
   - file: ./install-01.jpg
     presentation: b39
-    width: 55
+    width: 57
     align: right
   - file: ./install-02.jpg
     presentation: b39
