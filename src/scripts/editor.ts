@@ -184,7 +184,7 @@ async function uploadImage(token: string, mdPath: string, file: File, sub?: stri
 
 // ───────── 되돌리기 (⌘Z / ⌘⇧Z) ─────────
 // 저장하기 전까지의 바꾼 것을 되돌려요. 저장하면 기록이 비워져요.
-type Item = { el: HTMLElement; style: string | null; pair?: string | null; w?: string | null; al?: string | null; html?: string };
+type Item = { el: HTMLElement; style: string | null; pair?: string | null; w?: string | null; al?: string | null; gap?: string | null; html?: string };
 type Snap = { ops: string; items: Item[]; root?: string | null; after?: () => void };
 const undoStack: Snap[] = [];
 const redoStack: Snap[] = [];
@@ -198,6 +198,7 @@ function snapshot(els: Iterable<HTMLElement>, o: { html?: boolean; root?: boolea
       pair: el.matches('figure') ? el.getAttribute('data-pair') : undefined,
       w: el.matches('figure') ? el.getAttribute('data-w') : undefined,
       al: el.matches('figure') ? el.getAttribute('data-al') : undefined,
+      gap: el.matches('figure') ? el.getAttribute('data-gap') : undefined,
       html: o.html ? el.innerHTML : undefined,
     })),
     root: o.root ? document.documentElement.getAttribute('style') : undefined,
@@ -209,7 +210,7 @@ function applySnap(s: Snap) {
   for (const [k, v] of JSON.parse(s.ops)) ops.set(k, v);
   for (const it of s.items) {
     it.style == null ? it.el.removeAttribute('style') : it.el.setAttribute('style', it.style);
-    for (const [k, v] of [['data-pair', it.pair], ['data-w', it.w], ['data-al', it.al]] as const) {
+    for (const [k, v] of [['data-pair', it.pair], ['data-w', it.w], ['data-al', it.al], ['data-gap', it.gap]] as const) {
       if (v !== undefined) v == null ? it.el.removeAttribute(k) : it.el.setAttribute(k, v);
     }
     if (it.html !== undefined) it.el.innerHTML = it.html;
@@ -440,8 +441,18 @@ function buildDesignPanel() {
         <label>배경색 <input type="color" data-g="background" value="${rgbToHex(cs.getPropertyValue('--bg'), '#fafaf8')}"></label>
         <button class="ed-close">닫기</button>
       </div>
+      <div class="ed-row"><b>작업 구분선</b>
+        <label>굵기 <input type="number" data-g="sep_width" min="0" max="20" step="0.5" value="${parseFloat(cs.getPropertyValue('--sep-w')) || 1}"></label>
+        <label>색 <input type="color" data-g="sep_color" value="${rgbToHex(cs.getPropertyValue('--sep-c'), '#cfcfcf')}"></label>
+        <label>모양 <select data-g="sep_style"><option value="solid">실선</option><option value="dashed">긴 점선</option><option value="dotted">점선</option><option value="double">두 줄</option></select></label>
+        <label>길이 <input type="number" data-g="sep_length" min="5" max="100" step="5" value="${parseFloat(cs.getPropertyValue('--sep-len')) || 100}">%</label>
+        <label>위아래 여백 <input type="number" data-g="sep_space" min="0" max="20" step="0.5" value="${parseFloat(cs.getPropertyValue('--sep-space')) || 4}"></label>
+      </div>
     </div>`);
   document.body.append(dp);
+  const sepStyle = dp.querySelector<HTMLSelectElement>('[data-g="sep_style"]')!;
+  sepStyle.value = cs.getPropertyValue('--sep-s').trim() || 'solid';
+  dp.querySelectorAll<HTMLInputElement>('input[type=number]').forEach((i) => i.addEventListener('keydown', (e) => e.stopPropagation()));
   dp.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-g]').forEach((inp) => {
     inp.addEventListener(inp.type === 'color' ? 'input' : 'change', () => {
       const k = inp.dataset.g!;
@@ -452,6 +463,8 @@ function buildDesignPanel() {
       if (k === 'color') root.style.setProperty('--fg', String(v));
       if (k === 'muted') root.style.setProperty('--muted', String(v));
       if (k === 'background') root.style.setProperty('--bg', String(v));
+      const sepVar: Record<string, [string, string]> = { sep_width: ['--sep-w', 'px'], sep_color: ['--sep-c', ''], sep_style: ['--sep-s', ''], sep_space: ['--sep-space', 'rem'], sep_length: ['--sep-len', '%'] };
+      if (sepVar[k]) root.style.setProperty(sepVar[k][0], v + sepVar[k][1]);
       setValue(DESIGN, ['global', k], v);
     });
   });
@@ -475,6 +488,8 @@ function relayout(block: HTMLElement) {
   rows.forEach((row, k) => {
     const div = document.createElement('div');
     div.className = 'imgrow';
+    const g = row.slice(1).find((f) => f.dataset.gap != null);
+    if (g) div.style.gap = g.dataset.gap + 'px';
     div.append(...row);
     (containers.length > 1 && k > 0 ? containers[1] : containers[0]).append(div);
   });
@@ -486,6 +501,8 @@ function syncPairBtn(fig: HTMLElement) {
   const isFirst = figsOf(blockOf(fig))[0] === fig;
   btn.hidden = isFirst;
   btn.textContent = fig.dataset.pair ? '따로 두기' : '앞 사진과 나란히';
+  const gap = fig.querySelector<HTMLElement>('.ed-gap');
+  if (gap) gap.hidden = !fig.dataset.pair || isFirst;
 }
 /** 사진 칸의 원본 위치: 작품 사진은 images.N, 첫 화면 참고 이미지는 flow.N */
 const basePath = (fig: HTMLElement): Path => fig.dataset.imgBase!.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
@@ -517,6 +534,7 @@ function applyWidth(fig: HTMLElement, w: number, al?: string) {
 }
 /** 첫 화면 흐름(flow) 번호가 바뀐 뒤 화면 속 표시를 맞춰요. */
 function renumberFlow(src: string, map: (i: number) => number) {
+  for (const hr of document.querySelectorAll<HTMLElement>(`hr[data-sep-src="${src}"]`)) hr.dataset.sep = String(map(Number(hr.dataset.sep)));
   const re = /^flow\.(\d+)/;
   for (const el of document.querySelectorAll<HTMLElement>(`[data-src="${src}"][data-field^="flow."]`)) {
     el.dataset.field = el.dataset.field!.replace(re, (_, n) => `flow.${map(Number(n))}`);
@@ -540,6 +558,7 @@ function addImageTools(token: string, fig: HTMLElement) {
       <button data-al="left" title="왼쪽">⇤</button><button data-al="center" title="가운데">↔</button><button data-al="right" title="오른쪽">⇥</button>
       <button data-full title="화면 폭 가득">가득</button>
       <button data-pairbtn></button>
+      <label class="ed-gap" title="앞 사진과의 간격 (px)">간격 <input type="number" min="0" max="400" step="2" class="ed-gapnum">px</label>
       <button data-rep>바꾸기</button><button data-del title="이 사진 빼기">삭제</button>
     </div>`);
   fig.prepend(tools);
@@ -547,6 +566,7 @@ function addImageTools(token: string, fig: HTMLElement) {
   if (ref) {
     grip.hidden = true;
     tools.querySelector<HTMLElement>('[data-pairbtn]')!.remove();
+    tools.querySelector<HTMLElement>('.ed-gap')!.remove();
   } else {
     // 손잡이(⠿)를 잡았을 때만 끌 수 있게 (캡션 글자 선택과 겹치지 않게)
     grip.addEventListener('pointerdown', () => (fig.draggable = true));
@@ -580,6 +600,23 @@ function addImageTools(token: string, fig: HTMLElement) {
   range.oninput = () => setW(Number(range.value));
   num.onchange = () => setW(Number(num.value));
   num.onkeydown = (e) => e.stopPropagation();
+  const gapNum = tools.querySelector<HTMLInputElement>('.ed-gapnum');
+  if (gapNum) {
+    gapNum.value = String(parseFloat(getComputedStyle(fig.parentElement!).columnGap) || 16);
+    gapNum.onkeydown = (e) => e.stopPropagation();
+    gapNum.oninput = () => {
+      const v = Number(gapNum.value);
+      if (gapNum.value === '' || Number.isNaN(v)) return;
+      const rowFigs = [...fig.parentElement!.querySelectorAll<HTMLElement>(':scope > figure')];
+      record(rowFigs, { key: `gap:${src()}:${fig.dataset.imgBase}`, after: () => relayout(blockOf(fig)) });
+      // 한 줄의 간격은 하나라서, 같은 줄의 나란히 사진 모두에 같은 값을 적어요
+      for (const f of rowFigs.slice(1)) {
+        f.dataset.gap = String(v);
+        setValue(src(), [...basePath(f), 'gap'], v);
+      }
+      fig.parentElement!.style.gap = v + 'px';
+    };
+  }
   tools.querySelector<HTMLButtonElement>('[data-full]')!.onclick = () => setW(Number(range.max));
   tools.querySelectorAll<HTMLButtonElement>('[data-al]').forEach((b) => {
     b.onclick = () => {
@@ -731,54 +768,128 @@ function addRefButton(token: string, block: HTMLElement) {
   block.after(btn);
 }
 
-// ───── 첫 화면 그래프 설정 ─────
+// ───── 설정 상자 (그래프·도형) ─────
+type Field = {
+  label: string;
+  key: string; // 저장 경로 (점으로 구분, 예: colors.balance)
+  type?: 'number' | 'color' | 'select' | 'check';
+  value: any;
+  min?: number; max?: number; step?: number;
+  options?: [string, string][];
+  row?: number;
+  apply: (v: any) => void; // 화면에 바로 보이기
+};
+function settingsPanel(anchor: HTMLElement, btnText: string, title: string, src: string, base: Path, fields: Field[]) {
+  const rows: Field[][] = [];
+  for (const f of fields) (rows[f.row ?? 0] ??= []).push(f);
+  const input = (f: Field, i: number) => {
+    const t = f.type ?? 'number';
+    if (t === 'select') return `<select data-i="${i}">${f.options!.map(([v, l]) => `<option value="${v}"${String(f.value) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+    if (t === 'check') return `<input type="checkbox" data-i="${i}"${f.value ? ' checked' : ''}>`;
+    if (t === 'color') return `<input type="color" data-i="${i}" value="${rgbToHex(String(f.value), '#000000')}">`;
+    return `<input type="number" data-i="${i}" value="${f.value}" ${f.min != null ? `min="${f.min}"` : ''} ${f.max != null ? `max="${f.max}"` : ''} step="${f.step ?? 1}">`;
+  };
+  const panel = h(`
+    <div class="ed-panel ed-settings" hidden>
+      ${rows.map((r, k) => `<div class="ed-row">${k === 0 ? `<b>${title}</b>` : ''}${r.map((f) => `<label>${f.label} ${input(f, fields.indexOf(f))}</label>`).join('')}${k === rows.length - 1 ? '<button class="ed-close">닫기</button>' : ''}</div>`).join('')}
+    </div>`);
+  document.body.append(panel);
+  const btn = h(`<button class="ed-mini ed-setbtn">${btnText}</button>`);
+  btn.onclick = () => {
+    document.querySelectorAll<HTMLElement>('.ed-settings').forEach((p) => p !== panel && (p.hidden = true));
+    panel.hidden = !panel.hidden;
+  };
+  anchor.append(btn);
+  panel.querySelectorAll<HTMLInputElement>('[data-i]').forEach((inp) => {
+    const f = fields[Number(inp.dataset.i)];
+    inp.addEventListener('keydown', (e) => e.stopPropagation());
+    inp.addEventListener(inp.type === 'checkbox' || inp.tagName === 'SELECT' ? 'change' : 'input', () => {
+      let v: any = inp.value;
+      if (inp.type === 'checkbox') v = inp.checked;
+      else if (inp.type === 'number') {
+        if (inp.value === '' || Number.isNaN(Number(inp.value))) return;
+        v = Number(inp.value);
+      } else if (f.type === 'select' && /^-?\d+(\.\d+)?$/.test(v)) v = Number(v);
+      f.apply(v);
+      setValue(src, [...base, ...f.key.split('.')], v);
+    });
+  });
+  panel.querySelector<HTMLButtonElement>('.ed-close')!.onclick = () => (panel.hidden = true);
+}
+
 function addGraphTools() {
   const fig = document.querySelector<HTMLElement>('.fgraph[data-graph-src]');
   if (!fig) return;
-  const src = fig.dataset.graphSrc!;
   const conf = JSON.parse(fig.dataset.conf!);
   const keys = fig.dataset.keys!.split(' ');
   const names: Record<string, string> = { balance: '균형', eternity: '영원', transformation: '변형' };
   const strokes = [...fig.querySelectorAll<SVGLineElement>('line.axis')].map((l) => l.getAttribute('stroke')!);
-  const gp = h(`
-    <div class="ed-panel ed-graph" hidden>
-      <div class="ed-row"><b>그래프</b>
-        <label>길이 <input type="number" data-k="length" min="100" max="700" step="10" value="${conf.length}"></label>
-        <label>굵기 <input type="number" data-k="stroke" min="1" max="30" step="1" value="${conf.stroke}"></label>
-        <label>속도 <input type="number" data-k="speed" min="0" max="10" step="0.1" value="${conf.speed}"></label>
-      </div>
-      <div class="ed-row">
-        <label>단어 크기 <input type="number" data-k="label_size" min="10" max="120" value="${conf.label_size}"></label>
-        <label>가운데 글자 <input type="number" data-k="center_size" min="10" max="160" value="${conf.center_size}"></label>
-      </div>
-      <div class="ed-row">
-        ${keys.map((k, i) => `<label>${names[k] ?? k} <input type="color" data-c="${i}" value="${rgbToHex(strokes[i], '#000000')}"></label>`).join('')}
-        <button class="ed-close">닫기</button>
-      </div>
-    </div>`);
-  document.body.append(gp);
-  const btn = h(`<button class="ed-mini ed-graphbtn">그래프 설정</button>`);
-  btn.onclick = () => (gp.hidden = !gp.hidden);
-  fig.append(btn);
+  const fills = [...fig.querySelectorAll<SVGPolygonElement>('polygon.cone')].map((l) => l.getAttribute('fill')!);
   const send = (detail: unknown) => fig.dispatchEvent(new CustomEvent('fgraph:set', { detail }));
-  gp.querySelectorAll<HTMLInputElement>('[data-k]').forEach((inp) => {
-    inp.addEventListener('input', () => {
-      const k = inp.dataset.k!;
-      const v = Number(inp.value);
-      if (inp.value === '' || Number.isNaN(v)) return;
-      send({ [k]: v });
-      setValue(src, ['graph_style', k], v);
-    });
-    inp.addEventListener('keydown', (e) => e.stopPropagation());
-  });
-  gp.querySelectorAll<HTMLInputElement>('[data-c]').forEach((inp) => {
-    inp.addEventListener('input', () => {
-      const i = Number(inp.dataset.c);
-      send({ color: { i, value: inp.value } });
-      setValue(src, ['graph_style', 'colors', keys[i]], inp.value);
-    });
-  });
-  gp.querySelector<HTMLButtonElement>('.ed-close')!.onclick = () => (gp.hidden = true);
+  const num = (label: string, key: string, min: number, max: number, step: number, row: number): Field =>
+    ({ label, key, value: conf[key], min, max, step, row, apply: (v) => send({ [key]: v }) });
+  settingsPanel(fig, '그래프 설정', '그래프', fig.dataset.graphSrc!, ['graph_style'], [
+    num('길이', 'length', 100, 700, 10, 0),
+    num('굵기', 'stroke', 1, 30, 1, 0),
+    num('속도', 'speed', 0, 10, 0.1, 0),
+    num('단어 크기', 'label_size', 10, 120, 1, 1),
+    num('가운데 글자', 'center_size', 10, 160, 1, 1),
+    num('화살촉 크기', 'arrow', 0, 200, 2, 1),
+    ...keys.map((k, i): Field => ({ label: `${names[k] ?? k} 축`, key: `colors.${k}`, type: 'color', value: strokes[i], row: 2, apply: (v) => send({ color: { i, value: v } }) })),
+    ...keys.map((k, i): Field => ({ label: `${names[k] ?? k} 화살촉`, key: `colors.${k}_arrow`, type: 'color', value: fills[i], row: 3, apply: (v) => send({ arrowColor: { i, value: v } }) })),
+  ]);
+}
+
+function addDiagramTools() {
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-diagram][data-diagram-src]')) {
+    const conf = JSON.parse(fig.dataset.conf!);
+    const send = (key: string) => (value: unknown) => fig.dispatchEvent(new CustomEvent('diag:set', { detail: { key, value } }));
+    const num = (label: string, key: string, min: number, max: number, step: number, row: number, value = conf[key]): Field =>
+      ({ label, key, value, min, max, step, row, apply: send(key) });
+    const src = fig.dataset.diagramSrc!;
+    if (fig.dataset.diagram === 'research') {
+      settingsPanel(fig, '도형 설정', '세 원 도표', src, ['research_diagram'], [
+        num('크기', 'size', 150, 1400, 10, 0),
+        num('회전 속도', 'speed', 0, 20, 0.1, 0),
+        num('선 굵기', 'stroke', 0.5, 10, 0.5, 0),
+        num('글자 크기', 'font_size', 8, 40, 1, 1),
+        num('글자 거리', 'spread', 1, 2.5, 0.05, 1),
+        { label: '색', key: 'color', type: 'color', value: getComputedStyle(fig).color, row: 1, apply: send('color') },
+      ]);
+    } else {
+      const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
+      const nm: Record<string, string> = { input: '입력', output: '출력', medium: '매개체' };
+      settingsPanel(fig, '도형 설정', '용 도표', src, ['loop_diagram'], [
+        num('크기', 'size', 150, 1400, 10, 0),
+        num('회전 속도', 'speed', 0, 20, 0.1, 0),
+        { label: '방향', key: 'direction', type: 'select', value: String(conf.direction), options: [['1', '시계방향'], ['-1', '반시계방향']], row: 0, apply: send('direction') },
+        { label: '글자 똑바로', key: 'upright', type: 'check', value: conf.upright, row: 0, apply: send('upright') },
+        num('글자 크기', 'font_size', 6, 40, 1, 1),
+        { label: '글자 배경', key: 'tag_bg', type: 'color', value: conf.tag_bg, row: 1, apply: send('tag_bg') },
+        { label: '글자색', key: 'tag_color', type: 'color', value: conf.tag_color, row: 1, apply: send('tag_color') },
+        ...tags.flatMap((g, k): Field[] => [
+          num(`${nm[g.k]} 각도`, `${g.k}.angle`, -360, 360, 1, 2 + k, g.angle),
+          num('거리', `${g.k}.radius`, 0, 1.5, 0.01, 2 + k, g.radius),
+        ]),
+      ]);
+    }
+  }
+}
+
+// ───── 작업 구분선 빼기 ─────
+function addSepTools(token: string) {
+  for (const hr of document.querySelectorAll<HTMLElement>('hr[data-sep]')) {
+    const btn = h(`<button class="ed-mini ed-sepbtn" title="이 구분선 빼기 (사이트 디자인에서 모든 선의 굵기·색을 바꿀 수 있어요)">선 빼기</button>`);
+    btn.onclick = async () => {
+      const src = hr.dataset.sepSrc!;
+      setValue(src, ['flow', Number(hr.dataset.sep), 'sep'], false);
+      if (await saveAll(token)) {
+        hr.remove();
+        btn.remove();
+      }
+    };
+    hr.after(btn);
+  }
 }
 
 // ───── 영상 (유튜브) ─────
@@ -897,7 +1008,7 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-graph').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
@@ -936,6 +1047,8 @@ function enableEditing(token: string, on: boolean) {
   }
   document.querySelectorAll<HTMLElement>('[data-ref]').forEach((b) => addRefButton(token, b));
   addGraphTools();
+  addDiagramTools();
+  addSepTools(token);
   addHeaderTools(token);
 }
 

@@ -1,35 +1,120 @@
 ---
-// "Artistic Research Overview" 의 세 원 도표
-import type { Lang } from '../lib/site';
-interface Props { lang: Lang }
-const { lang } = Astro.props;
-const L = lang === 'ko'
-  ? {
-      tr: ['변형', '-시스템은 어떻게', '스스로를 변형하는가?'],
-      ba: ['균형', '-시스템은 어떻게', '스스로를', '조절하는가?'],
-      et: ['영원', '-시스템은 어떻게', '스스로를 지속하고', '반복하는가?'],
-      fb: '피드백',
-    }
-  : {
-      tr: ['Transformation', '-How does the system', 'transform itself?'],
-      ba: ['Balance', '-How does the', 'system regulate', 'itself?'],
-      et: ['Eternity', '-How does the system', 'sustain and repeat', 'itself?'],
-      fb: 'Feedback',
-    };
-const lines = (arr: string[], x: number, y: number) =>
-  arr.map((s, i) => ({ s, x, y: y + i * 19, bold: i === 0 }));
-const all = [...lines(L.tr, 175, 85), ...lines(L.ba, 70, 260), ...lines(L.et, 300, 260)];
+// "Artistic Research Overview" 의 세 원 도표.
+// 세 원이 가운데(피드백)를 중심으로 시계방향으로 천천히 돌아요. 글자는 원을 따라 움직이되 똑바로 서 있어요.
+// 크기·속도·선·글자는 home.md 의 research_diagram 에서 바꿀 수 있어요 (편집 모드의 '도형 설정').
+import { t, ed, type Lang } from '../lib/site';
+interface Props { lang: Lang; cfg?: any; src?: string }
+const { lang, cfg = {}, src } = Astro.props;
+const P = 'research_diagram';
+const defaults = {
+  transformation: {
+    title: { ko: '변형', en: 'Transformation' },
+    text: { ko: '-시스템은 어떻게 스스로를 변형하는가?', en: '-How does the system transform itself?' },
+  },
+  balance: {
+    title: { ko: '균형', en: 'Balance' },
+    text: { ko: '-시스템은 어떻게 스스로를 조절하는가?', en: '-How does the system regulate itself?' },
+  },
+  eternity: {
+    title: { ko: '영원', en: 'Eternity' },
+    text: { ko: '-시스템은 어떻게 스스로를 지속하고 반복하는가?', en: '-How does the system sustain and repeat itself?' },
+  },
+};
+const conf = {
+  size: cfg.size ?? 460, // 가장 클 때 폭 (px)
+  speed: cfg.speed ?? 1, // 1 = 한 바퀴 90초, 0 = 멈춤
+  stroke: cfg.stroke ?? 1.5,
+  color: cfg.color ?? '',
+  font_size: cfg.font_size ?? 15,
+  spread: cfg.spread ?? 1.42, // 글자가 원 중심에서 바깥으로 떨어진 정도
+};
+const keys = ['transformation', 'balance', 'eternity'] as const;
+const labels = keys.map((k) => ({
+  k,
+  title: cfg.labels?.[k]?.title ?? defaults[k].title,
+  text: cfg.labels?.[k]?.text ?? defaults[k].text,
+}));
+const fb = cfg.labels?.feedback ?? { ko: '피드백', en: 'Feedback' };
 ---
-<figure class="diagram research">
-  <svg viewBox="0 0 460 400" role="img" aria-label={`${L.tr[0]}, ${L.ba[0]}, ${L.et[0]} — ${L.fb}`}>
-    <g fill="none" stroke="currentColor" stroke-width="1.5">
+<figure
+  class="diagram research"
+  data-diagram="research"
+  data-conf={JSON.stringify(conf)}
+  data-diagram-src={src}
+  style={`max-width:${conf.size}px;--fs:${conf.font_size};${conf.color ? `--dcolor:${conf.color}` : ''}`}
+>
+  <svg viewBox="0 0 460 400" role="img" aria-label={`${t(labels[0].title, lang)}, ${t(labels[1].title, lang)}, ${t(labels[2].title, lang)} — ${t(fb, lang)}`}>
+    <g fill="none" stroke="currentColor" stroke-width={conf.stroke}>
       <circle cx="230" cy="130" r="115" />
       <circle cx="160" cy="255" r="115" />
       <circle cx="300" cy="255" r="115" />
     </g>
-    <g font-size="15" fill="currentColor">
-      {all.map((l) => <text x={l.x} y={l.y} font-weight={l.bold ? 600 : 400}>{l.s}</text>)}
-      <text x="230" y="215" font-weight="600" text-anchor="middle">{L.fb}</text>
-    </g>
   </svg>
+  {labels.map((l) => (
+    <div class="rlabel" data-k={l.k}>
+      <b {...ed(src, `${P}.labels.${l.k}.title`)}>{t(l.title, lang)}</b>
+      <span {...ed(src, `${P}.labels.${l.k}.text`)}>{t(l.text, lang)}</span>
+    </div>
+  ))}
+  <div class="rlabel center"><b {...ed(src, `${P}.labels.feedback`)}>{t(fb, lang)}</b></div>
 </figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-diagram="research"]')) {
+    const conf = JSON.parse(fig.dataset.conf!);
+    const circles = [...fig.querySelectorAll<SVGCircleElement>('circle')];
+    const svg = fig.querySelector('svg')!;
+    const labs = [...fig.querySelectorAll<HTMLElement>('.rlabel:not(.center)')];
+    const base = circles.map((c) => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]);
+    const C = [(base[0][0] + base[1][0] + base[2][0]) / 3, (base[0][1] + base[1][1] + base[2][1]) / 3];
+    const center = fig.querySelector<HTMLElement>('.rlabel.center')!;
+    center.style.left = `${(C[0] / 460) * 100}%`;
+    center.style.top = `${(C[1] / 400) * 100}%`;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let angle = 0, hover = false, last = performance.now();
+    fig.addEventListener('pointerenter', () => (hover = true));
+    fig.addEventListener('pointerleave', () => (hover = false));
+    const draw = () => {
+      const ca = Math.cos(angle), sa = Math.sin(angle);
+      base.forEach(([x, y], i) => {
+        const dx = x - C[0], dy = y - C[1];
+        // 화면 좌표(아래가 +y)에서 각도가 커지면 시계방향
+        const rx = dx * ca - dy * sa, ry = dx * sa + dy * ca;
+        circles[i].setAttribute('cx', (C[0] + rx).toFixed(2));
+        circles[i].setAttribute('cy', (C[1] + ry).toFixed(2));
+        const lx = C[0] + rx * conf.spread, ly = C[1] + ry * conf.spread;
+        labs[i].style.left = `${(lx / 460) * 100}%`;
+        labs[i].style.top = `${(ly / 400) * 100}%`;
+      });
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      if (!hover) angle += ((Math.PI * 2) / 90000) * dt * conf.speed;
+      draw();
+      requestAnimationFrame(tick);
+    };
+    draw();
+    if (!reduce) requestAnimationFrame(tick);
+    fig.addEventListener('diag:set', (e) => {
+      const { key, value } = (e as CustomEvent).detail;
+      conf[key] = value;
+      if (key === 'size') fig.style.maxWidth = value + 'px';
+      if (key === 'font_size') fig.style.setProperty('--fs', String(value));
+      if (key === 'color') fig.style.setProperty('--dcolor', value);
+      if (key === 'stroke') svg.querySelector('g')!.setAttribute('stroke-width', String(value));
+      draw();
+    });
+  }
+</script>
+
+<style>
+  .research { position: relative; width: 100%; container-type: inline-size; color: var(--dcolor, var(--fg)); }
+  .research svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rlabel {
+    position: absolute; transform: translate(-50%, -50%); width: 8.6em; text-align: center;
+    font-size: calc(var(--fs, 15) / 460 * 100cqw); line-height: 1.3;
+  }
+  .rlabel b { display: block; font-weight: 600; }
+  .rlabel.center { width: auto; white-space: nowrap; }
+</style>

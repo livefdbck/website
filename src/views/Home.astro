@@ -28,6 +28,12 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
   </section>
 
   {home.data.flow.map((item, n) => {
+    // 작업이 바뀌는 곳마다 가로 실선: 작업·시리즈 설명 앞 (제목 바로 뒤, 시리즈 설명 바로 뒤는 빼요).
+    // 항목에 sep: false 를 쓰면 빠지고, sep: true 를 쓰면 생겨요 (편집 모드에서 선 위의 버튼으로 바꿀 수 있어요).
+    const prev = home.data.flow[n - 1];
+    const auto = n > 0 && (item.type === 'work' || item.type === 'series') && prev?.type !== 'heading' && prev?.type !== 'series';
+    const sep = 'sep' in item && typeof item.sep === 'boolean' ? item.sep : auto;
+    const body = (() => {
     if ('text' in item) {
       const pg = find(pages, item.text, 'text');
       if (!pg) return null;
@@ -61,7 +67,12 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
           </div>
         </div>
       );
-    if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram lang={lang} /> : <LoopDiagram lang={lang} />;
+    if ('diagram' in item)
+      return item.diagram === 'research'
+        ? <ResearchDiagram lang={lang} cfg={home.data.research_diagram ?? {}} src={home.filePath} />
+        : <LoopDiagram lang={lang} cfg={home.data.loop_diagram ?? {}} src={home.filePath} />;
     return null;
+    })();
+    return sep ? [<hr class="work-sep" data-sep={n} data-sep-src={home.filePath} />, body] : body;
   })}
 </Base>

@@ -139,6 +139,12 @@ export function designCss(design: { global?: any; elements?: Record<string, Text
   if (g.muted) root.push(`--muted:${g.muted}`);
   if (g.font) root.push(`font-family:${fontStacks[g.font as keyof typeof fontStacks]}`);
   if (g.size) root.push(`font-size:${g.size}px`);
+  // 작업 사이 구분선
+  if (g.sep_width != null) root.push(`--sep-w:${g.sep_width}px`);
+  if (g.sep_color) root.push(`--sep-c:${g.sep_color}`);
+  if (g.sep_style) root.push(`--sep-s:${g.sep_style}`);
+  if (g.sep_space != null) root.push(`--sep-space:${g.sep_space}rem`);
+  if (g.sep_length != null) root.push(`--sep-len:${g.sep_length}%`);
   let css = root.length ? `html:root{${root.join(';')}}` : '';
   for (const [key, s] of Object.entries(design.elements ?? {})) {
     const [src, field] = key.split('#');

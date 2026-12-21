@@ -50,6 +50,7 @@ const works = defineCollection({
             width: z.number().min(10).max(400).optional(), // 본문 폭 대비 % (100 넘으면 화면 폭까지)
             align: z.enum(['left', 'center', 'right']).optional(),
             pair: z.boolean().optional(), // true 이면 앞 사진과 나란히
+            gap: z.number().optional(), // 나란히 놓인 앞 사진과의 간격 (px)
           }),
         )
         .default([]),
@@ -82,8 +83,8 @@ const flowItem = (image: any) =>
   z.union([
     z.object({ type: z.literal('text'), text: z.string() }),
     z.object({ type: z.literal('heading'), heading: bi }),
-    z.object({ type: z.literal('work'), work: z.string(), presentation: z.string().optional() }),
-    z.object({ type: z.literal('series'), series: z.string() }),
+    z.object({ type: z.literal('work'), work: z.string(), presentation: z.string().optional(), sep: z.boolean().optional() }),
+    z.object({ type: z.literal('series'), series: z.string(), sep: z.boolean().optional() }),
     z.object({ type: z.literal('image'), image: image(), caption: bi.optional(), width: z.number().optional(), align: z.enum(['left', 'center', 'right']).optional() }),
     z.object({ type: z.literal('diagram'), diagram: z.enum(['research', 'loop']) }),
   ]);
@@ -110,6 +111,8 @@ const pages = defineCollection({
         .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
         .default([]),
       graph: z.record(z.string(), z.string()).optional(),
+      research_diagram: z.any().optional(), // 세 원 도표 설정·글자 (편집 모드 '도형 설정')
+      loop_diagram: z.any().optional(), // 용(우로보로스) 도표 설정·글자
       graph_style: z
         .object({
           length: z.number().optional(), // 축 반 길이 (기본 400)

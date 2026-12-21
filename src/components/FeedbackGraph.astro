@@ -4,7 +4,7 @@
 // 길이·굵기·색·글자 크기·속도는 home.md 의 graph_style 에서 바꿀 수 있어요 (편집 모드의 '그래프 설정').
 interface Props {
   targets: Record<string, string>;
-  cfg?: { length?: number; stroke?: number; speed?: number; label_size?: number; center_size?: number; colors?: Record<string, string> };
+  cfg?: { length?: number; stroke?: number; speed?: number; label_size?: number; center_size?: number; arrow?: number; colors?: Record<string, string> };
   src?: string;
 }
 const { targets, cfg = {}, src } = Astro.props;
@@ -14,6 +14,7 @@ const conf = {
   speed: cfg.speed ?? 1,
   label_size: cfg.label_size ?? 30,
   center_size: cfg.center_size ?? 26,
+  arrow: cfg.arrow ?? 40, // 축 끝 원뿔(화살촉) 길이. 0 이면 없음
 };
 const base = [
   // 축 방향(x, y, z), 색, 끝에 붙는 단어
@@ -21,12 +22,18 @@ const base = [
   { key: 'eternity', dir: [0, 1, 0], color: '#3150b4', en: 'ETERNITY', ko: '영원' },
   { key: 'transformation', dir: [0, 0, 1], color: '#e8292b', en: 'TRANSFORMATION', ko: '변형' },
 ];
-const axes = base.map((a) => ({ ...a, color: cfg.colors?.[a.key] ?? a.color }));
+const axes = base.map((a) => {
+  const color = cfg.colors?.[a.key] ?? a.color;
+  return { ...a, color, arrow: cfg.colors?.[`${a.key}_arrow`] ?? color };
+});
 ---
 <figure class="fgraph" data-axes={JSON.stringify(axes.map((a) => a.dir))} data-keys={axes.map((a) => a.key).join(' ')} data-conf={JSON.stringify(conf)} data-graph-src={src} style={`--fg-label:${conf.label_size}px;--fg-center:${conf.center_size}px`}>
   <svg viewBox="-500 -500 1000 1000" role="img" aria-label="Feedback: Balance, Transformation, Eternity">
     {axes.map((a) => (
       <line class="axis" stroke={a.color} stroke-width={conf.stroke} stroke-linecap="butt" x1="0" y1="0" x2="0" y2="0" />
+    ))}
+    {axes.map((a) => (
+      <polygon class="cone" fill={a.arrow} points="0,0" />
     ))}
     {axes.map((a) => (
       <a class="label" href={`#${targets[a.key] ?? ''}`}>
@@ -45,8 +52,10 @@ const axes = base.map((a) => ({ ...a, color: cfg.colors?.[a.key] ?? a.color }));
     const svg = fig.querySelector('svg')!;
     const lines = [...svg.querySelectorAll<SVGLineElement>('line.axis')];
     const labels = [...svg.querySelectorAll<SVGAElement>('a.label:not(.center)')];
+    const cones = [...svg.querySelectorAll<SVGPolygonElement>('polygon.cone')];
     const conf = JSON.parse(fig.dataset.conf!);
     let R: number = conf.length; // 축 반 길이
+    let arrow: number = conf.arrow; // 원뿔 길이
     const center = svg.querySelector<SVGGElement>('.center-plane')!;
     const tilt = 0.45; // 위에서 내려다보는 기울기
     const obliquity = (23.4 * Math.PI) / 180; // 파란 축 기울기 (지구 자전축처럼 23.4도)
@@ -69,13 +78,36 @@ const axes = base.map((a) => ({ ...a, color: cfg.colors?.[a.key] ?? a.color }));
       return { x: x1 * R * p, y: -y2 * R * p, depth: z2 };
     };
 
+    // 점들을 감싸는 볼록 껍질 (원뿔의 겉모양)
+    const hull = (pts: { x: number; y: number }[]) => {
+      const p = [...pts].sort((a, b) => a.x - b.x || a.y - b.y);
+      const cross = (o: any, a: any, b: any) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+      const lo: any[] = [], up: any[] = [];
+      for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+      for (const q of p.reverse()) { while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+      return lo.slice(0, -1).concat(up.slice(0, -1));
+    };
     const draw = () => {
+      const k = arrow / R; // 원뿔 길이 (축 길이 대비)
       dirs.forEach((d, i) => {
         const a = project(d), b = project(d.map((n) => -n));
         const l = lines[i];
         l.setAttribute('x1', String(b.x)); l.setAttribute('y1', String(b.y));
         l.setAttribute('x2', String(a.x)); l.setAttribute('y2', String(a.y));
-        const t = project(d.map((n) => n * 1.12));
+        // 축 끝(글자 쪽)의 원뿔: 밑면 원 둘레 + 꼭짓점을 그려 겉모양을 칠해요
+        const c = cones[i];
+        if (k > 0) {
+          const u = [d[2], d[0], d[1]], v = [d[1], d[2], d[0]];
+          const r = k * 0.38;
+          const pts = [project(d.map((n) => n * (1 + k)))];
+          for (let j = 0; j < 20; j++) {
+            const t = (j / 20) * Math.PI * 2;
+            pts.push(project(d.map((n, m) => n + r * (Math.cos(t) * u[m] + Math.sin(t) * v[m]))));
+          }
+          c.setAttribute('points', hull(pts).map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' '));
+          c.style.display = '';
+        } else c.style.display = 'none';
+        const t = project(d.map((n) => n * (1.12 + k)));
         const lab = labels[i];
         lab.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})`);
         lab.style.opacity = String(0.55 + 0.45 * ((t.depth + 1) / 2));
@@ -95,6 +127,8 @@ const axes = base.map((a) => ({ ...a, color: cfg.colors?.[a.key] ?? a.color }));
       if (d.label_size != null) fig.style.setProperty('--fg-label', d.label_size + 'px');
       if (d.center_size != null) fig.style.setProperty('--fg-center', d.center_size + 'px');
       if (d.color) lines[Number(d.color.i)].setAttribute('stroke', d.color.value);
+      if (d.arrow != null) arrow = Number(d.arrow);
+      if (d.arrowColor) cones[Number(d.arrowColor.i)].setAttribute('fill', d.arrowColor.value);
       draw();
     });
 

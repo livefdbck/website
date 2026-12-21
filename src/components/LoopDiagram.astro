@@ -1,19 +1,111 @@
 ---
-// "Feedback Systems" 의 순환 도표: 우로보로스 그림 + 입력 / 출력 / 매개체
+// "Feedback Systems" 의 순환 도표: 우로보로스(용) 그림이 천천히 돌고,
+// 입력은 머리 위, 출력은 꼬리 위, 매개체는 몸 위에 붙어서 함께 돌아요.
+// 크기·속도·방향·글자 위치·꾸밈은 home.md 의 loop_diagram 에서 바꿀 수 있어요 (편집 모드의 '도형 설정').
 import { Image } from 'astro:assets';
 import ouroboros from '../../content/pages/images/ouroboros.png';
-import type { Lang } from '../lib/site';
-interface Props { lang: Lang }
+import { ed, type Lang } from '../lib/site';
+interface Props { lang: Lang; cfg?: any; src?: string }
+const { cfg = {}, src } = Astro.props;
+const P = 'loop_diagram';
+// 각도: 그림 중심에서 오른쪽이 0도, 시계방향으로 커져요. 거리: 중심(0)~가장자리(1)
+const tagDefaults = {
+  input: { en: 'INPUT', ko: '입력', angle: 158, radius: 0.72 }, // 머리
+  output: { en: 'OUTPUT', ko: '출력', angle: 118, radius: 0.74 }, // 꼬리
+  medium: { en: 'MEDIUM', ko: '매개체', angle: 270, radius: 0.7 }, // 몸
+};
+const keys = ['input', 'output', 'medium'] as const;
+const tags = keys.map((k) => ({ k, ...tagDefaults[k], ...(cfg[k] ?? {}) }));
+const conf = {
+  size: cfg.size ?? 420, // 그림 폭 (px)
+  speed: cfg.speed ?? 1, // 1 = 한 바퀴 60초, 0 = 멈춤
+  direction: cfg.direction ?? 1, // 1 = 시계방향, -1 = 반시계방향
+  upright: cfg.upright ?? false, // true 면 글자는 돌지 않고 똑바로
+  font_size: cfg.font_size ?? 14,
+  tag_bg: cfg.tag_bg ?? '#111111',
+  tag_color: cfg.tag_color ?? '#ffffff',
+};
+const pos = (a: number, r: number) => {
+  const rad = (a * Math.PI) / 180;
+  return `left:${50 + Math.cos(rad) * r * 50}%;top:${50 + Math.sin(rad) * r * 50}%`;
+};
 ---
-<figure class="diagram loop">
-  <div class="tag input">INPUT<br />입력</div>
-  <Image src={ouroboros} alt="Ouroboros" width={420} />
-  <div class="tag output">OUTPUT<br />출력</div>
-  <div class="tag medium">MEDIUM<br />매개체</div>
+<figure
+  class="diagram loop"
+  data-diagram="loop"
+  data-conf={JSON.stringify(conf)}
+  data-diagram-src={src}
+  data-tags={JSON.stringify(tags.map(({ k, angle, radius }) => ({ k, angle, radius })))}
+  style={`max-width:${conf.size}px;--fs:${conf.font_size};--tag-bg:${conf.tag_bg};--tag-color:${conf.tag_color}`}
+>
+  <div class="spin">
+    <Image src={ouroboros} alt="Ouroboros" width={840} />
+    {tags.map((g) => (
+      <div class={`tag ${g.k}`} data-k={g.k} style={pos(g.angle, g.radius)}>
+        <span {...ed(src, `${P}.${g.k}.en`, 'plain', false)}>{g.en}</span><br />
+        <span {...ed(src, `${P}.${g.k}.ko`, 'plain', false)}>{g.ko}</span>
+      </div>
+    ))}
+  </div>
 </figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-diagram="loop"]')) {
+    const conf = JSON.parse(fig.dataset.conf!);
+    const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
+    const spin = fig.querySelector<HTMLElement>('.spin')!;
+    const els = new Map([...fig.querySelectorAll<HTMLElement>('.tag')].map((el) => [el.dataset.k!, el]));
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let deg = 0, hover = false, last = performance.now();
+    fig.addEventListener('pointerenter', () => (hover = true));
+    fig.addEventListener('pointerleave', () => (hover = false));
+    const place = () => {
+      for (const g of tags) {
+        const el = els.get(g.k)!;
+        const rad = (g.angle * Math.PI) / 180;
+        el.style.left = `${50 + Math.cos(rad) * g.radius * 50}%`;
+        el.style.top = `${50 + Math.sin(rad) * g.radius * 50}%`;
+      }
+    };
+    const draw = () => {
+      spin.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      const back = conf.upright ? `rotate(${(-deg).toFixed(2)}deg)` : '';
+      for (const el of els.values()) el.style.transform = `translate(-50%, -50%) ${back}`;
+    };
+    const tick = (now: number) => {
+      const dt = Math.min(100, now - last);
+      last = now;
+      if (!hover) deg = (deg + (360 / 60000) * dt * conf.speed * (conf.direction < 0 ? -1 : 1)) % 360;
+      draw();
+      requestAnimationFrame(tick);
+    };
+    draw();
+    if (!reduce) requestAnimationFrame(tick);
+    fig.addEventListener('diag:set', (e) => {
+      const { key, value } = (e as CustomEvent).detail as { key: string; value: any };
+      const [a, b] = key.split('.');
+      if (b) {
+        const g = tags.find((x) => x.k === a);
+        if (g) (g as any)[b] = Number(value);
+        place();
+      } else conf[key] = value;
+      if (key === 'size') fig.style.maxWidth = value + 'px';
+      if (key === 'font_size') fig.style.setProperty('--fs', String(value));
+      if (key === 'tag_bg') fig.style.setProperty('--tag-bg', value);
+      if (key === 'tag_color') fig.style.setProperty('--tag-color', value);
+      draw();
+    });
+  }
+</script>
+
 <style>
-  .loop { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; max-width: 40rem; margin: 2rem auto; }
-  .loop img { max-width: 22rem; width: 100%; }
-  .tag { background: #111; color: #fff; padding: 0.2rem 0.5rem; font-size: 0.85rem; line-height: 1.3; justify-self: center; }
-  .medium { grid-column: 2; justify-self: center; }
+  .loop { width: 100%; margin: 2rem auto; container-type: inline-size; }
+  .loop .spin { position: relative; transform-origin: 50% 50%; }
+  .loop img { display: block; width: 100%; height: auto; }
+  .tag {
+    position: absolute; transform: translate(-50%, -50%);
+    background: var(--tag-bg); color: var(--tag-color);
+    padding: 0.2em 0.5em; line-height: 1.3; text-align: center; white-space: nowrap;
+    font-size: calc(var(--fs, 14) / 420 * 100cqw);
+  }
 </style>

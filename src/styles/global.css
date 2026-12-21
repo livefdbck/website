@@ -74,7 +74,7 @@ html { scroll-behavior: smooth; }
 .wblock .cap a { color: inherit; }
 .imgrows.ref { margin-top: 2.5rem; margin-bottom: 2.5rem; }
 .ref figure:not([data-w]) { flex: 0 1 40rem; max-width: 40rem; margin-left: auto; margin-right: auto; }
-.diagram.research { max-width: 30rem; margin: 2rem auto; color: var(--fg); }
+.diagram.research { margin: 2rem auto; }
 #cv h3 { margin-top: 2rem; font-size: 0.95rem; }
 #cv ul { list-style: none; padding: 0; }
 .wblock img { max-height: 85vh; width: auto; margin: 0 auto; }
@@ -123,8 +123,10 @@ html, body { overflow-x: clip; }
 .ed-imgtools { position: absolute; top: 0.4rem; left: 0.9rem; z-index: 6; display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; background: rgba(255,255,255,0.92); padding: 0.3rem 0.4rem; border-radius: 6px; font-size: 0.75rem; opacity: 0; transition: opacity 0.15s; }
 .ed-imgtools input[type=range] { width: 5rem; vertical-align: middle; }
 .ed-imgtools .ed-wnum { width: 3.4rem; font: inherit; font-size: 0.75rem; }
-.editing .fgraph { position: relative; }
-.ed-graphbtn { position: absolute; top: 0; right: 0; z-index: 6; }
+.editing .fgraph, .editing [data-diagram] { position: relative; }
+.ed-setbtn { position: absolute; top: 0; right: 0; z-index: 6; }
+.ed-sepbtn { display: block; margin: -3.5rem auto 3rem; }
+.ed-settings { max-height: 50vh; overflow-y: auto; }
 .ed-addref { display: block; margin: 0.5rem auto; }
 .editing figure[data-img-src] { position: relative; outline: 1px dashed #9db0e6; outline-offset: -1px; }
 .editing figure[data-img-src]:hover .ed-imgtools { opacity: 1; }
@@ -134,3 +136,6 @@ html, body { overflow-x: clip; }
 .ed-drop-before { box-shadow: -4px 0 0 #3150b4; }
 .ed-drop-after { box-shadow: 4px 0 0 #3150b4; }
 .ed-imgtools [hidden] { display: none; }
+
+/* 작업 사이 가로 실선 (사이트 디자인에서 굵기·색·모양·간격 바꿈) */
+.work-sep { border: 0; border-top: var(--sep-w, 1px) var(--sep-s, solid) var(--sep-c, #cfcfcf); width: var(--sep-len, 100%); max-width: 60rem; margin: var(--sep-space, 4rem) auto; }

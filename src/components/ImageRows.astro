@@ -9,9 +9,9 @@ const rows = groupRows(images);
 ---
 <div class="imgrows" data-rows>
   {rows.map((row) => (
-    <div class="imgrow">
+    <div class="imgrow" style={row.slice(1).find((x) => x.gap != null) ? `gap:${row.slice(1).find((x) => x.gap != null)!.gap}px` : undefined}>
       {row.map((img) => (
-        <figure style={imageBoxStyle(img)} data-img={img.i} data-img-base={`images.${img.i}`} data-img-field="file" data-img-src={src} data-pair={img.pair ? '1' : undefined} data-w={img.width}>
+        <figure style={imageBoxStyle(img)} data-img={img.i} data-img-base={`images.${img.i}`} data-img-field="file" data-img-src={src} data-pair={img.pair ? '1' : undefined} data-gap={img.gap} data-w={img.width}>
           <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : alt} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
           {img.caption ? (
             <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}{img.credit && <div>Photo: {img.credit}</div>}</figcaption>
