@@ -145,3 +145,16 @@ html, body { overflow-x: clip; }
 .editing .about-list[hidden] { display: block; }
 .ed-listtools { margin-left: 0.4rem; }
 .ed-note { font-size: 0.85rem; color: #3150b4; }
+dl.meta .row { display: contents; }
+dl.meta .row[data-empty] { display: none; }
+.editing dl.meta .row[data-empty] { display: contents; }
+.editing dl.meta .row[data-duration]:not([data-video-work]) { display: none; }
+.editing dl.meta dd:empty::before, .editing dl.meta dd [data-field]:empty::before { content: '—'; color: #bbb; }
+.media.loose[data-hide-empty] { display: none; }
+.editing .media.loose[data-hide-empty] { display: block; }
+.ed-newcard button { all: unset; cursor: pointer; display: block; width: 100%; }
+.ed-newcard .thumb { display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #3150b4; border: 2px dashed #9db0e6; background: transparent; }
+.ed-newcard.ed-busy .thumb { opacity: 0.4; }
+.ed-metatools { font-size: 0.8rem; margin: 0.3rem 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; align-items: center; color: #3150b4; }
+.ed-homebox { margin: 1rem 0; padding: 0.5rem 0.7rem; border: 1px dashed #9db0e6; border-radius: 6px; }
+.ed-homebox [hidden] { display: none; }

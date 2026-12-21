@@ -27,6 +27,7 @@ const works = defineCollection({
       materials: bi,
       dimensions: bi.optional(),
       duration: bi.optional(),
+      video_work: z.boolean().optional(), // 영상 작업이면 길이(duration) 칸이 보여요
       presentations: z
         .array(
           z.object({

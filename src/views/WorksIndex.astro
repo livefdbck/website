@@ -11,7 +11,7 @@ const years = [...new Set(works.map((w) => w.data.year))];
 <Base lang={lang} title={ui.works[lang]}>
   <h1 data-add-work>{ui.works[lang]}</h1>
   {years.map((y) => (
-    <section>
+    <section data-year={y}>
       <h2>{y}</h2>
       <WorkGrid works={works.filter((w) => w.data.year === y)} lang={lang} />
     </section>

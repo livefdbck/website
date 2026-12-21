@@ -1,5 +1,5 @@
 ---
-import { getEntry } from 'astro:content';
+import { getEntry, getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
@@ -20,31 +20,43 @@ const loose = {
   vids: d.videos.filter((v) => !v.presentation || !ids.has(v.presentation)),
   imgs: d.images.filter((i) => !i.presentation || !ids.has(i.presentation)),
 };
+// 편집 모드에서 쓰는 목록: 시리즈·주제어 고르기, 첫 화면 스크롤 위치
+const allSeries = (await getCollection('series')).map((x) => ({ id: x.id, title: t(x.data.title, lang) }));
+const themeList = (home?.data.themes ?? []).map((x) => ({ id: x.id, title: t(x.name, lang) }));
+const works = await getCollection('works');
+const flow = (home?.data.flow ?? []).map((it: any, n: number) => {
+  let label = '';
+  if (it.type === 'work') label = t(works.find((w) => w.id === it.work)?.data.title, lang) || it.work;
+  else if (it.type === 'series') label = `[${lang === 'ko' ? '시리즈' : 'Series'}] ${allSeries.find((x) => x.id === it.series)?.title ?? it.series}`;
+  else if (it.type === 'heading') label = `— ${t(it.heading, lang)} —`;
+  else if (it.type === 'text') label = `[${it.text}]`;
+  else if (it.type === 'image') label = lang === 'ko' ? '[참고 이미지]' : '[Reference image]';
+  else if (it.type === 'diagram') label = lang === 'ko' ? '[도표]' : '[Diagram]';
+  return { n, label, mine: it.type === 'work' && it.work === work.id };
+});
+const editInfo = JSON.stringify({ id: work.id, series: allSeries, themes: themeList, forms: Object.entries(formNames).map(([id, v]) => ({ id, title: v[lang] })), flow, home: home?.filePath });
+const src = work.filePath;
 const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId(link)}`;
 ---
 <Base lang={lang} title={t(d.title, lang)}>
   <article data-edit={`works/${work.id}`}>
     <h1 {...ed(work.filePath, 'title')}>{t(d.title, lang)}</h1>
 
-    <dl class="meta">
-      <dt>{ui.year[lang]}</dt><dd>{d.year}</dd>
-      <dt>{ui.form[lang]}</dt>
-      <dd>{d.forms.map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd>
-      <dt>{ui.materials[lang]}</dt><dd {...ed(work.filePath, 'materials')}>{t(d.materials, lang)}</dd>
-      {d.dimensions && (<><dt>{ui.dimensions[lang]}</dt><dd>{t(d.dimensions, lang)}</dd></>)}
-      {d.duration && (<><dt>{ui.duration[lang]}</dt><dd>{t(d.duration, lang)}</dd></>)}
-      {series && (
-        <><dt>{ui.series[lang]}</dt><dd>
-          {parent && (<><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> › </>)}
-          <a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a>
-        </dd></>
-      )}
-      {d.theme && (
-        <><dt>{ui.themes[lang]}</dt><dd>
-          <a href={url(`/themes/${d.theme}/`, lang)}>{themeName(d.theme)}</a>
-          {d.related_themes.map((x) => (<> · <a class="muted" href={url(`/themes/${x}/`, lang)}>{themeName(x)}</a></>))}
-        </dd></>
-      )}
+    <dl class="meta" data-work-meta={editInfo} data-src-file={src}>
+      <div class="row"><dt>{ui.year[lang]}</dt><dd {...ed(src, 'year', 'number', false)}>{d.year}</dd></div>
+      <div class="row" data-empty={d.forms.length ? undefined : ''}><dt>{ui.form[lang]}</dt>
+        <dd data-forms={JSON.stringify(d.forms)}>{d.forms.map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd></div>
+      <div class="row" data-empty={t(d.materials, lang) ? undefined : ''}><dt>{ui.materials[lang]}</dt><dd {...ed(src, 'materials')}>{t(d.materials, lang)}</dd></div>
+      <div class="row" data-empty={d.dimensions ? undefined : ''}><dt>{ui.dimensions[lang]}</dt><dd {...ed(src, 'dimensions')}>{d.dimensions && t(d.dimensions, lang)}</dd></div>
+      <div class="row" data-duration data-video-work={d.video_work || d.duration ? '1' : undefined} data-empty={d.duration ? undefined : ''}><dt>{ui.duration[lang]}</dt><dd {...ed(src, 'duration')}>{d.duration && t(d.duration, lang)}</dd></div>
+      <div class="row" data-empty={series ? undefined : ''}><dt>{ui.series[lang]}</dt><dd data-series={d.series ?? ''}>
+        {series && (<>{parent && (<><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> › </>)}
+        <a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a></>)}
+      </dd></div>
+      <div class="row" data-empty={d.theme ? undefined : ''}><dt>{ui.themes[lang]}</dt><dd data-theme={d.theme ?? ''} data-related={JSON.stringify(d.related_themes)}>
+        {d.theme && (<><a href={url(`/themes/${d.theme}/`, lang)}>{themeName(d.theme)}</a>
+        {d.related_themes.map((x) => (<> · <a class="muted" href={url(`/themes/${x}/`, lang)}>{themeName(x)}</a></>))}</>)}
+      </dd></div>
     </dl>
 
     <section><Prose text={work.data.text} lang={lang} src={work.filePath} /></section>
@@ -86,22 +98,19 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
       </section>
     )}
 
-    {(loose.vids.length > 0 || loose.imgs.length > 0) && (
-      <section class="media">
-        {loose.vids.map((v) => (
-          <div class="video"><iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy" allowfullscreen></iframe></div>
-        ))}
-        {loose.imgs.map((img) => {
-          const cap = caption(work, undefined, lang);
-          return (
-            <figure>
-              <Image src={img.file} alt={cap.title} widths={[800, 1600]} sizes="100vw" />
-              <figcaption>{img.caption ? t(img.caption, lang) : cap.title + cap.rest}{img.credit && <div>Photo: {img.credit}</div>}</figcaption>
-            </figure>
-          );
-        })}
-      </section>
-    )}
+    {/* 발표 이력에 묶이지 않은 사진·영상 (새 작업은 여기에 추가돼요) */}
+    <section class="media loose" data-img-block data-add-image={src} data-add-video={src} data-presentation="" data-count={d.images.length} data-video-count={d.videos.length} data-hide-empty={loose.vids.length + loose.imgs.length === 0 && d.presentations.length > 0 ? '' : undefined}>
+      {loose.vids.map((v) => {
+        const j = d.videos.indexOf(v);
+        return (
+          <div data-video={j}>
+            <div class="video"><iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy" allowfullscreen></iframe></div>
+            <p class="cap small"><a href={v.youtube}><span {...ed(src, `videos.${j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
+          </div>
+        );
+      })}
+      <ImageRows images={d.images.map((img, i) => ({ ...img, i })).filter((img) => loose.imgs.includes(d.images[img.i]))} src={src} lang={lang} alt={caption(work, undefined, lang).title} autoCaption={(() => { const c = caption(work, undefined, lang); return c.title + c.rest; })()} />
+    </section>
 
     {series && (
       <section>

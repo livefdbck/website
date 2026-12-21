@@ -73,6 +73,10 @@ function fieldPath(el: HTMLElement): Path {
 }
 function valueOf(el: HTMLElement) {
   if (el.dataset.kind === 'md') return td.turndown(el.innerHTML).trim() + '\n';
+  if (el.dataset.kind === 'number') {
+    const n = parseInt((el.innerText ?? '').replace(/[^0-9-]/g, ''), 10);
+    return Number.isFinite(n) ? n : null;
+  }
   return (el.innerText ?? '').replace(/\s*\n\s*/g, ' ').trim();
 }
 function setValue(src: string, path: Path, value: unknown) {
@@ -1041,47 +1045,160 @@ function addListTools(token: string) {
   }
 }
 
-// ───── 작업 목록: 새 작업 만들기 ─────
-function addWorkButton(token: string) {
-  const anchor = document.querySelector<HTMLElement>('[data-add-work]');
-  if (!anchor) return;
-  const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addwork', textContent: '＋ 새 작업 만들기' });
-  btn.onclick = async () => {
-    const en = prompt('작업 제목 (영어)');
-    if (!en) return;
-    const ko = prompt('작업 제목 (한국어, 없으면 비워 두세요)') ?? '';
-    const yearStr = prompt('연도', String(new Date().getFullYear()));
-    const year = Number(yearStr);
-    if (!year) return status('연도를 숫자로 적어 주세요.', 5000);
-    const slug = `${year}-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'work'}`;
-    const q = (x: string) => JSON.stringify(x);
-    const md = [
-      '---',
-      `title: { ko: ${q(ko)}, en: ${q(en)} }`,
-      `year: ${year}`,
-      'materials: { ko: "", en: "" }',
-      'text:',
-      '  ko: |',
-      '    작업 설명을 여기에 적어 주세요.',
-      '  en: |',
-      '    Write about the work here.',
-      '---',
-      '',
-    ].join('\n');
-    const path = `content/works/${slug}/index.md`;
+// ───── 작업 목록: 연도별 ＋ 칸으로 새 작업 만들기 ─────
+const SITE_BASE = import.meta.env.BASE_URL.replace(/\/$/, '') + (lang === 'ko' ? '/ko' : '');
+async function createWork(token: string, year: number, card: HTMLElement) {
+  const slug = `${year}-untitled-${Date.now().toString(36)}`;
+  const md = ['---', 'title: { ko: "무제", en: "Untitled" }', `year: ${year}`, 'forms: []', 'materials: { ko: "", en: "" }', '---', ''].join('\n');
+  card.classList.add('ed-busy');
+  card.querySelector('.t')!.textContent = '새 작업 만드는 중…';
+  try {
+    await putFile(token, `content/works/${slug}/index.md`, b64encode(new TextEncoder().encode(md)), `새 작업: ${slug}`);
+  } catch (e: any) {
+    card.classList.remove('ed-busy');
+    card.querySelector('.t')!.textContent = '＋ 새 작업';
+    return status(`만들지 못했어요 (${e.message}).`, 8000);
+  }
+  // 사이트가 다시 만들어지면(1~2분) 새 작업 페이지로 이동해요
+  const link = `${SITE_BASE}/works/${slug}/`;
+  card.querySelector('.t')!.innerHTML = `만들었어요. 페이지가 준비되면 바로 열려요… <a href="${link}">(직접 열기)</a>`;
+  const started = Date.now();
+  const poll = async () => {
     try {
-      status('새 작업을 만드는 중…');
-      await putFile(token, path, b64encode(new TextEncoder().encode(md)), `새 작업: ${slug}`);
-    } catch (e: any) {
-      return status(e.status === 422 ? '같은 이름의 작업이 이미 있어요. 제목을 바꿔 주세요.' : `만들지 못했어요 (${e.message}).`, 8000);
-    }
-    const base = import.meta.env.BASE_URL.replace(/\/$/, '') + (lang === 'ko' ? '/ko' : '');
-    const link = `${base}/works/${slug}/`;
-    const note = h(`<p class="ed-note">「${en.replace(/</g, '&lt;')}」를 만들었어요. 1~2분 뒤 <a href="${link}">작업 페이지</a>가 열려요. 거기서 편집 모드로 사진·영상·글을 넣으세요.</p>`);
-    btn.after(note);
-    status('새 작업을 만들었어요. 1~2분 뒤 사이트에 나타나요.', 8000);
+      const r = await fetch(link, { method: 'HEAD', cache: 'no-store' });
+      if (r.ok) return location.assign(link);
+    } catch {}
+    if (Date.now() - started < 5 * 60_000) setTimeout(poll, 8000);
+    else card.querySelector('.t')!.innerHTML = `아직 준비되지 않았어요. 잠시 뒤 <a href="${link}">여기</a>를 눌러 보세요.`;
   };
-  anchor.after(btn);
+  setTimeout(poll, 30000);
+}
+function addWorkButtons(token: string) {
+  const sections = [...document.querySelectorAll<HTMLElement>('section[data-year]')];
+  const newCard = (year: () => number | null) => {
+    const li = h(`<li class="card ed-newcard"><button type="button"><div class="thumb">＋</div><div class="t">＋ 새 작업</div></button></li>`);
+    li.querySelector('button')!.onclick = () => {
+      const y = year();
+      if (y) createWork(token, y, li);
+    };
+    return li;
+  };
+  for (const sec of sections) {
+    const y = Number(sec.dataset.year);
+    let grid = sec.querySelector<HTMLElement>('ul.grid');
+    if (!grid) {
+      grid = h(`<ul class="grid"></ul>`);
+      sec.append(grid);
+    }
+    grid.append(newCard(() => y));
+  }
+  const top = document.querySelector<HTMLElement>('[data-add-work]');
+  if (top) {
+    const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addwork', textContent: '＋ 다른 연도에 새 작업' });
+    btn.onclick = () => {
+      const y = Number(prompt('연도', String(new Date().getFullYear())));
+      if (!y) return;
+      let sec = sections.find((x) => Number(x.dataset.year) === y);
+      if (!sec) {
+        sec = h(`<section data-year="${y}"><h2>${y}</h2><ul class="grid"></ul></section>`);
+        btn.after(sec);
+      }
+      const li = newCard(() => y);
+      sec.querySelector('ul.grid')!.append(li);
+      createWork(token, y, li);
+    };
+    top.after(btn);
+  }
+}
+
+// ───── 작품 페이지: 형식·시리즈·주제어 고르기, 첫 화면에 넣기 ─────
+function addWorkMetaTools(token: string) {
+  const dl = document.querySelector<HTMLElement>('dl[data-work-meta]');
+  if (!dl) return;
+  const info = JSON.parse(dl.dataset.workMeta!);
+  const src = dl.dataset.srcFile!;
+  const esc = (x: string) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tools = (html: string) => h(`<div class="ed-metatools">${html}</div>`);
+
+  // 형식 (여러 개) + 영상 작업
+  const formsDd = dl.querySelector<HTMLElement>('[data-forms]')!;
+  const forms: string[] = JSON.parse(formsDd.dataset.forms!);
+  const durRow = dl.querySelector<HTMLElement>('[data-duration]')!;
+  const ft = tools(
+    info.forms.map((f: any) => `<label><input type="checkbox" value="${f.id}"${forms.includes(f.id) ? ' checked' : ''}> ${esc(f.title)}</label>`).join(' ') +
+      ` <label class="ed-videowork"><input type="checkbox"${durRow.dataset.videoWork ? ' checked' : ''}> 영상 작업 (길이 칸)</label>`,
+  );
+  formsDd.append(ft);
+  ft.querySelectorAll<HTMLInputElement>('input[value]').forEach((cb) => {
+    cb.onchange = () => {
+      const v = [...ft.querySelectorAll<HTMLInputElement>('input[value]:checked')].map((x) => x.value);
+      setValue(src, ['forms'], v);
+    };
+  });
+  ft.querySelector<HTMLInputElement>('.ed-videowork input')!.onchange = (e) => {
+    const on = (e.target as HTMLInputElement).checked;
+    if (on) durRow.dataset.videoWork = '1';
+    else delete durRow.dataset.videoWork;
+    setValue(src, ['video_work'], on ? true : null);
+    if (!on) setValue(src, ['duration'], null);
+  };
+
+  // 시리즈
+  const serDd = dl.querySelector<HTMLElement>('[data-series]')!;
+  const st = tools(`<select><option value="">(없음)</option>${info.series.map((x: any) => `<option value="${x.id}"${serDd.dataset.series === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`);
+  serDd.append(st);
+  st.querySelector('select')!.onchange = (e) => setValue(src, ['series'], (e.target as HTMLSelectElement).value || null);
+
+  // 주제어 (대표 하나 + 함께 엮인 것들)
+  const thDd = dl.querySelector<HTMLElement>('[data-theme]')!;
+  const related: string[] = JSON.parse(thDd.dataset.related!);
+  const tt = tools(
+    `대표 <select><option value="">(없음)</option>${info.themes.map((x: any) => `<option value="${x.id}"${thDd.dataset.theme === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select> · 함께 ` +
+      info.themes.map((x: any) => `<label><input type="checkbox" value="${x.id}"${related.includes(x.id) ? ' checked' : ''}> ${esc(x.title)}</label>`).join(' '),
+  );
+  thDd.append(tt);
+  tt.querySelector('select')!.onchange = (e) => setValue(src, ['theme'], (e.target as HTMLSelectElement).value || null);
+  tt.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((cb) => {
+    cb.onchange = () => setValue(src, ['related_themes'], [...tt.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => x.value));
+  });
+
+  // 첫 화면 스크롤에 넣기
+  if (!info.home) return;
+  const mine: number[] = info.flow.filter((x: any) => x.mine).map((x: any) => x.n);
+  const lastWork = [...info.flow].reverse().find((x: any) => x.label && !x.mine && !String(x.label).startsWith('['));
+  const box = tools(`
+    <label><input type="checkbox" class="ed-inhome"${mine.length ? ' checked' : ''}> 첫 화면 스크롤에 넣기</label>
+    <span class="ed-where"${mine.length ? ' hidden' : ''}> 위치:
+      <select>${info.flow.map((x: any) => `<option value="${x.n}"${lastWork && x.n === lastWork.n ? ' selected' : ''}>${esc(x.label)} 다음</option>`).join('')}</select>
+      <button class="ed-mini" type="button">넣기</button>
+    </span>`);
+  box.classList.add('ed-homebox');
+  dl.after(box);
+  const cb = box.querySelector<HTMLInputElement>('.ed-inhome')!;
+  const where = box.querySelector<HTMLElement>('.ed-where')!;
+  let inHome = mine.slice();
+  cb.onchange = async () => {
+    if (cb.checked) {
+      where.hidden = false;
+      cb.checked = false; // '넣기'를 눌러야 들어가요
+      return;
+    }
+    if (!confirm('첫 화면 스크롤에서 이 작업을 뺄까요?')) return void (cb.checked = true);
+    // 뒤에서부터 지워야 번호가 섞이지 않아요
+    for (const n of [...inHome].sort((a, b) => b - a)) ops.set(info.home, [...(ops.get(info.home) ?? []), { t: 'del', arr: ['flow'], index: n }]);
+    if (await saveAll(token)) {
+      inHome = [];
+      status('첫 화면에서 뺐어요. 1~2분 뒤 반영돼요.', 6000);
+    } else cb.checked = true;
+  };
+  where.querySelector('button')!.onclick = async () => {
+    const after = Number(where.querySelector('select')!.value);
+    if (!(await structural(token, info.home, { t: 'ins', arr: ['flow'], index: after + 1, value: { type: 'work', work: info.id } }))) return;
+    inHome = [after + 1];
+    cb.checked = true;
+    where.hidden = true;
+    status('첫 화면 스크롤에 넣었어요. 1~2분 뒤 반영돼요.', 6000);
+  };
 }
 
 function enableEditing(token: string, on: boolean) {
@@ -1107,7 +1224,7 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note, .ed-newcard, .ed-metatools').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
@@ -1149,7 +1266,8 @@ function enableEditing(token: string, on: boolean) {
   addDiagramTools();
   addSepTools();
   addListTools(token);
-  addWorkButton(token);
+  addWorkButtons(token);
+  addWorkMetaTools(token);
 }
 
 function addSectionButtons() {
@@ -1176,7 +1294,7 @@ export function startEditor(token: string) {
     <button class="ed-save" disabled>저장</button>
     <span class="ed-status"></span>
     <button class="ed-designbtn">사이트 디자인</button>
-    <a href="${ADMIN}#/collections/works/new">+ 작품 추가</a>
+    <a href="${SITE_BASE}/works/">+ 작품 추가</a>
     <a href="${ADMIN}">관리자 화면</a>
     <button class="ed-logout" title="이 브라우저에서 로그아웃">로그아웃</button>`;
   document.body.append(bar);

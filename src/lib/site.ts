@@ -101,7 +101,7 @@ export const kindNames: Record<string, { ko: string; en: string }> = {
  * 사이트에서 바로 고치기(편집 모드)를 위한 표시.
  * src: 원본 파일 경로, field: 파일 안 항목 (언어는 편집할 때 붙음), kind: plain(한 줄) / md(문단) / image
  */
-export function ed(src: string | undefined, field: string, kind: 'plain' | 'md' | 'image' = 'plain', bilingual = true) {
+export function ed(src: string | undefined, field: string, kind: 'plain' | 'md' | 'image' | 'number' = 'plain', bilingual = true) {
   if (!src) return {};
   return { 'data-src': src, 'data-field': field, 'data-kind': kind, 'data-bi': bilingual ? '1' : undefined };
 }
