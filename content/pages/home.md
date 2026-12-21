@@ -100,4 +100,5 @@ loop_diagram:
   upright: true
   tag_bg: "#000000"
   direction: -1
+  wiggle: 7
 ---
