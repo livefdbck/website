@@ -13,9 +13,18 @@ const d = about.data;
 <Base lang={lang} title={ui.about[lang]}>
   <h1 data-edit="pages/about"><span {...ed(about.filePath, 'name')}>{t(d.name, lang)}</span></h1>
   {d.disciplines && <p {...ed(about.filePath, 'disciplines')}>{t(d.disciplines, lang)}</p>}
-  <ul>
-    {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+  <ul class="about-list" data-list="links" data-list-src={about.filePath}>
+    {d.links.map((l, i) => (
+      <li data-item={i}><a href={l.url} data-url-field={`links.${i}.url`}><span {...ed(about.filePath, `links.${i}.label`, 'plain', false)}>{l.label}</span></a></li>
+    ))}
   </ul>
+  {(
+    <ul class="about-list contacts" data-list="contacts" data-list-src={about.filePath} hidden={d.contacts.length === 0 ? true : undefined}>
+      {d.contacts.map((c, i) => (
+        <li data-item={i}><span class="muted" {...ed(about.filePath, `contacts.${i}.label`, 'plain', false)}>{c.label}</span> <span {...ed(about.filePath, `contacts.${i}.value`, 'plain', false)}>{c.value}</span></li>
+      ))}
+    </ul>
+  )}
   {statement && (
     <section data-edit="pages/statement">
       <h2 {...ed(statement.filePath, 'title')}>{t(statement.data.title, lang)}</h2>

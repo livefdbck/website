@@ -31,7 +31,7 @@ const src = about.filePath;
         <p class="who" data-links-src={src} data-links-count={d.links.length}>
           <a class="name" href={url('/', lang)}><strong><span {...ed(src, 'name.en', 'plain', false)}>{d.name?.en}</span> <span {...ed(src, 'name.ko', 'plain', false)}>{d.name?.ko}</span></strong></a><br />
           <a href={url('/works/', lang)}><span {...ed(src, 'disciplines')}>{t(d.disciplines, lang)}</span></a><br />
-          {d.links.map((l, i) => (<><a href={url('/about/', lang)} data-link={i} data-link-url={l.url}><span {...ed(src, `links.${i}.label`, 'plain', false)}>{l.label}</span></a><br /></>))}
+          <a class="who-links" href={url('/about/', lang)}>{d.links.map((l, i) => (<>{i > 0 && <br />}<span {...ed(src, `links.${i}.label`, 'plain', false)}>{l.label}</span></>))}</a>
         </p>
         <nav class="lang" aria-label="Language">
           <a href={url(rest, 'en')} aria-current={lang === 'en' ? 'true' : undefined} hreflang="en">EN</a>
@@ -46,6 +46,15 @@ const src = about.filePath;
     </div>
     <style is:inline id="design-css" set:html={css}></style>
     <script>
+      // 다른 사이트로 가는 링크(유튜브·인스타그램 등)는 새 탭에서 열어요
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+        if (!a || document.body.classList.contains('editing')) return;
+        if (a.origin !== location.origin && /^https?:/.test(a.href)) {
+          e.preventDefault();
+          window.open(a.href, '_blank', 'noopener');
+        }
+      });
       // 편집 모드: 로그인한 브라우저에서만 편집 도구를 불러와요. 주소 끝에 ?edit 를 붙이면 로그인 상자가 열려요.
       const hasToken = !!(localStorage.getItem('site-editor-token') || localStorage.getItem('sveltia-cms.user'));
       if (hasToken || new URLSearchParams(location.search).has('edit')) {

@@ -966,54 +966,122 @@ function addVideoTools(token: string) {
   }
 }
 
-// ───── 머리글 링크 ─────
-function addHeaderTools(token: string) {
-  const who = document.querySelector<HTMLElement>('[data-links-src]');
-  if (!who) return;
-  const src = who.dataset.linksSrc!;
-  for (const a of who.querySelectorAll<HTMLAnchorElement>('a[data-link]')) {
-    const i = () => Number(a.dataset.link);
-    const urlBtn = h(`<button class="ed-mini" title="${a.dataset.linkUrl}">주소</button>`);
-    urlBtn.onclick = () => {
-      const v = prompt('이 링크의 주소 (소개 페이지에 쓰여요)', a.dataset.linkUrl);
-      if (v == null) return;
-      a.dataset.linkUrl = v;
-      urlBtn.title = v;
-      setValue(src, ['links', i(), 'url'], v);
-    };
-    const delBtn = h(`<button class="ed-mini" title="링크 지우기">×</button>`);
-    delBtn.onclick = async () => {
-      if (!confirm('이 링크를 지울까요?')) return;
-      const n = i();
-      if (!(await structural(token, src, { t: 'del', arr: ['links'], index: n }))) return;
-      a.nextElementSibling?.matches('br') && a.nextElementSibling.remove();
-      urlBtn.remove();
-      delBtn.remove();
-      a.remove();
-      for (const x of who.querySelectorAll<HTMLElement>('a[data-link]')) {
-        const k = Number(x.dataset.link);
-        if (k > n) {
-          x.dataset.link = String(k - 1);
-          const lab = x.querySelector<HTMLElement>('[data-field]');
-          if (lab) lab.dataset.field = `links.${k - 1}.label`;
-        }
+// ───── 소개 페이지: 링크·연락처 목록 ─────
+function addListTools(token: string) {
+  for (const ul of document.querySelectorAll<HTMLElement>('[data-list]')) {
+    const key = ul.dataset.list!; // links | contacts
+    const src = ul.dataset.listSrc!;
+    const isLink = key === 'links';
+    const items = () => [...ul.querySelectorAll<HTMLElement>(':scope > li[data-item]')];
+    const decorate = (li: HTMLElement) => {
+      const box = h(`<span class="ed-listtools"></span>`);
+      if (isLink) {
+        const a = li.querySelector<HTMLAnchorElement>('a')!;
+        const urlBtn = h(`<button class="ed-mini" title="${a.getAttribute('href')}">주소</button>`);
+        urlBtn.onclick = () => {
+          const v = prompt('이 링크의 주소', a.getAttribute('href') ?? 'https://');
+          if (v == null) return;
+          record([a]);
+          a.setAttribute('href', v);
+          urlBtn.title = v;
+          setValue(src, [key, Number(li.dataset.item), 'url'], v);
+        };
+        box.append(urlBtn);
       }
+      const del = h(`<button class="ed-mini" title="지우기">×</button>`);
+      del.onclick = async () => {
+        if (!confirm(isLink ? '이 링크를 지울까요? (머리글에서도 빠져요)' : '이 연락처를 지울까요?')) return;
+        const n = Number(li.dataset.item);
+        if (!(await structural(token, src, { t: 'del', arr: [key], index: n }))) return;
+        li.remove();
+        // 번호 다시 매기기 (소개 페이지와 머리글 모두)
+        for (const el of document.querySelectorAll<HTMLElement>(`[data-src="${src}"][data-field^="${key}."]`)) {
+          el.dataset.field = el.dataset.field!.replace(new RegExp(`^${key}\\.(\\d+)`), (_, k) => `${key}.${Number(k) > n ? Number(k) - 1 : k}`);
+        }
+        if (isLink) document.querySelector(`header [data-field="${key}.${n}.label"]`)?.remove();
+        items().forEach((x, k) => (x.dataset.item = String(k)));
+      };
+      box.append(del);
+      li.append(box);
     };
-    a.after(urlBtn, delBtn);
+    items().forEach(decorate);
+    const add = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addlist', textContent: isLink ? '＋ 링크 추가' : '＋ 연락처 추가' });
+    add.onclick = async () => {
+      const n = items().length;
+      let item: Record<string, string>;
+      if (isLink) {
+        const label = prompt('보이는 글자 (예: Vimeo @livefdbck)');
+        if (!label) return;
+        item = { label, url: prompt('주소', 'https://') ?? '' };
+      } else {
+        const label = prompt('항목 이름 (예: Email, Phone, Studio)');
+        if (!label) return;
+        item = { label, value: prompt(`${label} 내용`) ?? '' };
+      }
+      setValue(src, [key, n], item);
+      if (!(await saveAll(token))) return;
+      const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      const li = h(
+        isLink
+          ? `<li data-item="${n}"><a href="${esc(item.url)}"><span data-src="${src}" data-field="${key}.${n}.label" data-kind="plain">${esc(item.label)}</span></a></li>`
+          : `<li data-item="${n}"><span class="muted" data-src="${src}" data-field="${key}.${n}.label" data-kind="plain">${esc(item.label)}</span> <span data-src="${src}" data-field="${key}.${n}.value" data-kind="plain">${esc(item.value)}</span></li>`,
+      );
+      ul.append(li);
+      ul.hidden = false;
+      decorate(li);
+      for (const el of li.querySelectorAll<HTMLElement>('[data-field]')) {
+        el.contentEditable = 'plaintext-only';
+        el.oninput = () => { textInput(el); mark(el); };
+        el.onfocus = () => { textFocus(el); showPanelFor(el); };
+        el.closest('a')?.addEventListener('click', blockLink);
+      }
+      status(isLink ? '링크를 추가했어요. 머리글에는 1~2분 뒤 나타나요.' : '연락처를 추가했어요.', 6000);
+    };
+    ul.after(add);
   }
-  const add = h(`<button class="ed-mini ed-addlink">+ 링크</button>`);
-  add.onclick = async () => {
-    const label = prompt('보이는 글자 (예: Instagram @livefdbck)');
-    if (!label) return;
-    const href = prompt('주소', 'https://') ?? '';
-    const n = who.querySelectorAll('a[data-link]').length;
-    setValue(src, ['links', n], { label, url: href });
-    if (await saveAll(token)) {
-      const a = h(`<a href="#" data-link="${n}" data-link-url="${href}"><span data-src="${src}" data-field="links.${n}.label" data-kind="plain">${label.replace(/</g, '&lt;')}</span></a>`);
-      add.before(a, document.createElement('br'));
+}
+
+// ───── 작업 목록: 새 작업 만들기 ─────
+function addWorkButton(token: string) {
+  const anchor = document.querySelector<HTMLElement>('[data-add-work]');
+  if (!anchor) return;
+  const btn = Object.assign(document.createElement('button'), { className: 'ed-addimg ed-addwork', textContent: '＋ 새 작업 만들기' });
+  btn.onclick = async () => {
+    const en = prompt('작업 제목 (영어)');
+    if (!en) return;
+    const ko = prompt('작업 제목 (한국어, 없으면 비워 두세요)') ?? '';
+    const yearStr = prompt('연도', String(new Date().getFullYear()));
+    const year = Number(yearStr);
+    if (!year) return status('연도를 숫자로 적어 주세요.', 5000);
+    const slug = `${year}-${en.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'work'}`;
+    const q = (x: string) => JSON.stringify(x);
+    const md = [
+      '---',
+      `title: { ko: ${q(ko)}, en: ${q(en)} }`,
+      `year: ${year}`,
+      'materials: { ko: "", en: "" }',
+      'text:',
+      '  ko: |',
+      '    작업 설명을 여기에 적어 주세요.',
+      '  en: |',
+      '    Write about the work here.',
+      '---',
+      '',
+    ].join('\n');
+    const path = `content/works/${slug}/index.md`;
+    try {
+      status('새 작업을 만드는 중…');
+      await putFile(token, path, b64encode(new TextEncoder().encode(md)), `새 작업: ${slug}`);
+    } catch (e: any) {
+      return status(e.status === 422 ? '같은 이름의 작업이 이미 있어요. 제목을 바꿔 주세요.' : `만들지 못했어요 (${e.message}).`, 8000);
     }
+    const base = import.meta.env.BASE_URL.replace(/\/$/, '') + (lang === 'ko' ? '/ko' : '');
+    const link = `${base}/works/${slug}/`;
+    const note = h(`<p class="ed-note">「${en.replace(/</g, '&lt;')}」를 만들었어요. 1~2분 뒤 <a href="${link}">작업 페이지</a>가 열려요. 거기서 편집 모드로 사진·영상·글을 넣으세요.</p>`);
+    btn.after(note);
+    status('새 작업을 만들었어요. 1~2분 뒤 사이트에 나타나요.', 8000);
   };
-  who.append(add);
+  anchor.after(btn);
 }
 
 function enableEditing(token: string, on: boolean) {
@@ -1039,7 +1107,7 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
@@ -1080,7 +1148,8 @@ function enableEditing(token: string, on: boolean) {
   addGraphTools();
   addDiagramTools();
   addSepTools();
-  addHeaderTools(token);
+  addListTools(token);
+  addWorkButton(token);
 }
 
 function addSectionButtons() {

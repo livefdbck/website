@@ -107,6 +107,7 @@ const pages = defineCollection({
       name: bi.optional(),
       disciplines: bi.optional(),
       links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+      contacts: z.array(z.object({ label: z.string(), value: z.string() })).default([]), // 연락처 (소개 페이지)
       themes: z
         .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
         .default([]),

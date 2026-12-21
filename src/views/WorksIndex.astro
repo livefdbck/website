@@ -9,7 +9,7 @@ const works = await allWorks();
 const years = [...new Set(works.map((w) => w.data.year))];
 ---
 <Base lang={lang} title={ui.works[lang]}>
-  <h1>{ui.works[lang]}</h1>
+  <h1 data-add-work>{ui.works[lang]}</h1>
   {years.map((y) => (
     <section>
       <h2>{y}</h2>

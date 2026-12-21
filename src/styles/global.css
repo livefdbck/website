@@ -139,3 +139,9 @@ html, body { overflow-x: clip; }
 
 /* 작업 사이 가로 실선 (사이트 디자인에서 굵기·색·모양·간격 바꿈) */
 .work-sep { border: 0; border-top: var(--sep-w, 1px) var(--sep-s, solid) var(--sep-c, #cfcfcf); width: var(--sep-len, 100%); max-width: 60rem; margin: var(--sep-space, 4rem) auto; }
+
+.about-list { list-style: none; padding: 0; margin: 1rem 0; line-height: 1.8; }
+.about-list.contacts .muted { color: var(--muted); margin-right: 0.4rem; }
+.editing .about-list[hidden] { display: block; }
+.ed-listtools { margin-left: 0.4rem; }
+.ed-note { font-size: 0.85rem; color: #3150b4; }
