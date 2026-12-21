@@ -28,6 +28,7 @@ const conf = {
   font_size: cfg.font_size ?? 15,
   spread: cfg.spread ?? 1.42, // 글자가 원 중심에서 바깥으로 떨어진 정도
   fill_opacity: cfg.fill_opacity ?? 0, // 원 안 색 채우기 진하기 (0~100, 0 = 비움)
+  blend: cfg.blend ?? 'screen', // 겹친 곳 색 섞기: screen = 빛(가산, 섞일수록 밝아짐 → 흰색), multiply = 물감(감산, → 검정), normal = 안 섞음
   fill_transformation: cfg.fill_transformation ?? '#e8292b',
   fill_balance: cfg.fill_balance ?? '#8cc04b',
   fill_eternity: cfg.fill_eternity ?? '#3150b4',
@@ -50,7 +51,7 @@ const fb = cfg.labels?.feedback ?? { ko: '피드백', en: 'Feedback' };
   style={`max-width:${conf.size}px;--fs:${conf.font_size};${conf.color ? `--dcolor:${conf.color};` : ''}--lbg:${conf.label_bg};--lbo:${conf.label_bg_opacity}%`}
 >
   <svg viewBox="0 0 460 400" role="img" aria-label={`${t(labels[0].title, lang)}, ${t(labels[1].title, lang)}, ${t(labels[2].title, lang)} — ${t(fb, lang)}`}>
-    <g class="fills" stroke="none" fill-opacity={conf.fill_opacity / 100}>
+    <g class="fills" stroke="none" opacity={conf.fill_opacity / 100} style={`--blend:${conf.blend}`}>
       <circle cx="230" cy="130" r="115" fill={conf.fill_transformation} />
       <circle cx="160" cy="255" r="115" fill={conf.fill_balance} />
       <circle cx="300" cy="255" r="115" fill={conf.fill_eternity} />
@@ -118,7 +119,8 @@ const fb = cfg.labels?.feedback ?? { ko: '피드백', en: 'Feedback' };
       if (key === 'font_size') fig.style.setProperty('--fs', String(value));
       if (key === 'color') fig.style.setProperty('--dcolor', value);
       if (key === 'stroke') svg.querySelector('.strokes')!.setAttribute('stroke-width', String(value));
-      if (key === 'fill_opacity') svg.querySelector('.fills')!.setAttribute('fill-opacity', String(value / 100));
+      if (key === 'fill_opacity') svg.querySelector('.fills')!.setAttribute('opacity', String(value / 100));
+      if (key === 'blend') (svg.querySelector('.fills') as SVGGElement).style.setProperty('--blend', value);
       const fk = ['fill_transformation', 'fill_balance', 'fill_eternity'].indexOf(key);
       if (fk >= 0) fills[fk].setAttribute('fill', value);
       if (key === 'label_bg') fig.style.setProperty('--lbg', value);
@@ -137,6 +139,8 @@ const fb = cfg.labels?.feedback ?? { ko: '피드백', en: 'Feedback' };
   }
   .rlabel b { display: block; font-weight: 600; }
   .rlabel { background: color-mix(in srgb, var(--lbg, #fff) var(--lbo, 0%), transparent); padding: 0.25em 0.4em; border-radius: 2px; }
-  .fills circle { mix-blend-mode: multiply; }
+  /* 세 원끼리만 섞고(isolation), 섞인 결과를 진하기만큼 흐리게 얹어요 */
+  .fills { isolation: isolate; }
+  .fills circle { mix-blend-mode: var(--blend, screen); }
   .rlabel.center { width: auto; white-space: nowrap; }
 </style>

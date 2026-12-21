@@ -860,6 +860,7 @@ function addDiagramTools() {
         num('글자 거리', 'spread', 1, 2.5, 0.05, 1),
         { label: '선·글자 색', key: 'color', type: 'color', value: getComputedStyle(fig).color, row: 1, apply: send('color') },
         num('채우기 진하기(0~100)', 'fill_opacity', 0, 100, 5, 2),
+        { label: '섞기', key: 'blend', type: 'select', value: conf.blend, options: [['screen', '빛 (겹치면 흰색)'], ['multiply', '물감 (겹치면 검정)'], ['normal', '안 섞음']], row: 2, apply: send('blend') },
         { label: '변형', key: 'fill_transformation', type: 'color', value: conf.fill_transformation, row: 2, apply: send('fill_transformation') },
         { label: '균형', key: 'fill_balance', type: 'color', value: conf.fill_balance, row: 2, apply: send('fill_balance') },
         { label: '영원', key: 'fill_eternity', type: 'color', value: conf.fill_eternity, row: 2, apply: send('fill_eternity') },
@@ -867,7 +868,7 @@ function addDiagramTools() {
         num('글자 배경 진하기(0~100)', 'label_bg_opacity', 0, 100, 5, 3),
       ]);
     } else {
-      const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
+      const tags: { k: string; angle: number; radius: number; bg: string; color: string }[] = JSON.parse(fig.dataset.tags!);
       const nm: Record<string, string> = { input: '입력', output: '출력', medium: '매개체' };
       settingsPanel(fig, '도형 설정', '용 도표', src, ['loop_diagram'], [
         num('크기', 'size', 150, 1400, 10, 0),
@@ -876,11 +877,11 @@ function addDiagramTools() {
         { label: '글자 똑바로', key: 'upright', type: 'check', value: conf.upright, row: 0, apply: send('upright') },
         num('꿈틀거림', 'wiggle', 0, 30, 1, 0),
         num('글자 크기', 'font_size', 6, 40, 1, 1),
-        { label: '글자 배경', key: 'tag_bg', type: 'color', value: conf.tag_bg, row: 1, apply: send('tag_bg') },
-        { label: '글자색', key: 'tag_color', type: 'color', value: conf.tag_color, row: 1, apply: send('tag_color') },
         ...tags.flatMap((g, k): Field[] => [
           num(`${nm[g.k]} 각도`, `${g.k}.angle`, -360, 360, 1, 2 + k, g.angle),
           num('거리', `${g.k}.radius`, 0, 1.5, 0.01, 2 + k, g.radius),
+          { label: '배경', key: `${g.k}.bg`, type: 'color', value: g.bg, row: 2 + k, apply: send(`${g.k}.bg`) },
+          { label: '글자색', key: `${g.k}.color`, type: 'color', value: g.color, row: 2 + k, apply: send(`${g.k}.color`) },
         ]),
       ]);
     }
