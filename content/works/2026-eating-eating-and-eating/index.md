@@ -24,6 +24,7 @@ images:
     align: left
   - file: ./02.jpg
     presentation: sfx-seoul
+    pair: true
   - file: ./03.jpg
     presentation: sfx-seoul
 cover: ./01.jpg
