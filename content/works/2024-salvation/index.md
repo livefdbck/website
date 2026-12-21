@@ -28,5 +28,6 @@ images:
   - file: ./install-02.jpg
     presentation: b39
     pair: true
+    gap: 4
 cover: ./install-02.jpg
 ---
