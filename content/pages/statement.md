@@ -8,7 +8,7 @@ text:
 
     지난 한 해 동안 프리맨틀(〈Organs, Breathes, Salt〉), 파리(〈Cavités, Souffle, Taxidermie〉), 베를린(〈Kult〉), 서울(대안 공간 루프의 〈사운드 이펙트 서울 2026〉)에서의 장소 특정적 레지던시와 퍼포먼스를 거치며, 나의 작업은 호흡과 조각적 물질성, 혼성적 음향 시스템이 내장처럼 얽히는 방향으로 확장되었다. 막과 리드로 된 관악기, 라텍스 풍선 장치, 트랜스듀서로 울리는 공명 껍질, 구강 피드백 장치를 직접 만들며, 퍼포먼스를 몸이 더 이상 악기를 다루는 주체가 아니라 불안정한 피드백 루프 속의 구멍 많은 통로가 되는 상태, 곧 ‘탈연주(post-performance)’로 바라본다.
 
-    이 흐름은 현재 진행 중인 연작 〈지속에 대한 저항: 탈피와 대속〉으로 모인다. 물질의 대사와 소비, 순환적 갱신을 탐구하는 이 연작에서 레진 캐스팅, 라텍스 막, 재생 펄프로 만든 조각은 정지된 시각적 대상이 아니라 소리를 내는 몸이자 공명통이 된다. 물리적 트랜스듀서와 살아 있는 몸의 호흡, 그리고 뉴럴 오디오 합성(IRCAM RAVE 등)을 결합해, 섭취와 부패와 변형의 과정을 물리적인 소리의 건축으로 옮긴다.
+    이 흐름은 현재 진행 중인 연작 〈지속에 대한 저항: 탈피와 대속〉으로 모인다. 물질의 대사와 소비, 순환적 갱신을 탐구하는 이 연작에서 레진 캐스팅, 라텍스 막, 재생 펄프로 만든 조각은 정지된 시각적 대상이 아니라 소리를 내는 몸이자 공명통이 된다. 물리적 트랜스듀서와 살아 있는 몸의 호흡, 그리고 공간 음향을 결합해, 섭취와 부패와 변형의 과정을 물리적인 소리의 건축으로 옮긴다.
   en: |
     My artistic practice operates at the intersection of sound, sculpture, and performance, investigating how feedback systems generate spatial resonance, material transformation, and ontological rhythm. For me, feedback is not merely an electronic or acoustic phenomenon; it is an autonomous world-making process in which input and output circulate, mutate, and reorganize themselves. Oscillating between chaos and order, the organic and the machinic, feedback serves as my primary language for exploring the pillars of balance, transformation, and eternity.
 
