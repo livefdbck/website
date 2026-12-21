@@ -17,8 +17,8 @@ const { works, showOrder = false } = Astro.props;
           </div>
           <div class="t">
             {showOrder && w.data.order && <span class="muted">{w.data.order}. </span>}
-            {w.data.title.ko}
-            <div class="en small">{w.data.title.en}, {w.data.year}</div>
+            {w.data.title.ko ?? w.data.title.en}
+            <div class="en small">{w.data.title.ko && `${w.data.title.en}, `}{w.data.year}</div>
           </div>
         </a>
       </li>

@@ -22,14 +22,15 @@ const pres = (id?: string) => d.presentations.find((p) => p.id === id);
 // 캡션: 〈제목〉, 재료, 크기, 연도 (전시 전경: 장소, 도시)
 function caption(presId?: string) {
   const p = pres(presId);
-  const ko = [`〈${d.title.ko}〉`, d.materials.ko, d.dimensions?.ko ?? d.duration?.ko, d.year]
-    .filter(Boolean).join(', ');
+  const ko = d.title.ko && d.materials.ko
+    ? [`〈${d.title.ko}〉`, d.materials.ko, d.dimensions?.ko ?? d.duration?.ko, d.year].filter(Boolean).join(', ')
+    : '';
   const en = [d.title.en, d.materials.en, d.dimensions?.en ?? d.duration?.en, d.year]
     .filter(Boolean).join(', ');
   if (!p) return { ko, en };
   const k = kindNames[p.kind] ?? { ko: p.kind, en: p.kind };
   return {
-    ko: `${ko} (${k.ko} 전경: ${[p.venue.ko, p.city?.ko].filter(Boolean).join(', ')})`,
+    ko: ko && `${ko} (${k.ko} 전경: ${[p.venue.ko, p.city?.ko].filter(Boolean).join(', ')})`,
     en: `${en} (${k.en} at ${[p.venue.en, p.city?.en].filter(Boolean).join(', ')})`,
   };
 }
@@ -38,7 +39,7 @@ const hasBody = !!work.body?.replace(/<!--[\s\S]*?-->/g, '').trim();
 ---
 <Base title={d.title.ko ?? d.title.en}>
   <article>
-    <h1>{d.title.ko}<br /><span class="en">{d.title.en}</span></h1>
+    <h1>{d.title.ko ?? d.title.en}{d.title.ko && d.title.en && (<><br /><span class="en">{d.title.en}</span></>)}</h1>
 
     <dl class="meta">
       <dt>연도</dt><dd>{d.year}</dd>
