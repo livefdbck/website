@@ -2,7 +2,7 @@
 import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
-import { t, ui, type Lang } from '../lib/site';
+import { t, ui, ed, type Lang } from '../lib/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const about = (await getEntry('pages', 'about'))!;
@@ -11,21 +11,21 @@ const cv = await getEntry('pages', 'cv');
 const d = about.data;
 ---
 <Base lang={lang} title={ui.about[lang]}>
-  <h1 data-edit="pages/about">{t(d.name, lang)}</h1>
-  {d.disciplines && <p>{t(d.disciplines, lang)}</p>}
+  <h1 data-edit="pages/about"><span {...ed(about.filePath, 'name')}>{t(d.name, lang)}</span></h1>
+  {d.disciplines && <p {...ed(about.filePath, 'disciplines')}>{t(d.disciplines, lang)}</p>}
   <ul>
     {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
   </ul>
   {statement && (
     <section data-edit="pages/statement">
-      <h2>{t(statement.data.title, lang)}</h2>
-      <Prose text={statement.data.text} lang={lang} />
+      <h2 {...ed(statement.filePath, 'title')}>{t(statement.data.title, lang)}</h2>
+      <Prose text={statement.data.text} lang={lang} src={statement.filePath} />
     </section>
   )}
   {cv && (
     <section id="cv" data-edit="pages/cv">
       <h2>{t(cv.data.title, lang)}</h2>
-      <Prose text={cv.data.text} lang={lang} />
+      <Prose text={cv.data.text} lang={lang} src={cv.filePath} />
     </section>
   )}
 </Base>

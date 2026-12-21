@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
-import { url, t, ui, youtubeId, formNames, kindNames, type Lang } from '../lib/site';
+import { url, t, ui, ed, youtubeId, formNames, kindNames, type Lang } from '../lib/site';
 
 interface Props { work: Work; lang: Lang }
 const { work, lang } = Astro.props;
@@ -23,13 +23,13 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
 ---
 <Base lang={lang} title={t(d.title, lang)}>
   <article data-edit={`works/${work.id}`}>
-    <h1>{t(d.title, lang)}</h1>
+    <h1 {...ed(work.filePath, 'title')}>{t(d.title, lang)}</h1>
 
     <dl class="meta">
       <dt>{ui.year[lang]}</dt><dd>{d.year}</dd>
       <dt>{ui.form[lang]}</dt>
       <dd>{d.forms.map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd>
-      <dt>{ui.materials[lang]}</dt><dd>{t(d.materials, lang)}</dd>
+      <dt>{ui.materials[lang]}</dt><dd {...ed(work.filePath, 'materials')}>{t(d.materials, lang)}</dd>
       {d.dimensions && (<><dt>{ui.dimensions[lang]}</dt><dd>{t(d.dimensions, lang)}</dd></>)}
       {d.duration && (<><dt>{ui.duration[lang]}</dt><dd>{t(d.duration, lang)}</dd></>)}
       {series && (
@@ -46,7 +46,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
       )}
     </dl>
 
-    <section><Prose text={work.data.text} lang={lang} /></section>
+    <section><Prose text={work.data.text} lang={lang} src={work.filePath} /></section>
 
     {d.presentations.length > 0 && (
       <section>
@@ -110,7 +110,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
     {series && (
       <section>
         <h2><a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a></h2>
-        <Prose text={series.data.text} lang={lang} />
+        <Prose text={series.data.text} lang={lang} src={series.filePath} />
       </section>
     )}
   </article>

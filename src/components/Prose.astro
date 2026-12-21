@@ -1,9 +1,11 @@
 ---
 // 글을 지금 언어로 보여 줍니다 (text.ko / text.en, 마크다운). 없는 언어는 다른 언어로 대신해요.
+// src 를 주면 편집 모드에서 바로 고칠 수 있어요.
 import { marked } from 'marked';
-import { t, type Bi, type Lang } from '../lib/site';
-interface Props { text?: Bi; lang: Lang }
-const src = t(Astro.props.text, Astro.props.lang);
-const html = src ? marked.parse(src, { async: false }) : '';
+import { t, ed, type Bi, type Lang } from '../lib/site';
+interface Props { text?: Bi; lang: Lang; src?: string; field?: string }
+const { text, lang, src, field = 'text' } = Astro.props;
+const source = t(text, lang);
+const html = source ? marked.parse(source, { async: false }) : '';
 ---
-{html && <div class="prose" set:html={html} />}
+{(html || src) && <div class="prose" {...ed(src, field, 'md')} set:html={html} />}

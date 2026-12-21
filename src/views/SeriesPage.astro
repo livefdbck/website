@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
 import WorkGrid from '../components/WorkGrid.astro';
 import { allSeries, allWorks, worksIn, type Series } from '../lib/data';
-import { url, t, ui, type Lang } from '../lib/site';
+import { url, t, ui, ed, type Lang } from '../lib/site';
 
 interface Props { s: Series; lang: Lang }
 const { s, lang } = Astro.props;
@@ -15,8 +15,8 @@ const own = worksIn(works, s.id);
 ---
 <Base lang={lang} title={t(s.data.title, lang)}>
   {parent && <p class="small"><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> ›</p>}
-  <h1 data-edit={`series/${s.id}`}>{t(s.data.title, lang)}{s.data.tentative && <span class="muted small"> {ui.tentative[lang]}</span>}</h1>
-  <Prose text={s.data.text} lang={lang} />
+  <h1 data-edit={`series/${s.id}`}><span {...ed(s.filePath, 'title')}>{t(s.data.title, lang)}</span>{s.data.tentative && <span class="muted small"> {ui.tentative[lang]}</span>}</h1>
+  <Prose text={s.data.text} lang={lang} src={s.filePath} />
   {children.map((c) => (
     <section>
       <h2><a href={url(`/series/${c.id}/`, lang)}>{t(c.data.title, lang)}</a></h2>

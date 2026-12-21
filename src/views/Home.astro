@@ -9,7 +9,7 @@ import FeedbackGraph from '../components/FeedbackGraph.astro';
 import WorkBlock from '../components/WorkBlock.astro';
 import ResearchDiagram from '../components/ResearchDiagram.astro';
 import LoopDiagram from '../components/LoopDiagram.astro';
-import { t, type Lang } from '../lib/site';
+import { t, ed, type Lang } from '../lib/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -27,26 +27,26 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
     <FeedbackGraph targets={home.data.graph ?? {}} />
   </section>
 
-  {home.data.flow.map((item) => {
+  {home.data.flow.map((item, n) => {
     if ('text' in item) {
       const pg = find(pages, item.text, 'text');
       if (!pg) return null;
       return (
         <section class="flow-text" id={pg.id} data-edit={`pages/${pg.id}`}>
-          <h2>{t(pg.data.title, lang)}</h2>
-          <Prose text={pg.data.text} lang={lang} />
+          <h2 {...ed(pg.filePath, 'title')}>{t(pg.data.title, lang)}</h2>
+          <Prose text={pg.data.text} lang={lang} src={pg.filePath} />
         </section>
       );
     }
-    if ('heading' in item) return <h2 class="flow-heading">{t(item.heading, lang)}</h2>;
+    if ('heading' in item) return <h2 class="flow-heading" {...ed(home.filePath, `flow.${n}.heading`)}>{t(item.heading, lang)}</h2>;
     if ('work' in item) { const w = find(works, item.work, 'work'); return w && <WorkBlock work={w} presentation={item.presentation} lang={lang} />; }
     if ('series' in item) {
       const s = find(series, item.series, 'series');
       if (!s) return null;
       return (
         <section class="flow-series" id={s.id} data-edit={`series/${s.id}`}>
-          <h3>{t(s.data.title, lang)}</h3>
-          <Prose text={s.data.text} lang={lang} />
+          <h3 {...ed(s.filePath, 'title')}>{t(s.data.title, lang)}</h3>
+          <Prose text={s.data.text} lang={lang} src={s.filePath} />
         </section>
       );
     }
@@ -54,7 +54,7 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
       return (
         <figure class="ref">
           <Image src={item.image} alt={t(item.caption, lang)} widths={[600, 1200]} sizes="(min-width: 40rem) 40rem, 100vw" />
-          {item.caption && <figcaption>{t(item.caption, lang)}</figcaption>}
+          <figcaption {...ed(home.filePath, `flow.${n}.caption`)}>{t(item.caption, lang)}</figcaption>
         </figure>
       );
     if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram lang={lang} /> : <LoopDiagram lang={lang} />;

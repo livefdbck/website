@@ -4,29 +4,30 @@ import { Image } from 'astro:assets';
 import Prose from './Prose.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
-import { url, t, ui, type Lang } from '../lib/site';
+import { url, t, ui, ed, type Lang } from '../lib/site';
 interface Props { work: Work; lang: Lang; presentation?: string }
 const { work, lang, presentation } = Astro.props;
 const d = work.data;
-const imgs = presentation ? d.images.filter((i) => i.presentation === presentation) : d.images;
+const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => !presentation || img.presentation === presentation);
+const src = work.filePath;
 const vids = presentation ? d.videos.filter((v) => v.presentation === presentation) : d.videos;
 const cap = caption(work, presentation ?? imgs[0]?.presentation, lang);
 const [first, ...rest] = imgs;
 const anchor = presentation ? `${work.id}-${presentation}` : work.id;
 ---
-<article class="wblock" id={anchor} data-edit={`works/${work.id}`}>
-  {first && <Image src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
+<article class="wblock" id={anchor} data-edit={`works/${work.id}`} data-add-image={src} data-presentation={presentation ?? imgs[0]?.presentation ?? ''} data-count={d.images.length}>
+  {first && <Image {...ed(src, `images.${first.i}.file`, 'image', false)} src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
   <p class="cap">
-    {first?.caption ? t(first.caption, lang) : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
+    {first?.caption ? <span {...ed(src, `images.${first.i}.caption`)}>{t(first.caption, lang)}</span> : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
   </p>
   {vids.map((v) => (
     <p class="cap">{ui.video[lang]}: <a href={v.youtube}>{v.youtube}</a></p>
   ))}
-  {!presentation && <Prose text={work.data.text} lang={lang} />}
+  {!presentation && <Prose text={work.data.text} lang={lang} src={src} />}
   {rest.map((img) => (
     <figure>
-      <Image src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
-      {img.caption && <figcaption>{t(img.caption, lang)}</figcaption>}
+      <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+      {img.caption && <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}</figcaption>}
     </figure>
   ))}
 </article>
