@@ -79,4 +79,6 @@ flow:
 graph_style:
   stroke: 2
   label_size: 23
+research_diagram:
+  font_size: 15
 ---
