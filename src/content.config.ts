@@ -72,17 +72,30 @@ const series = defineCollection({
   }),
 });
 
+const flowItem = (image: any) =>
+  z.union([
+    z.object({ text: z.string() }),
+    z.object({ heading: bi }),
+    z.object({ work: z.string(), presentation: z.string().optional() }),
+    z.object({ series: z.string() }),
+    z.object({ image: image(), caption: z.string().optional() }),
+    z.object({ diagram: z.enum(['research', 'loop']) }),
+  ]);
+
 const pages = defineCollection({
   loader: glob({ pattern: '*.md', base: './content/pages' }),
-  schema: z.object({
-    title: bi,
-    name: bi.optional(),
-    disciplines: bi.optional(),
-    links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
-    themes: z
-      .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
-      .default([]),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: bi,
+      name: bi.optional(),
+      disciplines: bi.optional(),
+      links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+      themes: z
+        .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
+        .default([]),
+      graph: z.record(z.string(), z.string()).optional(),
+      flow: z.array(flowItem(image)).default([]),
+    }),
 });
 
 export const collections = { works, series, pages };

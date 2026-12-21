@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import Bi from '../components/Bi.astro';
 import BiProse from '../components/BiProse.astro';
 const about = (await getEntry('pages', 'about'))!;
+const statement = await getEntry('pages', 'statement');
+const cv = await getEntry('pages', 'cv');
 const d = about.data;
 ---
 <Base title="소개 About">
@@ -12,8 +14,16 @@ const d = about.data;
   <ul>
     {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
   </ul>
-  <section>
-    <h2>작업 설명글 <span class="en">Artist Statement</span></h2>
-    <BiProse body={about.body} />
-  </section>
+  {statement && (
+    <section>
+      <h2>Artist Statement</h2>
+      <BiProse body={statement.body} />
+    </section>
+  )}
+  {cv && (
+    <section id="cv">
+      <h2>CV</h2>
+      <BiProse body={cv.body} />
+    </section>
+  )}
 </Base>

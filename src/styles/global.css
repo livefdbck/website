@@ -57,3 +57,22 @@ dl.meta dd { margin: 0; }
 figure { margin: 0; }
 figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
 .presentation { margin-bottom: 3rem; }
+
+/* 첫 화면 (포트폴리오 형식) */
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 1.5rem; }
+.intro { display: grid; gap: var(--gap); margin-top: 2rem; }
+
+.intro .who { font-size: 0.9rem; line-height: 1.7; }
+.prose, .flow-text, .flow-series, .wblock, .ref, .flow-heading { max-width: 60rem; margin-left: auto; margin-right: auto; }
+.flow-heading { font-size: 1.5rem; margin-top: 6rem; border-top: 1px solid var(--fg); }
+.flow-series h3 { font-size: 1.15rem; margin-top: 3rem; }
+.wblock { margin: 3.5rem auto; }
+.wblock figure { margin-top: 1.5rem; }
+.wblock .cap, figure.ref figcaption, .wblock figcaption { font-size: 0.85rem; color: #555; margin: 0.5rem 0; }
+.wblock .cap a { color: inherit; }
+figure.ref { max-width: 40rem; margin: 2.5rem auto; }
+.diagram.research { max-width: 30rem; margin: 2rem auto; color: var(--fg); }
+#cv h3 { margin-top: 2rem; font-size: 0.95rem; }
+#cv ul { list-style: none; padding: 0; }
+.wblock img { max-height: 85vh; width: auto; margin: 0 auto; }

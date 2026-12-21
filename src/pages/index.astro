@@ -1,75 +1,65 @@
 ---
-// 첫 화면: 피드백(사이트 전체의 축) → 세 주제어 → 피드백 시스템·연구 갈래 → 최근 프로젝트
-import { getEntry } from 'astro:content';
+// 첫 화면: 포트폴리오 문서처럼 위에서 아래로 이어지는 한 장.
+// 순서는 content/pages/home.md 의 flow 에서 정합니다.
+import { getEntry, getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Bi from '../components/Bi.astro';
 import BiProse from '../components/BiProse.astro';
-import WorkGrid from '../components/WorkGrid.astro';
-import { allWorks, allSeries, worksIn } from '../lib/data';
-import { url } from '../lib/site';
+import FeedbackGraph from '../components/FeedbackGraph.astro';
+import WorkBlock from '../components/WorkBlock.astro';
+import ResearchDiagram from '../components/ResearchDiagram.astro';
+import LoopDiagram from '../components/LoopDiagram.astro';
 
 const home = (await getEntry('pages', 'home'))!;
-const works = await allWorks();
-const series = await allSeries();
-
-// 주제어마다: 그 주제어의 시리즈 + 시리즈 없이 그 주제어에 속한 작품
-const themes = home.data.themes.map((t) => ({
-  ...t,
-  series: series.filter((s) => s.data.theme === t.id && !s.data.parent),
-  loose: works.filter((w) => w.data.theme === t.id && !w.data.series),
-}));
-// 주제어가 없는 최상위 묶음 (피드백 시스템, 플로킹 피드백 연구 등)
-const branches = series
-  .filter((s) => !s.data.theme && !s.data.parent)
-  .map((s) => ({ s, children: series.filter((c) => c.data.parent === s.id) }));
-const recent = works.filter((w) => w.data.recent);
+const about = await getEntry('pages', 'about');
+const pages = await getCollection('pages');
+const works = await getCollection('works');
+const series = await getCollection('series');
+const find = <T extends { id: string }>(list: T[], id: string, kind: string) => {
+  const x = list.find((e) => e.id === id);
+  if (!x) throw new Error(`home.md flow: ${kind} "${id}" 을(를) 찾을 수 없어요`);
+  return x;
+};
 ---
 <Base>
-  <section>
-    <h1><Bi v={home.data.title} sep=" / " /></h1>
-    <BiProse body={home.body} />
+  <section class="intro">
+    <p class="who">
+      <strong>{about?.data.name?.en} {about?.data.name?.ko}</strong><br />
+      {about?.data.disciplines?.en}<br />
+      {about?.data.links.map((l) => (<><a href={l.url}>{l.label}</a><br /></>))}
+    </p>
+    <FeedbackGraph targets={home.data.graph ?? {}} />
   </section>
 
-  <section class="themes">
-    {themes.map((t) => (
-      <div>
-        <h2><a href={url(`/themes/${t.id}/`)}><Bi v={t.name} /></a></h2>
-        {t.summary && <p class="small"><Bi v={t.summary} sep=" / " /></p>}
-        <ul>
-          {t.series.map((s) => (
-            <li><a href={url(`/series/${s.id}/`)}><Bi v={s.data.title} /></a></li>
-          ))}
-          {t.loose.map((w) => (
-            <li><a href={url(`/works/${w.id}/`)}><Bi v={w.data.title} /></a></li>
-          ))}
-        </ul>
-      </div>
-    ))}
-  </section>
-
-  {branches.map(({ s, children }) => (
-    <section>
-      <h2>
-        <a href={url(`/series/${s.id}/`)}><Bi v={s.data.title} /></a>
-        {s.data.tentative && <span class="muted small"> (가칭)</span>}
-      </h2>
-      {children.length > 0 ? (
-        children.map((c) => (
-          <div>
-            <h3><a href={url(`/series/${c.id}/`)}><Bi v={c.data.title} /></a></h3>
-            <WorkGrid works={worksIn(works, c.id)} />
-          </div>
-        ))
-      ) : (
-        <WorkGrid works={worksIn(works, s.id)} showOrder />
-      )}
-    </section>
-  ))}
-
-  {recent.length > 0 && (
-    <section>
-      <h2>최근 프로젝트 <span class="en">Recent Projects</span></h2>
-      <WorkGrid works={recent} />
-    </section>
-  )}
+  {home.data.flow.map((item) => {
+    if ('text' in item) {
+      const pg = find(pages, item.text, 'text');
+      return (
+        <section class="flow-text" id={pg.id}>
+          <h2>{pg.data.title.en ?? pg.data.title.ko}</h2>
+          <BiProse body={pg.body} />
+        </section>
+      );
+    }
+    if ('heading' in item) return <h2 class="flow-heading">{item.heading.en ?? item.heading.ko}</h2>;
+    if ('work' in item) return <WorkBlock work={find(works, item.work, 'work')} presentation={item.presentation} />;
+    if ('series' in item) {
+      const s = find(series, item.series, 'series');
+      return (
+        <section class="flow-series" id={s.id}>
+          <h3>{s.data.title.en ?? s.data.title.ko}</h3>
+          <BiProse body={s.body} />
+        </section>
+      );
+    }
+    if ('image' in item)
+      return (
+        <figure class="ref">
+          <Image src={item.image} alt={item.caption ?? ''} widths={[600, 1200]} sizes="(min-width: 40rem) 40rem, 100vw" />
+          {item.caption && <figcaption>{item.caption}</figcaption>}
+        </figure>
+      );
+    if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram /> : <LoopDiagram />;
+    return null;
+  })}
 </Base>

@@ -1,0 +1,11 @@
+---
+title: { ko: 작업 설명글, en: Artist Statement }
+---
+## en
+My artistic practice operates at the intersection of sound, sculpture, and performance, investigating how feedback systems generate spatial resonance, material transformation, and ontological rhythm. For me, feedback is not merely an electronic or acoustic phenomenon; it is an autonomous world-making process in which input and output circulate, mutate, and reorganize themselves. Oscillating between chaos and order, the organic and the machinic, feedback serves as my primary language for exploring the pillars of balance, transformation, and eternity.
+
+My early inquiries began with recursive video loops and evolved into spatial acoustic installations such as Howling Vault (2023– ), where flocking algorithms drive multi-channel sound feedback to behave like a self-organizing sonic ecology. Rather than treating feedback as disruptive noise to be suppressed, I engage with it as a living, interdependent system that reveals how bodies, spaces, and technologies co-regulate one another.
+
+Over the past year, through site-specific residencies and performances in Fremantle (Organs, Breathes, Salt), Paris (Cavités, Souffle, Taxidermie), Berlin (Kult), and Seoul (Sound Effects Seoul at ALT SPACE LOOP), my practice has expanded into the visceral entanglement of breath, sculptural materiality, and hybrid acoustic systems. Constructing custom membrane-reed wind instruments, latex balloon apparatuses, transducer-driven resonant shells, and oral feedback devices, I approach performance as "post-performance" (tal-yeonju)—a state where the human body ceases to master an instrument and instead becomes a porous conduit within an unstable feedback loop.
+
+This trajectory converges in my current ongoing series, Resistance to Persist: Molting and Substitution. Investigating material metabolism, consumption, and cyclical renewal, this body of work treats sculptural forms—crafted from cast resins, latex membranes, and reclaimed pulp—not as static visual objects, but as acoustic bodies and resonant chambers. By coupling physical transducers, live bodily breath, and neural audio synthesis (such as IRCAM RAVE), the series translates processes of ingestion, decay, and transformation into physical sonic architectures.

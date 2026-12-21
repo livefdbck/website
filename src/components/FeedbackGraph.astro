@@ -1,0 +1,97 @@
+---
+// 첫 화면의 세 축 그래프. 스스로 천천히 회전하고, 마우스(손가락)로 끌어 돌릴 수도 있어요.
+// 단어를 누르면 home.md 의 graph: 에 적힌 곳으로 스크롤합니다.
+interface Props { targets: Record<string, string> }
+const { targets } = Astro.props;
+const axes = [
+  // 축 방향(x, y, z), 색, 끝에 붙는 단어
+  { key: 'balance', dir: [1, 0, 0], color: '#8cc04b', en: 'BALANCE', ko: '균형' },
+  { key: 'eternity', dir: [0, 1, 0], color: '#3150b4', en: 'ETERNITY', ko: '영원' },
+  { key: 'transformation', dir: [0, 0, 1], color: '#e8292b', en: 'TRANSFORMATION', ko: '변형' },
+];
+---
+<figure class="fgraph" data-axes={JSON.stringify(axes.map((a) => a.dir))}>
+  <svg viewBox="-500 -500 1000 1000" role="img" aria-label="Feedback: Balance, Transformation, Eternity">
+    {axes.map((a) => (
+      <line class="axis" stroke={a.color} stroke-width="5" stroke-linecap="butt" x1="0" y1="0" x2="0" y2="0" />
+    ))}
+    {axes.map((a) => (
+      <a class="label" href={`#${targets[a.key] ?? ''}`}>
+        <text text-anchor="middle"><tspan class="en">{a.en}</tspan><tspan class="ko" x="0" dy="1.25em">{a.ko}</tspan></text>
+      </a>
+    ))}
+    <a class="label center" href={`#${targets.feedback ?? ''}`}>
+      <text text-anchor="start" x="18" y="-18"><tspan class="en">FEEDBACK</tspan><tspan class="ko" x="18" dy="1.25em">피드백</tspan></text>
+    </a>
+  </svg>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('.fgraph')) {
+    const dirs: number[][] = JSON.parse(fig.dataset.axes!);
+    const svg = fig.querySelector('svg')!;
+    const lines = [...svg.querySelectorAll<SVGLineElement>('line.axis')];
+    const labels = [...svg.querySelectorAll<SVGAElement>('a.label:not(.center)')];
+    const R = 400; // 축 반 길이
+    const tilt = 0.45; // 위에서 내려다보는 기울기
+    let yaw = -0.75; // 처음 각도: 빨간 축이 대각선으로 보이게
+    let speed = 0.0035;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) speed = 0;
+
+    const project = (v: number[]) => {
+      const [x, y, z] = v;
+      // y축(세로) 기준 회전 → x축 기준 기울임
+      const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
+      const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
+      const y2 = y * Math.cos(tilt) - z1 * Math.sin(tilt);
+      const z2 = y * Math.sin(tilt) + z1 * Math.cos(tilt);
+      const p = 1600 / (1600 - z2 * R * 0.6); // 원근
+      return { x: x1 * R * p, y: -y2 * R * p, depth: z2 };
+    };
+
+    const draw = () => {
+      dirs.forEach((d, i) => {
+        const a = project(d), b = project(d.map((n) => -n));
+        const l = lines[i];
+        l.setAttribute('x1', String(b.x)); l.setAttribute('y1', String(b.y));
+        l.setAttribute('x2', String(a.x)); l.setAttribute('y2', String(a.y));
+        const t = project(d.map((n) => n * 1.12));
+        const lab = labels[i];
+        lab.setAttribute('transform', `translate(${t.x.toFixed(1)} ${t.y.toFixed(1)})`);
+        lab.style.opacity = String(0.55 + 0.45 * ((t.depth + 1) / 2));
+      });
+    };
+
+    let hover = false, dragging = false, lastX = 0, moved = 0;
+    fig.addEventListener('pointerenter', () => (hover = true));
+    fig.addEventListener('pointerleave', () => (hover = false));
+    svg.addEventListener('pointerdown', (e) => { dragging = true; moved = 0; lastX = e.clientX; });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx);
+      yaw += dx * 0.01; draw();
+    });
+    window.addEventListener('pointerup', () => (dragging = false));
+    // 끌어서 돌린 뒤에는 링크가 눌리지 않게
+    svg.addEventListener('click', (e) => { if (moved > 5) e.preventDefault(); }, true);
+
+    const tick = () => {
+      if (!dragging) yaw += hover ? speed * 0.25 : speed;
+      draw();
+      requestAnimationFrame(tick);
+    };
+    draw();
+    if (!reduce) requestAnimationFrame(tick);
+  }
+</script>
+
+<style>
+  .fgraph { margin: 0 auto; width: 100%; max-width: 44rem; touch-action: pan-y; user-select: none; }
+  .fgraph svg { width: 100%; height: auto; overflow: visible; cursor: grab; }
+  .fgraph svg:active { cursor: grabbing; }
+  .label text { font-size: 30px; font-weight: 600; fill: var(--fg); }
+  .label .ko { font-size: 24px; font-weight: 400; }
+  .label:hover text { fill: #000; text-decoration: underline; }
+  .center text { font-size: 26px; }
+</style>
