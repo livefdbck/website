@@ -103,3 +103,21 @@ figure.ref { max-width: 40rem; margin: 2.5rem auto; }
 .ed-login form { background: #fff; padding: 1.5rem; max-width: 24rem; width: calc(100% - 2rem); border-radius: 6px; display: grid; gap: 0.6rem; }
 .ed-login input { font: inherit; padding: 0.45rem; border: 1px solid #ccc; border-radius: 3px; }
 .ed-login p { margin: 0; font-size: 0.85rem; color: #555; }
+.imgs { display: flex; flex-wrap: wrap; margin: 0 -0.5rem; }
+.imgs > figure { padding: 0 0.5rem; box-sizing: border-box; margin-top: 1.5rem; }
+.wblock .imgs:first-child > figure { margin-top: 0; }
+.imgs > figure img { width: auto; max-width: 100%; max-height: 85vh; margin: 0 auto; display: block; }
+.ed-panel { position: fixed; left: 50%; bottom: 4.2rem; transform: translateX(-50%); z-index: 55; background: #fff; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); padding: 0.5rem 0.75rem; font-size: 0.8rem; display: grid; gap: 0.4rem; max-width: calc(100vw - 2rem); }
+.ed-panel[hidden] { display: none; }
+.ed-panel .ed-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.ed-panel .ed-row[hidden] { display: none; }
+.ed-panel button, .ed-imgtools button, .ed-mini { font: inherit; font-size: 0.78rem; border: 1px solid #ccc; background: #fff; color: #111; border-radius: 4px; padding: 0.15rem 0.45rem; cursor: pointer; }
+.ed-panel button:hover, .ed-imgtools button:hover, .ed-mini:hover { border-color: #3150b4; color: #3150b4; }
+.ed-panel input[type=number] { width: 3.5rem; font: inherit; }
+.ed-panel input[type=color] { width: 2rem; height: 1.6rem; padding: 0; border: 1px solid #ccc; }
+.ed-design { bottom: auto; top: 1rem; }
+.ed-imgtools { position: absolute; top: 0.4rem; left: 0.9rem; z-index: 6; display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; background: rgba(255,255,255,0.92); padding: 0.3rem 0.4rem; border-radius: 6px; font-size: 0.75rem; opacity: 0; transition: opacity 0.15s; }
+.ed-imgtools input[type=range] { width: 5rem; vertical-align: middle; }
+.editing figure[data-img-src] { position: relative; outline: 1px dashed #9db0e6; outline-offset: -1px; }
+.editing figure[data-img-src]:hover .ed-imgtools { opacity: 1; }
+.ed-mini { margin-left: 0.3rem; padding: 0 0.35rem; font-size: 0.7rem; }

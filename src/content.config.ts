@@ -47,6 +47,8 @@ const works = defineCollection({
             presentation: z.string().optional(),
             caption: bi.optional(),
             credit: z.string().optional(),
+            width: z.number().min(10).max(100).optional(), // 화면 폭 대비 % (편집 모드에서 조절)
+            align: z.enum(['left', 'center', 'right']).optional(),
           }),
         )
         .default([]),
@@ -85,6 +87,16 @@ const flowItem = (image: any) =>
     z.object({ type: z.literal('diagram'), diagram: z.enum(['research', 'loop']) }),
   ]);
 
+/** 글자 꾸미기 (편집 모드에서 정함) */
+const textStyle = z.object({
+  size: z.number().optional(), // px
+  color: z.string().optional(),
+  weight: z.enum(['normal', 'bold']).optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  font: z.enum(['sans', 'serif', 'mono']).optional(),
+});
+
 const pages = defineCollection({
   loader: glob({ pattern: '*.md', base: './content/pages' }),
   schema: ({ image }) =>
@@ -99,6 +111,16 @@ const pages = defineCollection({
       graph: z.record(z.string(), z.string()).optional(),
       flow: z.array(flowItem(image)).default([]),
       text: bi.optional(),
+      global: z
+        .object({
+          font: z.enum(['sans', 'serif', 'mono']).optional(),
+          size: z.number().optional(),
+          color: z.string().optional(),
+          background: z.string().optional(),
+          muted: z.string().optional(),
+        })
+        .optional(),
+      elements: z.record(z.string(), textStyle).optional(),
     }),
 });
 

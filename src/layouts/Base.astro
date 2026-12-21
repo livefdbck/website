@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { getEntry } from 'astro:content';
-import { url, pathInfo, t, type Lang } from '../lib/site';
+import { url, pathInfo, t, ed, designCss, type Lang } from '../lib/site';
 
 interface Props { lang: Lang; title?: string; description?: string; }
 const { lang, title, description } = Astro.props;
@@ -9,6 +9,9 @@ const about = (await getEntry('pages', 'about'))!;
 const d = about.data;
 const siteName = `${d.name?.en ?? ''} ${d.name?.ko ?? ''}`.trim();
 const { rest } = pathInfo(Astro.url.pathname);
+const design = await getEntry('pages', 'design');
+const css = designCss(design?.data);
+const src = about.filePath;
 ---
 <!doctype html>
 <html lang={lang}>
@@ -25,10 +28,10 @@ const { rest } = pathInfo(Astro.url.pathname);
     <div class="wrap">
       <header class="site">
         <!-- 이름 → 첫 화면, 분야 → 작품, 링크 → 소개 -->
-        <p class="who">
-          <a class="name" href={url('/', lang)}><strong>{siteName}</strong></a><br />
-          <a href={url('/works/', lang)}>{t(d.disciplines, lang)}</a><br />
-          {d.links.map((l) => (<><a href={url('/about/', lang)}>{l.label}</a><br /></>))}
+        <p class="who" data-links-src={src} data-links-count={d.links.length}>
+          <a class="name" href={url('/', lang)}><strong><span {...ed(src, 'name.en', 'plain', false)}>{d.name?.en}</span> <span {...ed(src, 'name.ko', 'plain', false)}>{d.name?.ko}</span></strong></a><br />
+          <a href={url('/works/', lang)}><span {...ed(src, 'disciplines')}>{t(d.disciplines, lang)}</span></a><br />
+          {d.links.map((l, i) => (<><a href={url('/about/', lang)} data-link={i} data-link-url={l.url}><span {...ed(src, `links.${i}.label`, 'plain', false)}>{l.label}</span></a><br /></>))}
         </p>
         <nav class="lang" aria-label="Language">
           <a href={url(rest, 'en')} aria-current={lang === 'en' ? 'true' : undefined} hreflang="en">EN</a>
@@ -41,6 +44,7 @@ const { rest } = pathInfo(Astro.url.pathname);
       </main>
       <footer class="site">© {siteName}</footer>
     </div>
+    <style is:inline id="design-css" set:html={css}></style>
     <script>
       // 편집 모드: 로그인한 브라우저에서만 편집 도구를 불러와요. 주소 끝에 ?edit 를 붙이면 로그인 상자가 열려요.
       const hasToken = !!(localStorage.getItem('site-editor-token') || localStorage.getItem('sveltia-cms.user'));

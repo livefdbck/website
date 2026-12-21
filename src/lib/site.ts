@@ -105,3 +105,53 @@ export function ed(src: string | undefined, field: string, kind: 'plain' | 'md' 
   if (!src) return {};
   return { 'data-src': src, 'data-field': field, 'data-kind': kind, 'data-bi': bilingual ? '1' : undefined };
 }
+
+export const fontStacks = {
+  sans: "system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif",
+  serif: "'Nanum Myeongjo', 'AppleMyungjo', 'Noto Serif KR', Georgia, 'Times New Roman', serif",
+  mono: "ui-monospace, 'SF Mono', Menlo, Consolas, 'D2Coding', monospace",
+} as const;
+
+type TextStyle = {
+  size?: number; color?: string; weight?: 'normal' | 'bold'; italic?: boolean;
+  align?: 'left' | 'center' | 'right'; font?: keyof typeof fontStacks;
+};
+
+/** 글자 꾸미기 한 묶음을 CSS 로 */
+export function textStyleCss(s: TextStyle) {
+  const out: string[] = [];
+  if (s.size) out.push(`font-size:${s.size}px`);
+  if (s.color) out.push(`color:${s.color}`);
+  if (s.weight) out.push(`font-weight:${s.weight === 'bold' ? 700 : 400}`);
+  if (s.italic !== undefined) out.push(`font-style:${s.italic ? 'italic' : 'normal'}`);
+  if (s.align) out.push(`text-align:${s.align}`);
+  if (s.font) out.push(`font-family:${fontStacks[s.font]}`);
+  return out.join(';');
+}
+
+/** design.md 를 CSS 로: 사이트 전체 + 편집 모드에서 꾸민 글자들 */
+export function designCss(design: { global?: any; elements?: Record<string, TextStyle> } | undefined) {
+  if (!design) return '';
+  const g = design.global ?? {};
+  const root: string[] = [];
+  if (g.color) root.push(`--fg:${g.color}`);
+  if (g.background) root.push(`--bg:${g.background}`);
+  if (g.muted) root.push(`--muted:${g.muted}`);
+  if (g.font) root.push(`font-family:${fontStacks[g.font as keyof typeof fontStacks]}`);
+  if (g.size) root.push(`font-size:${g.size}px`);
+  let css = root.length ? `html:root{${root.join(';')}}` : '';
+  for (const [key, s] of Object.entries(design.elements ?? {})) {
+    const [src, field] = key.split('#');
+    const rule = textStyleCss(s);
+    if (src && field && rule) css += `[data-src="${src}"][data-field="${field}"]{${rule}}`;
+  }
+  return css;
+}
+
+/** 사진 크기·배치 */
+export function imageBoxStyle(img: { width?: number; align?: string }) {
+  const w = img.width ?? 100;
+  const ml = img.align === 'left' ? '0' : 'auto';
+  const mr = img.align === 'right' ? '0' : 'auto';
+  return `flex:0 0 ${w}%;max-width:${w}%;margin-left:${ml};margin-right:${mr}`;
+}

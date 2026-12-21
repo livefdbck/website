@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import Prose from './Prose.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
-import { url, t, ui, ed, type Lang } from '../lib/site';
+import { url, t, ui, ed, imageBoxStyle, type Lang } from '../lib/site';
 interface Props { work: Work; lang: Lang; presentation?: string }
 const { work, lang, presentation } = Astro.props;
 const d = work.data;
@@ -16,7 +16,13 @@ const [first, ...rest] = imgs;
 const anchor = presentation ? `${work.id}-${presentation}` : work.id;
 ---
 <article class="wblock" id={anchor} data-edit={`works/${work.id}`} data-add-image={src} data-presentation={presentation ?? imgs[0]?.presentation ?? ''} data-count={d.images.length}>
-  {first && <Image {...ed(src, `images.${first.i}.file`, 'image', false)} src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
+  {first && (
+    <div class="imgs">
+      <figure style={imageBoxStyle(first)} data-img={first.i} data-img-src={src}>
+        <Image {...ed(src, `images.${first.i}.file`, 'image', false)} src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+      </figure>
+    </div>
+  )}
   <p class="cap">
     {first?.caption ? <span {...ed(src, `images.${first.i}.caption`)}>{t(first.caption, lang)}</span> : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
   </p>
@@ -24,10 +30,12 @@ const anchor = presentation ? `${work.id}-${presentation}` : work.id;
     <p class="cap">{ui.video[lang]}: <a href={v.youtube}>{v.youtube}</a></p>
   ))}
   {!presentation && <Prose text={work.data.text} lang={lang} src={src} />}
-  {rest.map((img) => (
-    <figure>
-      <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
-      {img.caption && <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}</figcaption>}
-    </figure>
-  ))}
+  <div class="imgs" data-imgs-for={src}>
+    {rest.map((img) => (
+      <figure style={imageBoxStyle(img)} data-img={img.i} data-img-src={src}>
+        <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+        {img.caption && <figcaption {...ed(src, `images.${img.i}.caption`)}>{t(img.caption, lang)}</figcaption>}
+      </figure>
+    ))}
+  </div>
 </article>
