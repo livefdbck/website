@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { allWorks, allSeries } from '../lib/data';
+import { url, t, ui, type Lang, type Bi } from '../lib/site';
+
+interface Props { theme: { id: string; name: Bi; summary?: Bi }; lang: Lang }
+const { theme, lang } = Astro.props;
+const works = await allWorks();
+const series = (await allSeries()).filter((s) => s.data.theme === theme.id);
+const main = works.filter((w) => w.data.theme === theme.id);
+const related = works.filter((w) => w.data.theme !== theme.id && (w.data.related_themes as string[]).includes(theme.id));
+---
+<Base lang={lang} title={t(theme.name, lang)}>
+  <h1>{t(theme.name, lang)}</h1>
+  {theme.summary && <p>{t(theme.summary, lang)}</p>}
+  {series.length > 0 && (
+    <ul>{series.map((s) => <li><a href={url(`/series/${s.id}/`, lang)}>{t(s.data.title, lang)}</a></li>)}</ul>
+  )}
+  <section><WorkGrid works={main} lang={lang} /></section>
+  {related.length > 0 && (
+    <section>
+      <h2>{ui.related[lang]}</h2>
+      <WorkGrid works={related} lang={lang} />
+    </section>
+  )}
+</Base>

@@ -1,0 +1,117 @@
+---
+import { getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import type { Work } from '../lib/data';
+import { caption } from '../lib/caption';
+import { url, t, ui, youtubeId, formNames, kindNames, type Lang } from '../lib/site';
+
+interface Props { work: Work; lang: Lang }
+const { work, lang } = Astro.props;
+const d = work.data;
+const series = d.series ? await getEntry('series', d.series) : undefined;
+const parent = series?.data.parent ? await getEntry('series', series.data.parent) : undefined;
+const home = await getEntry('pages', 'home');
+const themeName = (id: string) => t(home?.data.themes.find((x) => x.id === id)?.name, lang);
+const ids = new Set(d.presentations.map((p) => p.id));
+const loose = {
+  vids: d.videos.filter((v) => !v.presentation || !ids.has(v.presentation)),
+  imgs: d.images.filter((i) => !i.presentation || !ids.has(i.presentation)),
+};
+const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId(link)}`;
+---
+<Base lang={lang} title={t(d.title, lang)}>
+  <article>
+    <h1>{t(d.title, lang)}</h1>
+
+    <dl class="meta">
+      <dt>{ui.year[lang]}</dt><dd>{d.year}</dd>
+      <dt>{ui.form[lang]}</dt>
+      <dd>{d.forms.map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd>
+      <dt>{ui.materials[lang]}</dt><dd>{t(d.materials, lang)}</dd>
+      {d.dimensions && (<><dt>{ui.dimensions[lang]}</dt><dd>{t(d.dimensions, lang)}</dd></>)}
+      {d.duration && (<><dt>{ui.duration[lang]}</dt><dd>{t(d.duration, lang)}</dd></>)}
+      {series && (
+        <><dt>{ui.series[lang]}</dt><dd>
+          {parent && (<><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> › </>)}
+          <a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a>
+        </dd></>
+      )}
+      {d.theme && (
+        <><dt>{ui.themes[lang]}</dt><dd>
+          <a href={url(`/themes/${d.theme}/`, lang)}>{themeName(d.theme)}</a>
+          {d.related_themes.map((x) => (<> · <a class="muted" href={url(`/themes/${x}/`, lang)}>{themeName(x)}</a></>))}
+        </dd></>
+      )}
+    </dl>
+
+    <section><Prose body={work.body} lang={lang} /></section>
+
+    {d.presentations.length > 0 && (
+      <section>
+        <h2>{ui.presentations[lang]}</h2>
+        {d.presentations.map((p) => {
+          const vids = d.videos.filter((v) => v.presentation === p.id);
+          const imgs = d.images.filter((i) => i.presentation === p.id);
+          const k = kindNames[p.kind]?.[lang] ?? p.kind;
+          const cap = caption(work, p.id, lang);
+          return (
+            <div class="presentation">
+              <h3>{p.year} · {k} — {t(p.venue, lang)}{p.city && `, ${t(p.city, lang)}`}</h3>
+              {p.title && <p>{t(p.title, lang)}</p>}
+              {p.performers.length > 0 && (
+                <p class="small">
+                  {ui.performedBy[lang]}:{' '}
+                  {p.performers.map((x) => t(x.name, lang) + (x.role ? ` (${t(x.role, lang)})` : '')).join(', ')}
+                </p>
+              )}
+              <div class="media">
+                {vids.map((v) => (
+                  <div class="video">
+                    <iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen></iframe>
+                  </div>
+                ))}
+                {imgs.map((img) => (
+                  <figure>
+                    <Image src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 72rem) 72rem, 100vw" />
+                    <figcaption>
+                      {img.caption ? t(img.caption, lang) : cap.title + cap.rest}
+                      {img.credit && <div>Photo: {img.credit}</div>}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    )}
+
+    {(loose.vids.length > 0 || loose.imgs.length > 0) && (
+      <section class="media">
+        {loose.vids.map((v) => (
+          <div class="video"><iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy" allowfullscreen></iframe></div>
+        ))}
+        {loose.imgs.map((img) => {
+          const cap = caption(work, undefined, lang);
+          return (
+            <figure>
+              <Image src={img.file} alt={cap.title} widths={[800, 1600]} sizes="100vw" />
+              <figcaption>{img.caption ? t(img.caption, lang) : cap.title + cap.rest}{img.credit && <div>Photo: {img.credit}</div>}</figcaption>
+            </figure>
+          );
+        })}
+      </section>
+    )}
+
+    {series && (
+      <section>
+        <h2><a href={url(`/series/${series.id}/`, lang)}>{t(series.data.title, lang)}</a></h2>
+        <Prose body={series.body} lang={lang} />
+      </section>
+    )}
+  </article>
+</Base>

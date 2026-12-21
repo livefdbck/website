@@ -1,0 +1,31 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import { t, ui, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const about = (await getEntry('pages', 'about'))!;
+const statement = await getEntry('pages', 'statement');
+const cv = await getEntry('pages', 'cv');
+const d = about.data;
+---
+<Base lang={lang} title={ui.about[lang]}>
+  <h1>{t(d.name, lang)}</h1>
+  {d.disciplines && <p>{t(d.disciplines, lang)}</p>}
+  <ul>
+    {d.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+  </ul>
+  {statement && (
+    <section>
+      <h2>{t(statement.data.title, lang)}</h2>
+      <Prose body={statement.body} lang={lang} />
+    </section>
+  )}
+  {cv && (
+    <section id="cv">
+      <h2>CV</h2>
+      <Prose body={cv.body} lang={lang} />
+    </section>
+  )}
+</Base>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import Prose from '../components/Prose.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { allSeries, allWorks, worksIn, type Series } from '../lib/data';
+import { url, t, ui, type Lang } from '../lib/site';
+
+interface Props { s: Series; lang: Lang }
+const { s, lang } = Astro.props;
+const series = await allSeries();
+const works = await allWorks();
+const parent = series.find((p) => p.id === s.data.parent);
+const children = series.filter((c) => c.data.parent === s.id);
+const own = worksIn(works, s.id);
+---
+<Base lang={lang} title={t(s.data.title, lang)}>
+  {parent && <p class="small"><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> ›</p>}
+  <h1>{t(s.data.title, lang)}{s.data.tentative && <span class="muted small"> {ui.tentative[lang]}</span>}</h1>
+  <Prose body={s.body} lang={lang} />
+  {children.map((c) => (
+    <section>
+      <h2><a href={url(`/series/${c.id}/`, lang)}>{t(c.data.title, lang)}</a></h2>
+      <WorkGrid works={worksIn(works, c.id)} lang={lang} />
+    </section>
+  ))}
+  {(own.length > 0 || children.length === 0) && (
+    <section><WorkGrid works={own} lang={lang} showOrder={own.some((w) => w.data.order)} /></section>
+  )}
+</Base>

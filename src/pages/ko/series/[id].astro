@@ -1,0 +1,9 @@
+---
+import SeriesPage from '../../../views/SeriesPage.astro';
+import { allSeries, type Series } from '../../../lib/data';
+export async function getStaticPaths() {
+  return (await allSeries()).map((s) => ({ params: { id: s.id }, props: { s } }));
+}
+const { s } = Astro.props as { s: Series };
+---
+<SeriesPage s={s} lang="ko" />

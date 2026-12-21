@@ -1,0 +1,10 @@
+---
+import { getEntry } from 'astro:content';
+import ThemePage from '../../../views/ThemePage.astro';
+export async function getStaticPaths() {
+  const home = await getEntry('pages', 'home');
+  return (home?.data.themes ?? []).map((theme) => ({ params: { id: theme.id }, props: { theme } }));
+}
+const { theme } = Astro.props;
+---
+<ThemePage theme={theme} lang="ko" />

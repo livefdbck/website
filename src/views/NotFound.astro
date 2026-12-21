@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, ui, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang} title="404">
+  <h1>{ui.notFound[lang]}</h1>
+  <p><a href={url('/', lang)}>{ui.home[lang]}</a></p>
+</Base>

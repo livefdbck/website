@@ -17,11 +17,13 @@ a { color: inherit; text-underline-offset: 0.2em; }
 img { max-width: 100%; height: auto; display: block; }
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gap); }
 
-header.site { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: baseline; padding: var(--gap) 0; border-bottom: 1px solid var(--line); }
-header.site .name { font-weight: 600; text-decoration: none; }
-header.site nav { display: flex; gap: 1.25rem; }
-header.site nav a { text-decoration: none; }
-header.site nav a[aria-current] { text-decoration: underline; }
+header.site { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: var(--gap) 0; }
+header.site .who { margin: 0; font-size: 0.9rem; line-height: 1.7; }
+header.site .who a { text-decoration: none; }
+header.site .who a:hover { text-decoration: underline; }
+header.site .lang { font-size: 0.9rem; display: flex; gap: 0.4rem; }
+header.site .lang a { text-decoration: none; color: var(--muted); }
+header.site .lang a[aria-current] { color: var(--fg); font-weight: 600; }
 footer.site { margin: 4rem 0 2rem; color: var(--muted); font-size: 0.85rem; }
 
 main section { margin: 3rem 0; }
@@ -61,9 +63,8 @@ figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.4rem; }
 /* 첫 화면 (포트폴리오 형식) */
 html { scroll-behavior: smooth; }
 [id] { scroll-margin-top: 1.5rem; }
-.intro { display: grid; gap: var(--gap); margin-top: 2rem; }
+.intro { margin-top: 0; }
 
-.intro .who { font-size: 0.9rem; line-height: 1.7; }
 .prose, .flow-text, .flow-series, .wblock, .ref, .flow-heading { max-width: 60rem; margin-left: auto; margin-right: auto; }
 .flow-heading { font-size: 1.5rem; margin-top: 6rem; border-top: 1px solid var(--fg); }
 .flow-series h3 { font-size: 1.15rem; margin-top: 3rem; }

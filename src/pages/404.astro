@@ -1,8 +1,4 @@
 ---
-import Base from '../layouts/Base.astro';
-import { url } from '../lib/site';
+import NotFound from '../views/NotFound.astro';
 ---
-<Base title="404">
-  <h1>페이지를 찾을 수 없어요 <span class="en">Page not found</span></h1>
-  <p><a href={url('/')}>처음으로 Home</a></p>
-</Base>
+<NotFound lang="en" />

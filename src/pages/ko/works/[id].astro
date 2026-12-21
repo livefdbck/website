@@ -1,0 +1,9 @@
+---
+import WorkPage from '../../../views/WorkPage.astro';
+import { allWorks, type Work } from '../../../lib/data';
+export async function getStaticPaths() {
+  return (await allWorks()).map((w) => ({ params: { id: w.id }, props: { work: w } }));
+}
+const { work } = Astro.props as { work: Work };
+---
+<WorkPage work={work} lang="ko" />

@@ -1,16 +1,4 @@
 ---
-import Base from '../../layouts/Base.astro';
-import WorkGrid from '../../components/WorkGrid.astro';
-import { allWorks } from '../../lib/data';
-const works = await allWorks();
-const years = [...new Set(works.map((w) => w.data.year))];
+import WorksIndex from '../../views/WorksIndex.astro';
 ---
-<Base title="작품 Works">
-  <h1>작품 <span class="en">Works</span></h1>
-  {years.map((y) => (
-    <section>
-      <h2>{y}</h2>
-      <WorkGrid works={works.filter((w) => w.data.year === y)} />
-    </section>
-  ))}
-</Base>
+<WorksIndex lang="en" />

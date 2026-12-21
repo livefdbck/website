@@ -1,0 +1,7 @@
+---
+// 본문에서 지금 언어 부분만 보여 줍니다 ("## ko" / "## en"). 없는 언어는 다른 언어로 대신해요.
+import { proseFor, type Lang } from '../lib/site';
+interface Props { body?: string; lang: Lang }
+const html = proseFor(Astro.props.body, Astro.props.lang);
+---
+{html && <div class="prose" set:html={html} />}

@@ -1,7 +1,0 @@
----
-// 국문 / 영문 한 쌍을 한 줄로 보여 줍니다.
-import type { Bi } from '../lib/site';
-interface Props { v: Bi; sep?: string }
-const { v, sep = ' ' } = Astro.props;
----
-{v?.ko && <span lang="ko">{v.ko}</span>}{v?.ko && v?.en && sep}{v?.en && <span lang="en" class="en">{v.en}</span>}

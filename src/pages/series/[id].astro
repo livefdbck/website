@@ -1,41 +1,9 @@
 ---
-import Base from '../../layouts/Base.astro';
-import Bi from '../../components/Bi.astro';
-import BiProse from '../../components/BiProse.astro';
-import WorkGrid from '../../components/WorkGrid.astro';
-import { allSeries, allWorks, worksIn, type Series } from '../../lib/data';
-import { url } from '../../lib/site';
-
+import SeriesPage from '../../views/SeriesPage.astro';
+import { allSeries, type Series } from '../../lib/data';
 export async function getStaticPaths() {
-  const series = await allSeries();
-  return series.map((s) => ({ params: { id: s.id }, props: { s } }));
+  return (await allSeries()).map((s) => ({ params: { id: s.id }, props: { s } }));
 }
 const { s } = Astro.props as { s: Series };
-const series = await allSeries();
-const works = await allWorks();
-const parent = series.find((p) => p.id === s.data.parent);
-const children = series.filter((c) => c.data.parent === s.id);
-const own = worksIn(works, s.id);
 ---
-<Base title={s.data.title.ko ?? s.data.title.en}>
-  {parent && (
-    <p class="small"><a href={url(`/series/${parent.id}/`)}><Bi v={parent.data.title} /></a> ›</p>
-  )}
-  <h1>
-    {s.data.title.ko}<br /><span class="en">{s.data.title.en}</span>
-    {s.data.tentative && <span class="muted small"> (가칭)</span>}
-  </h1>
-  <BiProse body={s.body} />
-
-  {children.map((c) => (
-    <section>
-      <h2><a href={url(`/series/${c.id}/`)}><Bi v={c.data.title} /></a></h2>
-      <WorkGrid works={worksIn(works, c.id)} />
-    </section>
-  ))}
-  {(own.length > 0 || children.length === 0) && (
-    <section>
-      <WorkGrid works={own} showOrder={own.some((w) => w.data.order)} />
-    </section>
-  )}
-</Base>
+<SeriesPage s={s} lang="en" />

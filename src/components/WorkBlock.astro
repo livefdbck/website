@@ -1,46 +1,32 @@
 ---
 // 첫 화면(포트폴리오 형식)에서 작품 하나를 보여 주는 블록: 사진 → 캡션 → 영상 링크 → 설명 → 나머지 사진
 import { Image } from 'astro:assets';
-import BiProse from './BiProse.astro';
+import Prose from './Prose.astro';
 import type { Work } from '../lib/data';
-import { url, kindNames } from '../lib/site';
-interface Props { work: Work; presentation?: string; showBody?: boolean }
-const { work, presentation, showBody = true } = Astro.props;
+import { caption } from '../lib/caption';
+import { url, t, ui, type Lang } from '../lib/site';
+interface Props { work: Work; lang: Lang; presentation?: string }
+const { work, lang, presentation } = Astro.props;
 const d = work.data;
 const imgs = presentation ? d.images.filter((i) => i.presentation === presentation) : d.images;
 const vids = presentation ? d.videos.filter((v) => v.presentation === presentation) : d.videos;
-const p = d.presentations.find((x) => x.id === (presentation ?? imgs[0]?.presentation));
-
-function autoCaption() {
-  const parts = [d.materials.en, d.dimensions?.en ?? d.duration?.en, d.year].filter(Boolean).join(', ');
-  let where = '';
-  if (p) {
-    const k = kindNames[p.kind]?.en ?? p.kind;
-    where = ` (${k} at ${[p.venue.en, p.city?.en].filter(Boolean).join(', ')})`;
-  }
-  const perf = p?.performers.length
-    ? ` Performed by ${p.performers.map((x) => x.name.en).filter(Boolean).join(', ')}`
-    : '';
-  return { title: d.title.en ?? d.title.ko, rest: `, ${parts}${where}${perf}` };
-}
-const cap = autoCaption();
+const cap = caption(work, presentation ?? imgs[0]?.presentation, lang);
 const [first, ...rest] = imgs;
-const hasBody = showBody && !presentation && !!work.body?.replace(/<!--[\s\S]*?-->/g, '').trim();
 const anchor = presentation ? `${work.id}-${presentation}` : work.id;
 ---
 <article class="wblock" id={anchor}>
-  {first && <Image src={first.file} alt={cap.title ?? ''} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
+  {first && <Image src={first.file} alt={cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />}
   <p class="cap">
-    {first?.caption?.en ? first.caption.en : (<><a href={url(`/works/${work.id}/`)}><em>{cap.title}</em></a>{cap.rest}</>)}
+    {first?.caption ? t(first.caption, lang) : (<><a href={url(`/works/${work.id}/`, lang)}><em>{cap.title}</em></a>{cap.rest}</>)}
   </p>
   {vids.map((v) => (
-    <p class="cap">Video documentation: <a href={v.youtube}>{v.youtube}</a></p>
+    <p class="cap">{ui.video[lang]}: <a href={v.youtube}>{v.youtube}</a></p>
   ))}
-  {hasBody && <BiProse body={work.body} />}
+  {!presentation && <Prose body={work.body} lang={lang} />}
   {rest.map((img) => (
     <figure>
-      <Image src={img.file} alt={img.caption?.en ?? cap.title ?? ''} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
-      {img.caption && <figcaption>{img.caption.en ?? img.caption.ko}</figcaption>}
+      <Image src={img.file} alt={img.caption ? t(img.caption, lang) : cap.title} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+      {img.caption && <figcaption>{t(img.caption, lang)}</figcaption>}
     </figure>
   ))}
 </article>

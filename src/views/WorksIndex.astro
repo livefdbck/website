@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkGrid from '../components/WorkGrid.astro';
+import { allWorks } from '../lib/data';
+import { ui, type Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const works = await allWorks();
+const years = [...new Set(works.map((w) => w.data.year))];
+---
+<Base lang={lang} title={ui.works[lang]}>
+  <h1>{ui.works[lang]}</h1>
+  {years.map((y) => (
+    <section>
+      <h2>{y}</h2>
+      <WorkGrid works={works.filter((w) => w.data.year === y)} lang={lang} />
+    </section>
+  ))}
+</Base>

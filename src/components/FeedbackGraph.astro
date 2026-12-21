@@ -34,13 +34,17 @@ const axes = [
     const labels = [...svg.querySelectorAll<SVGAElement>('a.label:not(.center)')];
     const R = 400; // 축 반 길이
     const tilt = 0.45; // 위에서 내려다보는 기울기
+    const obliquity = (23.4 * Math.PI) / 180; // 파란 축 기울기 (지구 자전축처럼 23.4도)
     let yaw = -0.75; // 처음 각도: 빨간 축이 대각선으로 보이게
     let speed = 0.0035;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) speed = 0;
 
     const project = (v: number[]) => {
-      const [x, y, z] = v;
+      // 축 묶음 전체를 23.4도 기울인 채로 세로축을 중심으로 돌립니다 → 파란 축이 원뿔을 그리며 함께 돌아요
+      const [x0, y0, z] = v;
+      const x = x0 * Math.cos(obliquity) - y0 * Math.sin(obliquity);
+      const y = x0 * Math.sin(obliquity) + y0 * Math.cos(obliquity);
       // y축(세로) 기준 회전 → x축 기준 기울임
       const x1 = x * Math.cos(yaw) + z * Math.sin(yaw);
       const z1 = -x * Math.sin(yaw) + z * Math.cos(yaw);
