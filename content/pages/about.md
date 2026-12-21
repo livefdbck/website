@@ -8,4 +8,7 @@ links:
   - { label: YouTube @livefdbck, url: "https://www.youtube.com/@livefdbck" }
   # 이메일을 공개하려면 아래 줄의 # 을 지우고 주소를 적으세요.
   # - { label: Email, url: "mailto:이메일주소" }
+contacts:
+  - label: asdfjkl0191@gmail.com
+    value: ""
 ---
