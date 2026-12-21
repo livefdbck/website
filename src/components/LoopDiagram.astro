@@ -2,6 +2,8 @@
 // "Feedback Systems" 의 순환 도표: 우로보로스 그림 + 입력 / 출력 / 매개체
 import { Image } from 'astro:assets';
 import ouroboros from '../../content/pages/images/ouroboros.png';
+import type { Lang } from '../lib/site';
+interface Props { lang: Lang }
 ---
 <figure class="diagram loop">
   <div class="tag input">INPUT<br />입력</div>

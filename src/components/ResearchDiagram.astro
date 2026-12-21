@@ -1,26 +1,35 @@
 ---
 // "Artistic Research Overview" 의 세 원 도표
+import type { Lang } from '../lib/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const L = lang === 'ko'
+  ? {
+      tr: ['변형', '-시스템은 어떻게', '스스로를 변형하는가?'],
+      ba: ['균형', '-시스템은 어떻게', '스스로를', '조절하는가?'],
+      et: ['영원', '-시스템은 어떻게', '스스로를 지속하고', '반복하는가?'],
+      fb: '피드백',
+    }
+  : {
+      tr: ['Transformation', '-How does the system', 'transform itself?'],
+      ba: ['Balance', '-How does the', 'system regulate', 'itself?'],
+      et: ['Eternity', '-How does the system', 'sustain and repeat', 'itself?'],
+      fb: 'Feedback',
+    };
+const lines = (arr: string[], x: number, y: number) =>
+  arr.map((s, i) => ({ s, x, y: y + i * 19, bold: i === 0 }));
+const all = [...lines(L.tr, 175, 85), ...lines(L.ba, 70, 260), ...lines(L.et, 300, 260)];
 ---
 <figure class="diagram research">
-  <svg viewBox="0 0 460 400" role="img" aria-label="Transformation, Balance, Eternity overlapping at Feedback">
+  <svg viewBox="0 0 460 400" role="img" aria-label={`${L.tr[0]}, ${L.ba[0]}, ${L.et[0]} — ${L.fb}`}>
     <g fill="none" stroke="currentColor" stroke-width="1.5">
       <circle cx="230" cy="130" r="115" />
       <circle cx="160" cy="255" r="115" />
       <circle cx="300" cy="255" r="115" />
     </g>
     <g font-size="15" fill="currentColor">
-      <text x="175" y="85" font-weight="600">Transformation</text>
-      <text x="175" y="105">-How does the system</text>
-      <text x="175" y="123">transform itself?</text>
-      <text x="70" y="260" font-weight="600">Balance</text>
-      <text x="70" y="280">-How does the</text>
-      <text x="70" y="298">system regulate</text>
-      <text x="70" y="316">itself?</text>
-      <text x="300" y="260" font-weight="600">Eternity</text>
-      <text x="300" y="280">-How does the system</text>
-      <text x="300" y="298">sustain and repeat</text>
-      <text x="300" y="316">itself?</text>
-      <text x="230" y="215" font-weight="600" text-anchor="middle">Feedback</text>
+      {all.map((l) => <text x={l.x} y={l.y} font-weight={l.bold ? 600 : 400}>{l.s}</text>)}
+      <text x="230" y="215" font-weight="600" text-anchor="middle">{L.fb}</text>
     </g>
   </svg>
 </figure>

@@ -5,7 +5,7 @@
 #   - heading: { en: ... }     ← 큰 구분 제목
 #   - work: 작품폴더이름         ← 작품 (presentation: 을 붙이면 그 발표의 사진만)
 #   - series: 시리즈이름         ← 시리즈 설명글
-#   - image: ./images/파일      ← 참고 이미지 (caption 선택)
+#   - image: ./images/파일      ← 참고 이미지 (caption: { ko: ..., en: ... } 선택)
 #   - diagram: research | loop  ← 코드로 그린 도표
 title: { ko: 피드백, en: Feedback }
 
@@ -32,15 +32,15 @@ flow:
   - text: research
   - diagram: research
 
-  - heading: { en: Current Practice }
+  - heading: { ko: 현재 작업, en: Current Practice }
   - work: 2026-eating-eating-and-eating
   - work: 2026-organs-breathes-salt
   - work: 2026-labyrinth-2
   - series: labyrinth
   - image: ./images/cloverleaf.jpg
-    caption: "Reference image: Cloverleaf in Woodbridge, US"
+    caption: { ko: "참고 이미지: 미국 우드브리지의 클로버형 인터체인지", en: "Reference image: Cloverleaf in Woodbridge, US" }
 
-  - heading: { en: Selected Works 2020–2025 }
+  - heading: { ko: 주요 작업 2020–2025, en: Selected Works 2020–2025 }
   - work: 2021-live-feedback
   - series: feedback-systems
   - diagram: loop
@@ -54,7 +54,7 @@ flow:
   - work: 2021-constellation
   - series: ecdysis-and-atonement
   - image: ./images/agnus-dei.jpg
-    caption: "Reference image: Francisco de Zurbarán, Agnus Dei, 1640"
+    caption: { ko: "참고 이미지: 프란시스코 데 수르바란, 〈하느님의 어린 양〉, 1640", en: "Reference image: Francisco de Zurbarán, Agnus Dei, 1640" }
   - work: 2024-salvation
 
   - text: cv

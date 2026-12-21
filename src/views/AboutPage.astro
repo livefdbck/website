@@ -24,7 +24,7 @@ const d = about.data;
   )}
   {cv && (
     <section id="cv">
-      <h2>CV</h2>
+      <h2>{t(cv.data.title, lang)}</h2>
       <Prose body={cv.body} lang={lang} />
     </section>
   )}

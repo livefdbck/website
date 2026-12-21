@@ -78,7 +78,7 @@ const flowItem = (image: any) =>
     z.object({ heading: bi }),
     z.object({ work: z.string(), presentation: z.string().optional() }),
     z.object({ series: z.string() }),
-    z.object({ image: image(), caption: z.string().optional() }),
+    z.object({ image: image(), caption: bi.optional() }),
     z.object({ diagram: z.enum(['research', 'loop']) }),
   ]);
 

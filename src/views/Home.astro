@@ -52,11 +52,11 @@ const find = <T extends { id: string }>(list: T[], id: string, kind: string) => 
     if ('image' in item)
       return (
         <figure class="ref">
-          <Image src={item.image} alt={item.caption ?? ''} widths={[600, 1200]} sizes="(min-width: 40rem) 40rem, 100vw" />
-          {item.caption && <figcaption>{item.caption}</figcaption>}
+          <Image src={item.image} alt={t(item.caption, lang)} widths={[600, 1200]} sizes="(min-width: 40rem) 40rem, 100vw" />
+          {item.caption && <figcaption>{t(item.caption, lang)}</figcaption>}
         </figure>
       );
-    if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram /> : <LoopDiagram />;
+    if ('diagram' in item) return item.diagram === 'research' ? <ResearchDiagram lang={lang} /> : <LoopDiagram lang={lang} />;
     return null;
   })}
 </Base>
