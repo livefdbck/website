@@ -41,6 +41,7 @@ flow:
   - type: image
     image: ./images/cloverleaf.jpg
     caption: { ko: "참고 이미지: 미국 우드브리지의 클로버형 인터체인지", en: "Reference image: Cloverleaf in Woodbridge, US" }
+    width: 50
 
   - type: heading
     heading: { ko: 주요 작업 2020–2025, en: Selected Works 2020–2025 }
@@ -69,6 +70,7 @@ flow:
   - type: image
     image: ./images/agnus-dei.jpg
     caption: { ko: "참고 이미지: 프란시스코 데 수르바란, 〈하느님의 어린 양〉, 1640", en: "Reference image: Francisco de Zurbarán, Agnus Dei, 1640" }
+    width: 50
   - type: work
     work: 2024-salvation
 
