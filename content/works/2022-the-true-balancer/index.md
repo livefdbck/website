@@ -5,8 +5,8 @@ title:
 year: 2022
 series: true-balancer
 theme: balance
-related_themes: [transformation]   # 예시로 넣은 값. 확인 후 고치세요
-forms: [installation, sound, performance]
+related_themes: [ transformation ] # 예시로 넣은 값. 확인 후 고치세요
+forms: [ installation, sound, performance ]
 materials:
   ko: 16개 스피커 및 마이크, 멀티채널 오디오 시스템 등
   en: 16 speakers and microphones, multi-channel sound system
@@ -34,6 +34,7 @@ videos:
 images:
   - file: ./install-01.jpg
     presentation: t4-install
+    width: 105
   - file: ./performance-01.jpg
     presentation: t4-performance
 cover: ./performance-01.jpg
