@@ -81,6 +81,7 @@ graph_style:
   label_size: 23
 research_diagram:
   font_size: 15
+  stroke: 1
 loop_diagram:
   font_size: 14
   input:
