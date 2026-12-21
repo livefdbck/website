@@ -125,7 +125,7 @@ html, body { overflow-x: clip; }
 .ed-imgtools .ed-wnum { width: 3.4rem; font: inherit; font-size: 0.75rem; }
 .editing .fgraph, .editing [data-diagram] { position: relative; }
 .ed-setbtn { position: absolute; top: 0; right: 0; z-index: 6; }
-.ed-sepbtn { display: block; margin: -3.5rem auto 3rem; }
+.ed-septools { display: flex; justify-content: center; gap: 0.4rem; margin: calc(-1 * var(--sep-space, 4rem) + 0.4rem) auto calc(var(--sep-space, 4rem) - 1.6rem); }
 .ed-settings { max-height: 50vh; overflow-y: auto; }
 .ed-addref { display: block; margin: 0.5rem auto; }
 .editing figure[data-img-src] { position: relative; outline: 1px dashed #9db0e6; outline-offset: -1px; }

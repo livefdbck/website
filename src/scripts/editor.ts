@@ -779,7 +779,7 @@ type Field = {
   row?: number;
   apply: (v: any) => void; // 화면에 바로 보이기
 };
-function settingsPanel(anchor: HTMLElement, btnText: string, title: string, src: string, base: Path, fields: Field[]) {
+function settingsPanel(anchor: HTMLElement | null, btnText: string, title: string, src: string, base: Path, fields: Field[]) {
   const rows: Field[][] = [];
   for (const f of fields) (rows[f.row ?? 0] ??= []).push(f);
   const input = (f: Field, i: number) => {
@@ -794,12 +794,15 @@ function settingsPanel(anchor: HTMLElement, btnText: string, title: string, src:
       ${rows.map((r, k) => `<div class="ed-row">${k === 0 ? `<b>${title}</b>` : ''}${r.map((f) => `<label>${f.label} ${input(f, fields.indexOf(f))}</label>`).join('')}${k === rows.length - 1 ? '<button class="ed-close">닫기</button>' : ''}</div>`).join('')}
     </div>`);
   document.body.append(panel);
-  const btn = h(`<button class="ed-mini ed-setbtn">${btnText}</button>`);
-  btn.onclick = () => {
-    document.querySelectorAll<HTMLElement>('.ed-settings').forEach((p) => p !== panel && (p.hidden = true));
+  const toggle = () => {
+    document.querySelectorAll<HTMLElement>('.ed-settings, .ed-design').forEach((p) => p !== panel && (p.hidden = true));
     panel.hidden = !panel.hidden;
   };
-  anchor.append(btn);
+  if (anchor) {
+    const btn = h(`<button class="ed-mini ed-setbtn">${btnText}</button>`);
+    btn.onclick = toggle;
+    anchor.append(btn);
+  }
   panel.querySelectorAll<HTMLInputElement>('[data-i]').forEach((inp) => {
     const f = fields[Number(inp.dataset.i)];
     inp.addEventListener('keydown', (e) => e.stopPropagation());
@@ -815,6 +818,7 @@ function settingsPanel(anchor: HTMLElement, btnText: string, title: string, src:
     });
   });
   panel.querySelector<HTMLButtonElement>('.ed-close')!.onclick = () => (panel.hidden = true);
+  return toggle;
 }
 
 function addGraphTools() {
@@ -854,7 +858,13 @@ function addDiagramTools() {
         num('선 굵기', 'stroke', 0.5, 10, 0.5, 0),
         num('글자 크기', 'font_size', 8, 40, 1, 1),
         num('글자 거리', 'spread', 1, 2.5, 0.05, 1),
-        { label: '색', key: 'color', type: 'color', value: getComputedStyle(fig).color, row: 1, apply: send('color') },
+        { label: '선·글자 색', key: 'color', type: 'color', value: getComputedStyle(fig).color, row: 1, apply: send('color') },
+        num('채우기 진하기(0~100)', 'fill_opacity', 0, 100, 5, 2),
+        { label: '변형', key: 'fill_transformation', type: 'color', value: conf.fill_transformation, row: 2, apply: send('fill_transformation') },
+        { label: '균형', key: 'fill_balance', type: 'color', value: conf.fill_balance, row: 2, apply: send('fill_balance') },
+        { label: '영원', key: 'fill_eternity', type: 'color', value: conf.fill_eternity, row: 2, apply: send('fill_eternity') },
+        { label: '글자 배경색', key: 'label_bg', type: 'color', value: conf.label_bg, row: 3, apply: send('label_bg') },
+        num('글자 배경 진하기(0~100)', 'label_bg_opacity', 0, 100, 5, 3),
       ]);
     } else {
       const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
@@ -864,6 +874,7 @@ function addDiagramTools() {
         num('회전 속도', 'speed', 0, 20, 0.1, 0),
         { label: '방향', key: 'direction', type: 'select', value: String(conf.direction), options: [['1', '시계방향'], ['-1', '반시계방향']], row: 0, apply: send('direction') },
         { label: '글자 똑바로', key: 'upright', type: 'check', value: conf.upright, row: 0, apply: send('upright') },
+        num('꿈틀거림', 'wiggle', 0, 30, 1, 0),
         num('글자 크기', 'font_size', 6, 40, 1, 1),
         { label: '글자 배경', key: 'tag_bg', type: 'color', value: conf.tag_bg, row: 1, apply: send('tag_bg') },
         { label: '글자색', key: 'tag_color', type: 'color', value: conf.tag_color, row: 1, apply: send('tag_color') },
@@ -876,19 +887,36 @@ function addDiagramTools() {
   }
 }
 
-// ───── 작업 구분선 빼기 ─────
-function addSepTools(token: string) {
-  for (const hr of document.querySelectorAll<HTMLElement>('hr[data-sep]')) {
-    const btn = h(`<button class="ed-mini ed-sepbtn" title="이 구분선 빼기 (사이트 디자인에서 모든 선의 굵기·색을 바꿀 수 있어요)">선 빼기</button>`);
-    btn.onclick = async () => {
-      const src = hr.dataset.sepSrc!;
-      setValue(src, ['flow', Number(hr.dataset.sep), 'sep'], false);
-      if (await saveAll(token)) {
-        hr.remove();
-        btn.remove();
-      }
+// ───── 작업 구분선: 꾸미기·빼기 ─────
+function addSepTools() {
+  const seps = [...document.querySelectorAll<HTMLElement>('hr[data-sep]')];
+  if (!seps.length) return;
+  const root = document.documentElement;
+  const cs = getComputedStyle(root);
+  const v = (name: string) => cs.getPropertyValue(name).trim();
+  const css = (name: string, unit = '') => (x: unknown) => {
+    record([], { root: true, key: `sep:${name}` });
+    root.style.setProperty(name, x + unit);
+  };
+  const toggle = settingsPanel(null, '', '작업 구분선 (모든 선)', DESIGN, ['global'], [
+    { label: '굵기', key: 'sep_width', value: parseFloat(v('--sep-w')) || 1, min: 0, max: 20, step: 0.5, apply: css('--sep-w', 'px') },
+    { label: '색', key: 'sep_color', type: 'color', value: v('--sep-c') || '#cfcfcf', apply: css('--sep-c') },
+    { label: '모양', key: 'sep_style', type: 'select', value: v('--sep-s') || 'solid', options: [['solid', '실선'], ['dashed', '긴 점선'], ['dotted', '점선'], ['double', '두 줄']], apply: css('--sep-s') },
+    { label: '길이(%)', key: 'sep_length', value: parseFloat(v('--sep-len')) || 100, min: 5, max: 100, step: 5, row: 1, apply: css('--sep-len', '%') },
+    { label: '위아래 여백', key: 'sep_space', value: parseFloat(v('--sep-space')) || 4, min: 0, max: 20, step: 0.5, row: 1, apply: css('--sep-space', 'rem') },
+  ]);
+  for (const hr of seps) {
+    const tools = h(`<div class="ed-septools"><button class="ed-mini" data-style>선 꾸미기</button><button class="ed-mini" data-hide>선 빼기</button></div>`);
+    tools.querySelector<HTMLButtonElement>('[data-style]')!.onclick = toggle;
+    tools.querySelector<HTMLButtonElement>('[data-hide]')!.onclick = () => {
+      // 바로 저장하지 않고 '저장'을 누를 때 반영돼요. ⌘Z 로 되돌릴 수 있어요.
+      record([hr, tools]);
+      hr.style.display = 'none';
+      tools.style.display = 'none';
+      setValue(hr.dataset.sepSrc!, ['flow', Number(hr.dataset.sep), 'sep'], false);
+      status('선을 뺐어요. ⌘Z 로 되돌릴 수 있고, 저장을 누르면 반영돼요.', 6000);
     };
-    hr.after(btn);
+    hr.after(tools);
   }
 }
 
@@ -1008,7 +1036,7 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
   panel.hidden = true;
   if (!on) return;
@@ -1048,7 +1076,7 @@ function enableEditing(token: string, on: boolean) {
   document.querySelectorAll<HTMLElement>('[data-ref]').forEach((b) => addRefButton(token, b));
   addGraphTools();
   addDiagramTools();
-  addSepTools(token);
+  addSepTools();
   addHeaderTools(token);
 }
 

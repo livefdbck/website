@@ -3,26 +3,28 @@
 // 입력은 머리 위, 출력은 꼬리 위, 매개체는 몸 위에 붙어서 함께 돌아요.
 // 크기·속도·방향·글자 위치·꾸밈은 home.md 의 loop_diagram 에서 바꿀 수 있어요 (편집 모드의 '도형 설정').
 import { Image } from 'astro:assets';
-import ouroboros from '../../content/pages/images/ouroboros.png';
+import dragon from '../../content/pages/images/ouroboros-dragon.png';
+import sun from '../../content/pages/images/ouroboros-sun.png';
 import { ed, type Lang } from '../lib/site';
 interface Props { lang: Lang; cfg?: any; src?: string }
 const { cfg = {}, src } = Astro.props;
 const P = 'loop_diagram';
 // 각도: 그림 중심에서 오른쪽이 0도, 시계방향으로 커져요. 거리: 중심(0)~가장자리(1)
 const tagDefaults = {
-  input: { en: 'INPUT', ko: '입력', angle: 158, radius: 0.72 }, // 머리
-  output: { en: 'OUTPUT', ko: '출력', angle: 118, radius: 0.74 }, // 꼬리
-  medium: { en: 'MEDIUM', ko: '매개체', angle: 270, radius: 0.7 }, // 몸
+  input: { en: 'INPUT', ko: '입력', angle: 174, radius: 0.97 }, // 머리
+  output: { en: 'OUTPUT', ko: '출력', angle: 121, radius: 0.95 }, // 꼬리
+  medium: { en: 'MEDIUM', ko: '매개체', angle: 315, radius: 0.2 }, // 몸
 };
 const keys = ['input', 'output', 'medium'] as const;
 const tags = keys.map((k) => ({ k, ...tagDefaults[k], ...(cfg[k] ?? {}) }));
 const conf = {
   size: cfg.size ?? 420, // 그림 폭 (px)
   speed: cfg.speed ?? 1, // 1 = 한 바퀴 60초, 0 = 멈춤
-  direction: cfg.direction ?? 1, // 1 = 시계방향, -1 = 반시계방향
-  upright: cfg.upright ?? false, // true 면 글자는 돌지 않고 똑바로
+  direction: cfg.direction ?? -1, // 1 = 시계방향, -1 = 반시계방향
+  upright: cfg.upright ?? true, // true 면 글자는 돌지 않고 똑바로
+  wiggle: cfg.wiggle ?? 4, // 가시·촉수가 꿈틀거리는 정도 (0 = 멈춤)
   font_size: cfg.font_size ?? 14,
-  tag_bg: cfg.tag_bg ?? '#111111',
+  tag_bg: cfg.tag_bg ?? '#000000',
   tag_color: cfg.tag_color ?? '#ffffff',
 };
 const pos = (a: number, r: number) => {
@@ -38,8 +40,20 @@ const pos = (a: number, r: number) => {
   data-tags={JSON.stringify(tags.map(({ k, angle, radius }) => ({ k, angle, radius })))}
   style={`max-width:${conf.size}px;--fs:${conf.font_size};--tag-bg:${conf.tag_bg};--tag-color:${conf.tag_color}`}
 >
-  <div class="spin">
-    <Image src={ouroboros} alt="Ouroboros" width={840} />
+  <!-- 꿈틀거림: 화면에 고정된 일렁임 무늬 위로 용이 돌며 지나가서 가시·촉수가 조금씩 움직여 보여요 -->
+  <svg class="defs" aria-hidden="true" width="0" height="0">
+    <filter id="loop-wiggle" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="3">
+        <animate attributeName="baseFrequency" dur="9s" values="0.018;0.024;0.018" repeatCount="indefinite" />
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale={conf.wiggle} xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+  <div class="wiggle" style={conf.wiggle > 0 ? 'filter:url(#loop-wiggle)' : undefined}>
+    <div class="spin"><Image src={dragon} alt="Ouroboros" width={462} /></div>
+  </div>
+  <Image class="sun" src={sun} alt="" width={462} />
+  <div class="spin tags">
     {tags.map((g) => (
       <div class={`tag ${g.k}`} data-k={g.k} style={pos(g.angle, g.radius)}>
         <span {...ed(src, `${P}.${g.k}.en`, 'plain', false)}>{g.en}</span><br />
@@ -53,7 +67,9 @@ const pos = (a: number, r: number) => {
   for (const fig of document.querySelectorAll<HTMLElement>('[data-diagram="loop"]')) {
     const conf = JSON.parse(fig.dataset.conf!);
     const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
-    const spin = fig.querySelector<HTMLElement>('.spin')!;
+    const spins = [...fig.querySelectorAll<HTMLElement>('.spin')];
+    const wiggle = fig.querySelector<HTMLElement>('.wiggle')!;
+    const disp = fig.querySelector('feDisplacementMap')!;
     const els = new Map([...fig.querySelectorAll<HTMLElement>('.tag')].map((el) => [el.dataset.k!, el]));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let deg = 0, hover = false, last = performance.now();
@@ -68,7 +84,7 @@ const pos = (a: number, r: number) => {
       }
     };
     const draw = () => {
-      spin.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      for (const sp of spins) sp.style.transform = `rotate(${deg.toFixed(2)}deg)`;
       const back = conf.upright ? `rotate(${(-deg).toFixed(2)}deg)` : '';
       for (const el of els.values()) el.style.transform = `translate(-50%, -50%) ${back}`;
     };
@@ -93,6 +109,10 @@ const pos = (a: number, r: number) => {
       if (key === 'font_size') fig.style.setProperty('--fs', String(value));
       if (key === 'tag_bg') fig.style.setProperty('--tag-bg', value);
       if (key === 'tag_color') fig.style.setProperty('--tag-color', value);
+      if (key === 'wiggle') {
+        disp.setAttribute('scale', String(value));
+        wiggle.style.filter = Number(value) > 0 ? 'url(#loop-wiggle)' : '';
+      }
       draw();
     });
   }
@@ -100,7 +120,10 @@ const pos = (a: number, r: number) => {
 
 <style>
   .loop { width: 100%; margin: 2rem auto; container-type: inline-size; }
+  .loop { position: relative; }
+  .loop .defs { position: absolute; }
   .loop .spin { position: relative; transform-origin: 50% 50%; }
+  .loop .spin.tags, .loop .sun { position: absolute; inset: 0; }
   .loop img { display: block; width: 100%; height: auto; }
   .tag {
     position: absolute; transform: translate(-50%, -50%);
