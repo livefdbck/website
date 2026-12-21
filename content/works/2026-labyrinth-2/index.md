@@ -5,7 +5,7 @@ title:
 year: 2026
 series: labyrinth
 theme: eternity
-forms: [video, installation]
+forms: [ video, installation ]
 materials:
   ko: 단채널 리어 프로젝션
   en: single-channel rear projection
