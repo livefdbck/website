@@ -876,6 +876,8 @@ function addDiagramTools() {
         { label: '방향', key: 'direction', type: 'select', value: String(conf.direction), options: [['1', '시계방향'], ['-1', '반시계방향']], row: 0, apply: send('direction') },
         { label: '글자 똑바로', key: 'upright', type: 'check', value: conf.upright, row: 0, apply: send('upright') },
         num('꿈틀거림', 'wiggle', 0, 30, 1, 0),
+        { label: '움직임', key: 'mode', type: 'select', value: conf.mode, options: [['rotate', '회전'], ['eat', '꼬리 먹기'], ['both', '회전 + 꼬리 먹기']], row: 1, apply: send('mode') },
+        num('먹는 속도', 'eat_speed', 0, 10, 0.1, 1),
         num('글자 크기', 'font_size', 6, 40, 1, 1),
         ...tags.flatMap((g, k): Field[] => [
           num(`${nm[g.k]} 각도`, `${g.k}.angle`, -360, 360, 1, 2 + k, g.angle),

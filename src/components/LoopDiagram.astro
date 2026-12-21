@@ -23,6 +23,8 @@ const conf = {
   direction: cfg.direction ?? -1, // 1 = 시계방향, -1 = 반시계방향
   upright: cfg.upright ?? true, // true 면 글자는 돌지 않고 똑바로
   wiggle: cfg.wiggle ?? 4, // 가시·촉수가 꿈틀거리는 정도 (0 = 멈춤)
+  mode: cfg.mode ?? 'rotate', // rotate = 고리째 회전, eat = 머리는 그대로 두고 꼬리를 계속 먹음, both = 둘 다
+  eat_speed: cfg.eat_speed ?? 1, // 꼬리 먹는 속도 (1 = 한 바퀴 약 45초)
   font_size: cfg.font_size ?? 14,
   tag_bg: cfg.tag_bg ?? '#000000',
   tag_color: cfg.tag_color ?? '#ffffff',
@@ -70,6 +72,7 @@ const pos = (a: number, r: number) => {
 </figure>
 
 <script>
+  import { makeEater } from '../lib/ouroboros-eat';
   for (const fig of document.querySelectorAll<HTMLElement>('[data-diagram="loop"]')) {
     const conf = JSON.parse(fig.dataset.conf!);
     const tags: { k: string; angle: number; radius: number }[] = JSON.parse(fig.dataset.tags!);
@@ -79,7 +82,28 @@ const pos = (a: number, r: number) => {
     const disp = fig.querySelector('feDisplacementMap')!;
     const els = new Map([...fig.querySelectorAll<HTMLElement>('.tag')].map((el) => [el.dataset.k!, el]));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let deg = 0, hover = false, last = performance.now();
+    let deg = 0, eat = 0, hover = false, last = performance.now();
+    // 꼬리 먹기: 그림을 캔버스로 바꿔서 몸통 무늬를 흘려보내요
+    const dragonImg = fig.querySelector<HTMLImageElement>('.wiggle .spin img')!;
+    let eater: ReturnType<typeof makeEater> | null = null;
+    const setupEater = async () => {
+      if (eater || conf.mode === 'rotate') return;
+      try {
+        await dragonImg.decode();
+        eater = makeEater(dragonImg);
+        eater.canvas.className = 'eater';
+        dragonImg.after(eater.canvas);
+      } catch (err) {
+        console.warn(err);
+      }
+      syncMode();
+    };
+    const syncMode = () => {
+      const on = conf.mode !== 'rotate' && !!eater;
+      dragonImg.style.visibility = on ? 'hidden' : '';
+      if (eater) eater.canvas.style.display = on ? '' : 'none';
+    };
+    setupEater();
     fig.addEventListener('pointerenter', () => (hover = true));
     fig.addEventListener('pointerleave', () => (hover = false));
     const place = () => {
@@ -99,7 +123,11 @@ const pos = (a: number, r: number) => {
     const tick = (now: number) => {
       const dt = Math.min(100, now - last);
       last = now;
-      if (!hover) deg = (deg + (360 / 60000) * dt * conf.speed * (conf.direction < 0 ? -1 : 1)) % 360;
+      if (!hover && conf.mode !== 'eat') deg = (deg + (360 / 60000) * dt * conf.speed * (conf.direction < 0 ? -1 : 1)) % 360;
+      if (!hover && conf.mode !== 'rotate' && eater) {
+        eat = (eat + (eater.loop / 45000) * dt * conf.eat_speed) % eater.loop;
+        eater.render(eat);
+      }
       draw();
       requestAnimationFrame(tick);
     };
@@ -118,6 +146,11 @@ const pos = (a: number, r: number) => {
       } else conf[key] = value;
       if (key === 'size') fig.style.maxWidth = value + 'px';
       if (key === 'font_size') fig.style.setProperty('--fs', String(value));
+      if (key === 'mode') {
+        if (value === 'eat') deg = 0;
+        setupEater();
+        syncMode();
+      }
 
       if (key === 'wiggle') {
         disp.setAttribute('scale', String(value));
@@ -137,6 +170,7 @@ const pos = (a: number, r: number) => {
   .loop .tag { pointer-events: auto; }
   .loop .sunpos { position: absolute; transform: translate(-50%, -50%); }
   .loop img { display: block; width: 100%; height: auto; }
+  .loop .eater { position: absolute; inset: 0; width: 100%; height: 100%; }
   .tag {
     position: absolute; transform: translate(-50%, -50%);
     background: var(--tag-bg); color: var(--tag-color);
