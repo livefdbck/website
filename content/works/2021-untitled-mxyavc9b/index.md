@@ -13,6 +13,7 @@ images:
     width: 101
   - file: dsc-4835-mxycpt3p.webp
     width: 101
+  - file: dsc-4840-mxycyb88.webp
 videos:
   - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
     caption:
@@ -24,4 +25,15 @@ text:
   en: |
     A single dot passes repeatedly through a scanner's input and a printer's output, transforming again and again as it multiplies into lines and planes. Variables introduced by chance during the transfer of the image, such as changes in light or slight shifts in position, accumulate into ever greater errors through repeated transcription. What is striking is that the forms produced by these accidents are themselves mutations that still preserve patterns similar to the original. Resembling a process of cell proliferation, this series of drawings can serve as an index of a new ecosystem formed through feedback between human and machine.
 theme: feedback
+blocks:
+  - type: text
+    main: true
+  - type: video
+    j: 0
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
 ---
