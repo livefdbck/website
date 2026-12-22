@@ -26,7 +26,7 @@ text:
     사운드를 통해, 관객들은 소리를 통해 작품이 설치되어 있는 공간을 유영할 수 있다.
 images:
   - file: dsc-4883-mxydzpel.webp
-  - file: dsc-4885-mxydzrps.webp
+  - file: dsc-4784-mxye0w6e.webp
   - file: dsc-4888-mxydzu5y.webp
   - file: dsc-4889-mxydzwgc.webp
   - file: dsc-4900-mxydzywi.webp
