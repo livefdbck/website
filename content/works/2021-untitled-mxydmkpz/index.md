@@ -24,4 +24,23 @@ text:
     시각적이미지를 탄생시킨다. 사물들이 위치한 공간과의 공명으로 인해 발생되는 피드백
 
     사운드를 통해, 관객들은 소리를 통해 작품이 설치되어 있는 공간을 유영할 수 있다.
+images:
+  - file: dsc-4883-mxydzpel.webp
+  - file: dsc-4885-mxydzrps.webp
+  - file: dsc-4888-mxydzu5y.webp
+  - file: dsc-4889-mxydzwgc.webp
+  - file: dsc-4900-mxydzywi.webp
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
 ---
