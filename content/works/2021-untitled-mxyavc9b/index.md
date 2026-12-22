@@ -16,6 +16,7 @@ images:
   - file: dsc-4840-mxycyb88.webp
   - file: dsc-4848-mxycys1f.webp
   - file: dsc-4850-mxycz5tj.webp
+  - file: dsc-4851-mxyczk5o.webp
 videos:
   - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
     caption:
@@ -42,4 +43,6 @@ blocks:
     i: 3
   - type: image
     i: 4
+  - type: image
+    i: 5
 ---
