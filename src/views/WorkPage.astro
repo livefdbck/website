@@ -3,10 +3,10 @@ import { getEntry, getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Prose from '../components/Prose.astro';
-import ImageRows from '../components/ImageRows.astro';
+import Figure from '../components/Figure.astro';
 import type { Work } from '../lib/data';
 import { caption } from '../lib/caption';
-import { url, t, ui, ed, imageBoxStyle, youtubeId, formNames, kindNames, type Lang } from '../lib/site';
+import { url, t, ui, ed, youtubeId, formNames, formOrder, kindNames, type Lang } from '../lib/site';
 
 interface Props { work: Work; lang: Lang }
 const { work, lang } = Astro.props;
@@ -16,10 +16,35 @@ const parent = series?.data.parent ? await getEntry('series', series.data.parent
 const home = await getEntry('pages', 'home');
 const themeName = (id: string) => t(home?.data.themes.find((x) => x.id === id)?.name, lang);
 const ids = new Set(d.presentations.map((p) => p.id));
-const loose = {
-  vids: d.videos.filter((v) => !v.presentation || !ids.has(v.presentation)),
-  imgs: d.images.filter((i) => !i.presentation || !ids.has(i.presentation)),
-};
+
+// ── 본문 블록: 저장된 순서(blocks)가 있으면 그대로, 없으면 기본 순서로 ──
+type Blk = { type: 'text' | 'image' | 'video' | 'presentation'; main?: boolean; text?: any; i?: number; j?: number; id?: string; hidden?: boolean };
+let model: Blk[];
+if (d.blocks) model = d.blocks.map((b) => ({ ...b })) as Blk[];
+else {
+  model = [{ type: 'text', main: true }];
+  for (const p of d.presentations) {
+    model.push({ type: 'presentation', id: p.id });
+    d.videos.forEach((v, j) => v.presentation === p.id && model.push({ type: 'video', j }));
+    d.images.forEach((im, i) => im.presentation === p.id && model.push({ type: 'image', i }));
+  }
+  d.videos.forEach((v, j) => (!v.presentation || !ids.has(v.presentation)) && model.push({ type: 'video', j }));
+  d.images.forEach((im, i) => (!im.presentation || !ids.has(im.presentation)) && model.push({ type: 'image', i }));
+}
+// 블록에 없는 사진·영상(첫 화면에서 추가한 것 등)은 끝에 붙여요
+d.images.forEach((_, i) => !model.some((b) => b.type === 'image' && b.i === i) && model.push({ type: 'image', i }));
+d.videos.forEach((_, j) => !model.some((b) => b.type === 'video' && b.j === j) && model.push({ type: 'video', j }));
+// 나란히(pair) 사진은 앞 사진 칸에 함께 그려요
+const ok = (b: Blk) => (b.type === 'image' ? !!d.images[b.i!] : b.type === 'video' ? !!d.videos[b.j!] : b.type === 'presentation' ? ids.has(b.id!) : true);
+const mergedInto = model.map((b, k) => {
+  if (b.type !== 'image' || !ok(b) || !d.images[b.i!].pair) return -1;
+  let p = k - 1;
+  if (p < 0 || model[p].type !== 'image' || !ok(model[p])) return -1;
+  return p;
+});
+const rowOf = (k: number): number[] => [k, ...model.map((_, x) => x).filter((x) => x > k && leaderOf(x) === k)];
+function leaderOf(x: number): number { let y = x; while (mergedInto[y] >= 0) y = mergedInto[y]; return y; }
+const capFor = (presId?: string) => { const c = caption(work, presId, lang); return c.title + c.rest; };
 // 편집 모드에서 쓰는 목록: 시리즈·주제어 고르기, 첫 화면 스크롤 위치
 const allSeries = (await getCollection('series')).map((x) => ({ id: x.id, title: t(x.data.title, lang) }));
 const themeList = (home?.data.themes ?? []).map((x) => ({ id: x.id, title: t(x.name, lang) }));
@@ -27,7 +52,7 @@ const works = await getCollection('works');
 const flow = (home?.data.flow ?? []).map((it: any, n: number) => {
   let label = '';
   if (it.type === 'work') label = t(works.find((w) => w.id === it.work)?.data.title, lang) || it.work;
-  else if (it.type === 'series') label = `[${lang === 'ko' ? '시리즈' : 'Series'}] ${allSeries.find((x) => x.id === it.series)?.title ?? it.series}`;
+  else if (it.type === 'series') label = `[${lang === 'ko' ? '프로젝트' : 'Project'}] ${allSeries.find((x) => x.id === it.series)?.title ?? it.series}`;
   else if (it.type === 'heading') label = `— ${t(it.heading, lang)} —`;
   else if (it.type === 'text') label = `[${it.text}]`;
   else if (it.type === 'image') label = lang === 'ko' ? '[참고 이미지]' : '[Reference image]';
@@ -46,7 +71,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
     <dl class="meta" data-work-meta={editInfo} data-src-file={src}>
       <div class="row"><dt>{ui.year[lang]}</dt><dd {...ed(src, 'year', 'number', false)}>{d.year}</dd></div>
       <div class="row" data-empty={d.forms.length ? undefined : ''}><dt>{ui.form[lang]}</dt>
-        <dd data-forms={JSON.stringify(d.forms)}>{d.forms.map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd></div>
+        <dd data-forms={JSON.stringify(d.forms)}>{formOrder(d.forms).map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd></div>
       <div class="row" data-empty={t(d.materials, lang) ? undefined : ''}><dt>{ui.materials[lang]}</dt><dd {...ed(src, 'materials')}>{t(d.materials, lang)}</dd></div>
       <div class="row" data-empty={d.dimensions ? undefined : ''}><dt>{ui.dimensions[lang]}</dt><dd {...ed(src, 'dimensions')}>{d.dimensions && t(d.dimensions, lang)}</dd></div>
       <div class="row" data-duration data-video-work={d.video_work || d.duration ? '1' : undefined} data-empty={d.duration ? undefined : ''}><dt>{ui.duration[lang]}</dt><dd {...ed(src, 'duration')}>{d.duration && t(d.duration, lang)}</dd></div>
@@ -60,58 +85,59 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
       </dd></div>
     </dl>
 
-    <section><Prose text={work.data.text} lang={lang} src={work.filePath} /></section>
-
-    {d.presentations.length > 0 && (
-      <section>
-        <h2>{ui.presentations[lang]}</h2>
-        {d.presentations.map((p) => {
-          const vids = d.videos.map((v, j) => ({ ...v, j })).filter((v) => v.presentation === p.id);
-          const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => img.presentation === p.id);
-          const k = kindNames[p.kind]?.[lang] ?? p.kind;
-          const cap = caption(work, p.id, lang);
+    <div class="blocks" data-blocks={JSON.stringify(model)} data-blocks-saved={d.blocks ? '1' : undefined} data-src-file={src} data-img-block data-image-count={d.images.length} data-video-count={d.videos.length}>
+      {model.map((b, k) => {
+        const hid = b.hidden ? '' : undefined;
+        if (!ok(b)) return <div class="blk" data-blk={k} data-type={b.type} data-missing></div>;
+        if (b.type === 'text')
           return (
-            <div class="presentation">
-              <h3>{p.year} · {k} — {t(p.venue, lang)}{p.city && `, ${t(p.city, lang)}`}</h3>
-              {p.title && <p>{t(p.title, lang)}</p>}
-              {p.performers.length > 0 && (
-                <p class="small">
-                  {ui.performedBy[lang]}:{' '}
-                  {p.performers.map((x) => t(x.name, lang) + (x.role ? ` (${t(x.role, lang)})` : '')).join(', ')}
-                </p>
-              )}
-              <div class="media" data-img-block data-add-image={work.filePath} data-add-video={work.filePath} data-presentation={p.id} data-count={d.images.length} data-video-count={d.videos.length}>
-                {vids.map((v) => (
-                  <div data-video={v.j}>
-                    <div class="video">
-                      <iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowfullscreen></iframe>
-                    </div>
-                    <p class="cap small"><a href={v.youtube}><span {...ed(work.filePath, `videos.${v.j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
-                  </div>
-                ))}
-                <ImageRows images={imgs} src={work.filePath} lang={lang} alt={cap.title} autoCaption={cap.title + cap.rest} />
-              </div>
+            <div class="blk" data-blk={k} data-type="text" data-main={b.main ? '' : undefined} data-hidden={hid}>
+              {b.main ? <Prose text={d.text} lang={lang} src={src} /> : <Prose text={b.text} lang={lang} src={src} field={`blocks.${k}.text`} />}
             </div>
           );
-        })}
-      </section>
-    )}
-
-    {/* 발표 이력에 묶이지 않은 사진·영상 (새 작업은 여기에 추가돼요) */}
-    <section class="media loose" data-img-block data-add-image={src} data-add-video={src} data-presentation="" data-count={d.images.length} data-video-count={d.videos.length} data-hide-empty={loose.vids.length + loose.imgs.length === 0 && d.presentations.length > 0 ? '' : undefined}>
-      {loose.vids.map((v) => {
-        const j = d.videos.indexOf(v);
+        if (b.type === 'presentation') {
+          const p = d.presentations.find((x) => x.id === b.id)!;
+          const kname = kindNames[p.kind]?.[lang] ?? p.kind;
+          return (
+            <div class="blk presentation" data-blk={k} data-type="presentation" data-hidden={hid}>
+              <h3>{p.year} · {kname} — {t(p.venue, lang)}{p.city && `, ${t(p.city, lang)}`}</h3>
+              {p.title && <p>{t(p.title, lang)}</p>}
+              {p.performers.length > 0 && (
+                <p class="small">{ui.performedBy[lang]}: {p.performers.map((x) => t(x.name, lang) + (x.role ? ` (${t(x.role, lang)})` : '')).join(', ')}</p>
+              )}
+            </div>
+          );
+        }
+        if (b.type === 'video') {
+          const v = d.videos[b.j!];
+          const vc = v.caption ? t(v.caption, lang) : '';
+          return (
+            <div class="blk" data-blk={k} data-type="video" data-video={b.j} data-hidden={hid}>
+              <div class="video"><iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+              <p class="cap small vcap" data-empty={vc ? undefined : ''}><span {...ed(src, `videos.${b.j}.caption`)}>{vc}</span></p>
+              <p class="cap small vurl" data-has-cap={vc ? '' : undefined}><a href={v.youtube}><span {...ed(src, `videos.${b.j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
+            </div>
+          );
+        }
+        // 사진: 나란히 붙은 사진은 앞 칸에 함께, 자기 칸은 비워 둬요
+        if (mergedInto[k] >= 0) return <div class="blk" data-blk={k} data-type="image" data-merged></div>;
+        const row = rowOf(k);
+        const gapImg = row.slice(1).map((x) => d.images[model[x].i!]).find((im) => im.gap != null);
         return (
-          <div data-video={j}>
-            <div class="video"><iframe src={yt(v.youtube)} title={t(d.title, lang)} loading="lazy" allowfullscreen></iframe></div>
-            <p class="cap small"><a href={v.youtube}><span {...ed(src, `videos.${j}.youtube`, 'plain', false)}>{v.youtube}</span></a></p>
+          <div class="blk" data-blk={k} data-type="image">
+            <div class="imgrows" data-rows>
+              <div class="imgrow" style={gapImg ? `gap:${gapImg.gap}px` : undefined}>
+                {row.map((x) => {
+                  const im = d.images[model[x].i!];
+                  return <Figure img={{ ...im, i: model[x].i }} src={src} lang={lang} alt={caption(work, im.presentation, lang).title} autoCaption={capFor(im.presentation)} blk={x} hidden={model[x].hidden} />;
+                })}
+              </div>
+            </div>
           </div>
         );
       })}
-      <ImageRows images={d.images.map((img, i) => ({ ...img, i })).filter((img) => loose.imgs.includes(d.images[img.i]))} src={src} lang={lang} alt={caption(work, undefined, lang).title} autoCaption={(() => { const c = caption(work, undefined, lang); return c.title + c.rest; })()} />
-    </section>
+    </div>
 
     {series && (
       <section>

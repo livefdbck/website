@@ -4,6 +4,7 @@
 //   GitHub 저장소의 원본 파일(content/…)을 고쳐 커밋합니다. 1~2분 뒤 사이트에 반영돼요.
 import { parseDocument } from 'yaml';
 import TurndownService from 'turndown';
+import { marked } from 'marked';
 
 const REPO = 'livefdbck/website';
 const BRANCH = 'main';
@@ -68,7 +69,7 @@ td.keep(['span', 'font', 'u', 'mark'] as any); // 색을 입힌 글자 등은 �
 
 function fieldPath(el: HTMLElement): Path {
   const parts: Path = el.dataset.field!.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
-  if (el.dataset.bi) parts.push(lang);
+  if (el.dataset.bi) parts.push(el.dataset.lang ?? lang); // 다른 언어 칸은 data-lang 으로
   return parts;
 }
 function valueOf(el: HTMLElement) {
@@ -90,6 +91,7 @@ function setValue(src: string, path: Path, value: unknown) {
 }
 function mark(el: HTMLElement) {
   setValue(el.dataset.src!, fieldPath(el), valueOf(el));
+  syncBlockText(el);
   el.classList.add('ed-dirty');
 }
 const count = () => [...ops.values()].reduce((n, l) => n + l.length, 0);
@@ -483,6 +485,7 @@ const blockOf = (fig: HTMLElement) => fig.closest<HTMLElement>('[data-img-block]
 const figsOf = (block: HTMLElement) => [...block.querySelectorAll<HTMLElement>('figure[data-img-src]')];
 /** data-pair 표시대로 사진 줄을 다시 짜요. */
 function relayout(block: HTMLElement) {
+  if (block.dataset.blocks != null) return regroup();
   const containers = [...block.querySelectorAll<HTMLElement>('[data-rows]')];
   if (!containers.length) return;
   const rows: HTMLElement[][] = [];
@@ -569,13 +572,15 @@ function addImageTools(token: string, fig: HTMLElement) {
     </div>`);
   fig.prepend(tools);
   const grip = tools.querySelector<HTMLElement>('.ed-grip')!;
+  const inBlocks = !!fig.closest('[data-blocks]');
+  if (inBlocks) grip.hidden = true; // 작품 페이지에서는 ↑↓ 로 순서를 바꿔요
   if (ref) {
     grip.hidden = true;
     tools.querySelector<HTMLElement>('[data-pairbtn]')!.remove();
     tools.querySelector<HTMLElement>('.ed-gap')!.remove();
   } else {
     // 손잡이(⠿)를 잡았을 때만 끌 수 있게 (캡션 글자 선택과 겹치지 않게)
-    grip.addEventListener('pointerdown', () => (fig.draggable = true));
+    grip.addEventListener('pointerdown', () => (fig.draggable = !inBlocks));
     grip.addEventListener('pointerup', () => (fig.draggable = false));
     syncPairBtn(fig);
   }
@@ -660,6 +665,7 @@ function addImageTools(token: string, fig: HTMLElement) {
     }
   };
   tools.querySelector<HTMLButtonElement>('[data-del]')!.onclick = async () => {
+    if (inBlocks) return blockDelete(token, Number(fig.dataset.blk));
     if (!confirm(ref ? '이 참고 이미지를 첫 화면에서 뺄까요? (사진 파일은 저장소에 남아요)' : '이 사진을 작품에서 뺄까요? (사진 파일은 저장소에 남아요)')) return;
     const i = Number(fig.dataset.img);
     const block = blockOf(fig);
@@ -929,12 +935,261 @@ function addSepTools() {
   }
 }
 
+// ───── 붙여넣기: 다른 곳의 글꼴·색 같은 꾸밈은 빼고 글자만 ─────
+function plainPaste(e: ClipboardEvent) {
+  const txt = e.clipboardData?.getData('text/plain');
+  if (txt == null) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, txt);
+}
+
+// ───── 한글·영문 칸 나란히: 지금 페이지 언어 아래에 다른 언어 칸을 붙여요 ─────
+async function addOtherLang(token: string) {
+  const other = lang === 'ko' ? 'en' : 'ko';
+  const targets = [...document.querySelectorAll<HTMLElement>('[data-src][data-field][data-bi]')].filter(
+    (el) => el.dataset.kind !== 'image' && !el.dataset.lang && !el.closest('header, .fgraph, .diagram, .ed-other, a, .admin-bar'),
+  );
+  const files = new Map<string, any>();
+  for (const src of new Set(targets.map((el) => el.dataset.src!))) {
+    try {
+      const { text } = await getFile(token, src);
+      const m = text.match(/^---\n([\s\S]*?)\n?---/);
+      if (m) files.set(src, parseDocument(m[1]).toJS());
+    } catch {}
+  }
+  if (!document.body.classList.contains('editing')) return;
+  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  for (const el of targets) {
+    const data = files.get(el.dataset.src!);
+    if (!data) continue;
+    let obj: any = data;
+    for (const p of el.dataset.field!.split('.')) obj = obj?.[p];
+    const cur = typeof obj?.[lang] === 'string' ? obj[lang] : '';
+    const oth = typeof obj?.[other] === 'string' ? obj[other] : '';
+    // 이 언어가 비어서 다른 언어를 대신 보여 주는 중이면 흐리게 표시하고, 누르면 비워서 새로 쓰게
+    if (!cur.trim() && el.innerText.trim() && !el.dataset.auto) {
+      el.classList.add('ed-fallback');
+      el.title = lang === 'en' ? '영문이 비어 있어 한글을 보여 주는 중이에요. 누르면 영문을 새로 써요.' : '한글이 비어 있어 영문을 보여 주는 중이에요. 누르면 한글을 새로 써요.';
+      el.addEventListener('focus', () => { if (el.classList.contains('ed-fallback')) { el.classList.remove('ed-fallback'); el.innerHTML = ''; } }, { once: true });
+    }
+    const box = document.createElement('div');
+    box.className = 'ed-other';
+    Object.assign(box.dataset, { src: el.dataset.src, field: el.dataset.field, kind: el.dataset.kind, bi: '1', lang: other, langLabel: other === 'en' ? 'English' : '한국어' });
+    box.innerHTML = el.dataset.kind === 'md' ? (marked.parse(oth) as string) : esc(oth);
+    editable(box);
+    el.after(box);
+  }
+}
+
+// ───── 작품 페이지 본문 블록: 글·사진·영상 순서 바꾸기, 게시·숨기기, 삭제, 추가 ─────
+type Blk = { type: 'text' | 'image' | 'video' | 'presentation'; main?: boolean; text?: any; i?: number; j?: number; id?: string; hidden?: boolean };
+let blocksRoot: HTMLElement | null = null;
+let model: Blk[] = [];
+let els: HTMLElement[] = [];
+const figOf = (k: number) => (els[k] as any)?.fig as HTMLElement | undefined;
+function syncBlockText(el: HTMLElement) {
+  const m = el.dataset.field?.match(/^blocks\.(\d+)\.text$/);
+  if (!m || !blocksRoot || el.dataset.src !== blocksRoot.dataset.srcFile) return;
+  const b = model[Number(m[1])];
+  if (b) b.text = { ...(b.text ?? {}), [el.dataset.lang ?? lang]: valueOf(el) };
+}
+/** 사진 블록: 나란히(pair) 사진은 앞 사진 줄에 붙여요 */
+function regroup() {
+  model.forEach((b, k) => {
+    const f = figOf(k);
+    if (b.type !== 'image' || !f) return;
+    const w = els[k];
+    let row = w.querySelector<HTMLElement>(':scope > .imgrows > .imgrow');
+    if (!row) {
+      w.innerHTML = '<div class="imgrows" data-rows><div class="imgrow"></div></div>';
+      row = w.querySelector<HTMLElement>('.imgrow')!;
+    }
+    row.style.gap = '';
+    row.append(f);
+    delete w.dataset.merged;
+  });
+  model.forEach((b, k) => {
+    const f = figOf(k), pf = figOf(k - 1);
+    if (b.type !== 'image' || !f || !f.dataset.pair || !pf || model[k - 1].type !== 'image') return;
+    const row = pf.parentElement!;
+    row.append(f);
+    if (f.dataset.gap) row.style.gap = f.dataset.gap + 'px';
+    els[k].dataset.merged = '';
+  });
+  model.forEach((_, k) => figOf(k) && syncPairBtn(figOf(k)!));
+}
+function renumberBlocks() {
+  els.forEach((w, k) => {
+    w.dataset.blk = String(k);
+    const f = figOf(k);
+    if (f) f.dataset.blk = String(k);
+    if (model[k].type === 'text' && !model[k].main) {
+      w.querySelectorAll<HTMLElement>('[data-field^="blocks."]').forEach((x) => (x.dataset.field = x.dataset.field!.replace(/^blocks\.\d+/, `blocks.${k}`)));
+    }
+    w.querySelector('.ed-blktools')?.remove();
+    const tb = figOf(k)?.querySelector('.ed-blktools');
+    tb?.remove();
+  });
+  els.forEach((_, k) => addBlockTools(k));
+}
+function layoutBlocks() {
+  for (const w of els) blocksRoot!.append(w);
+  regroup();
+  renumberBlocks();
+}
+const cleanModel = () => model.map((b) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined && v !== false)));
+async function saveBlocks(token: string) {
+  const src = blocksRoot!.dataset.srcFile!;
+  setValue(src, ['blocks'], cleanModel());
+  if (await saveAll(token)) {
+    blocksRoot!.dataset.blocksSaved = '1';
+    return true;
+  }
+  return false;
+}
+let blockToken = '';
+function addBlockTools(k: number) {
+  const b = model[k];
+  const host = b.type === 'image' ? figOf(k)?.querySelector<HTMLElement>('.ed-imgtools') : els[k];
+  if (!host) return;
+  const t = h(`<span class="ed-blktools"><button class="ed-mini" data-up title="위로">↑</button><button class="ed-mini" data-down title="아래로">↓</button><button class="ed-mini" data-pub></button>${b.main || b.type === 'presentation' || b.type === 'image' ? '' : '<button class="ed-mini" data-rm>삭제</button>'}</span>`);
+  if (b.type === 'image') t.style.position = 'static';
+  t.querySelector<HTMLButtonElement>('[data-pub]')!.textContent = b.hidden ? '게시하기' : '숨기기';
+  t.querySelector<HTMLButtonElement>('[data-up]')!.disabled = k === 0;
+  t.querySelector<HTMLButtonElement>('[data-down]')!.disabled = k === model.length - 1;
+  const move = async (d: number) => {
+    const to = k + d;
+    if (to < 0 || to >= model.length) return;
+    if (count() && !(await saveAll(blockToken))) return;
+    [model[k], model[to]] = [model[to], model[k]];
+    [els[k], els[to]] = [els[to], els[k]];
+    layoutBlocks();
+    await saveBlocks(blockToken);
+  };
+  t.querySelector<HTMLButtonElement>('[data-up]')!.onclick = () => move(-1);
+  t.querySelector<HTMLButtonElement>('[data-down]')!.onclick = () => move(1);
+  t.querySelector<HTMLButtonElement>('[data-pub]')!.onclick = async () => {
+    b.hidden = !b.hidden;
+    const target = b.type === 'image' ? figOf(k)! : els[k];
+    if (b.hidden) target.dataset.hidden = '';
+    else delete target.dataset.hidden;
+    renumberBlocks();
+    if (await saveBlocks(blockToken)) status(b.hidden ? '숨겼어요. 방문자에게는 보이지 않아요.' : '게시했어요. 1~2분 뒤 사이트에 보여요.', 6000);
+  };
+  t.querySelector<HTMLButtonElement>('[data-rm]')?.addEventListener('click', () => blockDelete(blockToken, k));
+  if (b.type === 'image') host.append(t);
+  else host.prepend(t);
+}
+async function blockDelete(token: string, k: number) {
+  const b = model[k];
+  const src = blocksRoot!.dataset.srcFile!;
+  const what = b.type === 'image' ? '이 사진을' : b.type === 'video' ? '이 영상을' : '이 글을';
+  if (!confirm(`${what} 지울까요?`)) return;
+  if (count() && !(await saveAll(token))) return;
+  if (b.type === 'image') {
+    const i = b.i!;
+    ops.set(src, [...(ops.get(src) ?? []), { t: 'del', arr: ['images'], index: i }]);
+    model.forEach((x) => x.type === 'image' && x.i! > i && x.i!--);
+    figOf(k)?.remove();
+    renumber(src, (n) => (n > i ? n - 1 : n));
+    blocksRoot!.dataset.imageCount = String(Number(blocksRoot!.dataset.imageCount) - 1);
+  } else if (b.type === 'video') {
+    const j = b.j!;
+    ops.set(src, [...(ops.get(src) ?? []), { t: 'del', arr: ['videos'], index: j }]);
+    model.forEach((x) => x.type === 'video' && x.j! > j && x.j!--);
+    for (const el of blocksRoot!.querySelectorAll<HTMLElement>(`[data-src="${src}"][data-field^="videos."]`)) {
+      el.dataset.field = el.dataset.field!.replace(/^videos\.(\d+)/, (_, n) => `videos.${Number(n) > j ? Number(n) - 1 : n}`);
+    }
+    blocksRoot!.querySelectorAll<HTMLElement>('[data-video]').forEach((v) => Number(v.dataset.video) > j && (v.dataset.video = String(Number(v.dataset.video) - 1)));
+    blocksRoot!.dataset.videoCount = String(Number(blocksRoot!.dataset.videoCount) - 1);
+  }
+  model.splice(k, 1);
+  els[k].remove();
+  els.splice(k, 1);
+  layoutBlocks();
+  await saveBlocks(token);
+}
+function editable(el: HTMLElement) {
+  el.contentEditable = el.dataset.kind === 'md' ? 'true' : 'plaintext-only';
+  el.onpaste = plainPaste;
+  el.oninput = () => { textInput(el); mark(el); };
+  el.onfocus = () => { textFocus(el); showPanelFor(el); };
+}
+function initBlocks(token: string) {
+  blocksRoot = document.querySelector<HTMLElement>('[data-blocks]');
+  if (!blocksRoot) return;
+  blockToken = token;
+  model = JSON.parse(blocksRoot.dataset.blocks!);
+  els = [...blocksRoot.querySelectorAll<HTMLElement>(':scope > .blk')];
+  els.forEach((w, k) => ((w as any).fig = blocksRoot!.querySelector(`figure[data-blk="${k}"]`)));
+  els.forEach((_, k) => addBlockTools(k));
+  const src = blocksRoot.dataset.srcFile!;
+  const bar = h(`<div class="ed-blkadd"><button class="ed-addimg" data-a="text">＋ 글</button><button class="ed-addimg" data-a="image">＋ 사진</button><button class="ed-addimg" data-a="video">＋ 영상</button></div>`);
+  blocksRoot.after(bar);
+  const push = (b: Blk, w: HTMLElement) => {
+    model.push(b);
+    els.push(w);
+    blocksRoot!.append(w);
+  };
+  bar.querySelector<HTMLButtonElement>('[data-a="text"]')!.onclick = async () => {
+    if (count() && !(await saveAll(token))) return;
+    const k = model.length;
+    const w = h(`<div class="blk" data-type="text"><div class="prose" data-src="${src}" data-field="blocks.${k}.text" data-kind="md" data-bi="1"></div></div>`);
+    push({ type: 'text', text: {} }, w);
+    layoutBlocks();
+    const p = w.querySelector<HTMLElement>('.prose')!;
+    editable(p);
+    if (await saveBlocks(token)) p.focus();
+  };
+  bar.querySelector<HTMLButtonElement>('[data-a="image"]')!.onclick = async () => {
+    const file = await pickFile();
+    if (!file) return;
+    if (count() && !(await saveAll(token))) return;
+    try {
+      const { name, preview } = await uploadImage(token, src, file);
+      const i = Number(blocksRoot!.dataset.imageCount);
+      setValue(src, ['images', i], { file: name });
+      const k = model.length;
+      const w = h(`<div class="blk" data-type="image"></div>`);
+      const fig = h(`<figure data-img="${i}" data-img-base="images.${i}" data-img-field="file" data-img-src="${src}" data-blk="${k}"><img src="${preview}" alt="" data-src="${src}" data-field="images.${i}.file" data-kind="image"><figcaption><span data-src="${src}" data-field="images.${i}.caption" data-kind="plain" data-bi="1"></span><div class="credit" data-empty>Photo: <span data-src="${src}" data-field="images.${i}.credit" data-kind="plain"></span></div></figcaption></figure>`);
+      (w as any).fig = fig;
+      push({ type: 'image', i }, w);
+      blocksRoot!.dataset.imageCount = String(i + 1);
+      addImageTools(token, fig);
+      fig.querySelectorAll<HTMLElement>('figcaption [data-field]').forEach(editable);
+      layoutBlocks();
+      await saveBlocks(token);
+    } catch (e: any) {
+      status(`사진을 올리지 못했어요 (${e.message}).`, 8000);
+    }
+  };
+  bar.querySelector<HTMLButtonElement>('[data-a="video"]')!.onclick = async () => {
+    const link = prompt('유튜브 주소 (예: https://youtu.be/…)');
+    if (!link) return;
+    if (count() && !(await saveAll(token))) return;
+    const j = Number(blocksRoot!.dataset.videoCount);
+    setValue(src, ['videos', j], { youtube: link.trim() });
+    const k = model.length;
+    const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const w = h(`<div class="blk" data-type="video" data-video="${j}"><p class="cap small vcap"><span data-src="${src}" data-field="videos.${j}.caption" data-kind="plain" data-bi="1"></span></p><p class="cap small vurl"><a href="${esc(link)}"><span data-src="${src}" data-field="videos.${j}.youtube" data-kind="plain">${esc(link)}</span></a></p></div>`);
+    push({ type: 'video', j }, w);
+    blocksRoot!.dataset.videoCount = String(j + 1);
+    w.querySelectorAll<HTMLElement>('[data-field]').forEach(editable);
+    layoutBlocks();
+    if (await saveBlocks(token)) status('영상을 넣었어요. 1~2분 뒤 영상 화면이 보여요.', 6000);
+  };
+}
+
 // ───── 영상 (유튜브) ─────
 function addVideoTools(token: string) {
   for (const v of document.querySelectorAll<HTMLElement>('[data-video]')) {
     const span = v.querySelector<HTMLElement>('[data-field^="videos."]');
     if (!span) continue;
     const src = span.dataset.src!;
+    if (v.closest('[data-blocks]')) {
+      span.addEventListener('input', () => span.closest('a')!.setAttribute('href', span.innerText.trim()));
+      continue; // 작품 페이지에서는 블록 도구로 지워요
+    }
     const del = h(`<button class="ed-mini" title="이 영상 빼기">×</button>`);
     del.onclick = async () => {
       if (!confirm('이 영상을 작품에서 뺄까요?')) return;
@@ -1244,24 +1499,73 @@ function addWorkMetaTools(token: string) {
     if (!on) setValue(src, ['duration'], null);
   };
 
-  // 시리즈
-  const serDd = dl.querySelector<HTMLElement>('[data-series]')!;
-  const st = tools(`<select><option value="">(없음)</option>${info.series.map((x: any) => `<option value="${x.id}"${serDd.dataset.series === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select>`);
-  serDd.append(st);
-  st.querySelector('select')!.onchange = (e) => setValue(src, ['series'], (e.target as HTMLSelectElement).value || null);
+  const slugify = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const askNames = (what: string) => {
+    const ko = prompt(`새 ${what} 이름 (한국어)`);
+    if (!ko) return null;
+    const en = prompt(`새 ${what} 이름 (영어)`) ?? '';
+    return { ko, en: en || ko };
+  };
 
-  // 주제어 (대표 하나 + 함께 엮인 것들)
+  // 프로젝트 (작업 묶음) — 새 프로젝트도 여기서 만들어요
+  const serDd = dl.querySelector<HTMLElement>('[data-series]')!;
+  const st = tools(`<select><option value="">(없음)</option>${info.series.map((x: any) => `<option value="${x.id}"${serDd.dataset.series === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}<option value="__new">＋ 새 프로젝트…</option></select>`);
+  serDd.append(st);
+  const serSel = st.querySelector('select')!;
+  let serPrev = serSel.value;
+  serSel.onchange = async () => {
+    if (serSel.value !== '__new') {
+      serPrev = serSel.value;
+      return setValue(src, ['series'], serSel.value || null);
+    }
+    const names = askNames('프로젝트');
+    if (!names) return void (serSel.value = serPrev);
+    const id = slugify(names.en) || `project-${Date.now().toString(36)}`;
+    const md = `---\ntitle: { ko: ${JSON.stringify(names.ko)}, en: ${JSON.stringify(names.en)} }\ntext:\n  ko: |\n    프로젝트 설명을 여기에 적어 주세요.\n  en: |\n    Write about the project here.\n---\n`;
+    try {
+      await putFile(token, `content/series/${id}.md`, b64encode(new TextEncoder().encode(md)), `새 프로젝트: ${id}`);
+    } catch (e: any) {
+      serSel.value = serPrev;
+      return status(e.status === 422 ? '같은 이름의 프로젝트가 이미 있어요.' : `만들지 못했어요 (${e.message}).`, 8000);
+    }
+    const opt = new Option(lang === 'ko' ? names.ko : names.en, id);
+    serSel.insertBefore(opt, serSel.lastElementChild);
+    serSel.value = serPrev = id;
+    setValue(src, ['series'], id);
+    status('새 프로젝트를 만들고 이 작업을 넣었어요. 저장을 누르세요.', 6000);
+  };
+
+  // 주제 (대표 하나 + 함께 엮인 것들) — 새 주제도 여기서 더해요
   const thDd = dl.querySelector<HTMLElement>('[data-theme]')!;
   const related: string[] = JSON.parse(thDd.dataset.related!);
   const tt = tools(
-    `대표 <select><option value="">(없음)</option>${info.themes.map((x: any) => `<option value="${x.id}"${thDd.dataset.theme === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}</select> · 함께 ` +
-      info.themes.map((x: any) => `<label><input type="checkbox" value="${x.id}"${related.includes(x.id) ? ' checked' : ''}> ${esc(x.title)}</label>`).join(' '),
+    `대표 <select><option value="">(없음)</option>${info.themes.map((x: any) => `<option value="${x.id}"${thDd.dataset.theme === x.id ? ' selected' : ''}>${esc(x.title)}</option>`).join('')}<option value="__new">＋ 새 주제…</option></select> · 함께 <span class="ed-rel">` +
+      info.themes.map((x: any) => `<label><input type="checkbox" value="${x.id}"${related.includes(x.id) ? ' checked' : ''}> ${esc(x.title)}</label>`).join(' ') +
+      '</span>',
   );
   thDd.append(tt);
-  tt.querySelector('select')!.onchange = (e) => setValue(src, ['theme'], (e.target as HTMLSelectElement).value || null);
-  tt.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((cb) => {
-    cb.onchange = () => setValue(src, ['related_themes'], [...tt.querySelectorAll<HTMLInputElement>('input:checked')].map((x) => x.value));
-  });
+  const thSel = tt.querySelector('select')!;
+  let thPrev = thSel.value;
+  const relSave = () => setValue(src, ['related_themes'], [...tt.querySelectorAll<HTMLInputElement>('.ed-rel input:checked')].map((x) => x.value));
+  thSel.onchange = () => {
+    if (thSel.value !== '__new') {
+      thPrev = thSel.value;
+      return setValue(src, ['theme'], thSel.value || null);
+    }
+    const names = askNames('주제');
+    if (!names || !info.home) return void (thSel.value = thPrev);
+    const id = slugify(names.en) || `theme-${Date.now().toString(36)}`;
+    setValue(info.home, ['themes', info.themes.length], { id, name: { ko: names.ko, en: names.en.toUpperCase() } });
+    info.themes.push({ id, title: lang === 'ko' ? names.ko : names.en.toUpperCase() });
+    thSel.insertBefore(new Option(lang === 'ko' ? names.ko : names.en.toUpperCase(), id), thSel.lastElementChild);
+    thSel.value = thPrev = id;
+    setValue(src, ['theme'], id);
+    const lab = h(`<label><input type="checkbox" value="${id}"> ${esc(lang === 'ko' ? names.ko : names.en.toUpperCase())}</label>`);
+    lab.querySelector('input')!.onchange = relSave;
+    tt.querySelector('.ed-rel')!.append(' ', lab);
+    status('새 주제를 더했어요. 저장을 누르면 반영돼요.', 6000);
+  };
+  tt.querySelectorAll<HTMLInputElement>('.ed-rel input').forEach((cb) => (cb.onchange = relSave));
 
   // 첫 화면 스크롤에 넣기
   if (!info.home) return;
@@ -1316,6 +1620,7 @@ function enableEditing(token: string, on: boolean) {
         textFocus(el);
         showPanelFor(el);
       };
+      el.onpaste = plainPaste;
       // 링크 안의 글자를 누르면 이동하지 않고 고치게
       el.closest('a')?.addEventListener('click', blockLink);
     } else {
@@ -1325,8 +1630,9 @@ function enableEditing(token: string, on: boolean) {
       el.closest('a')?.removeEventListener('click', blockLink);
     }
   }
-  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note, .ed-newcard, .ed-metatools, .ed-cardtools').forEach((b) => b.remove());
+  document.querySelectorAll('.ed-imgbtn, .ed-addimg, .ed-imgtools, .ed-mini, .ed-settings, .ed-septools, .ed-listtools, .ed-note, .ed-newcard, .ed-metatools, .ed-cardtools, .ed-blktools, .ed-blkadd, .ed-other').forEach((b) => b.remove());
   document.querySelectorAll<HTMLElement>('figure[draggable="true"]').forEach((f) => (f.draggable = false));
+  document.querySelectorAll('.ed-fallback').forEach((e) => e.classList.remove('ed-fallback'));
   panel.hidden = true;
   if (!on) return;
   addVideoTools(token);
@@ -1366,6 +1672,8 @@ function enableEditing(token: string, on: boolean) {
   addGraphTools();
   addDiagramTools();
   addSepTools();
+  initBlocks(token);
+  addOtherLang(token);
   addListTools(token);
   addWorkButtons(token);
   addWorkMetaTools(token);

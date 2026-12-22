@@ -10,15 +10,17 @@ graph:
   eternity: labyrinth
 
 themes:
-  - id: balance
-    name: { ko: 균형, en: BALANCE }
-    summary: { ko: 질서와 혼돈, en: order and chaos }
-  - id: transformation
-    name: { ko: 변형, en: TRANSFORMATION }
-    summary: { ko: 고정과 순환, en: fixity and circulation }
+  - id: feedback
+    name: { ko: 피드백, en: FEEDBACK }
   - id: eternity
     name: { ko: 영원, en: ETERNITY }
     summary: { ko: 생성과 소멸, en: creation and decay }
+  - id: transformation
+    name: { ko: 변형, en: TRANSFORMATION }
+    summary: { ko: 고정과 순환, en: fixity and circulation }
+  - id: balance
+    name: { ko: 균형, en: BALANCE }
+    summary: { ko: 질서와 혼돈, en: order and chaos }
 
 flow:
   - type: text

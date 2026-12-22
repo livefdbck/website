@@ -26,7 +26,9 @@ export type Bi = { ko?: string; en?: string } | undefined;
 /** 한 쌍에서 지금 언어를 고르고, 없으면 다른 언어로 대신합니다. */
 export function t(v: Bi, lang: Lang): string {
   if (!v) return '';
-  return (lang === 'ko' ? v.ko ?? v.en : v.en ?? v.ko) ?? '';
+  // 한쪽 언어가 비어 있으면(빈 글자 포함) 다른 언어로 보여 줘요
+  const ko = v.ko?.trim() ? v.ko : undefined, en = v.en?.trim() ? v.en : undefined;
+  return (lang === 'ko' ? ko ?? en : en ?? ko) ?? '';
 }
 
 /** 화면에 고정으로 쓰이는 말 */
@@ -39,8 +41,8 @@ export const ui = {
   materials: { en: 'Materials', ko: '재료' },
   dimensions: { en: 'Dimensions', ko: '크기' },
   duration: { en: 'Duration', ko: '길이' },
-  series: { en: 'Series', ko: '묶음' },
-  themes: { en: 'Themes', ko: '주제어' },
+  series: { en: 'Project', ko: '프로젝트' },
+  themes: { en: 'Themes', ko: '주제' },
   presentations: { en: 'Presentations', ko: '발표' },
   performedBy: { en: 'Performed by', ko: '퍼포먼스' },
   related: { en: 'Related', ko: '함께 얽힌 작품' },
@@ -83,12 +85,18 @@ export function youtubeId(link: string) {
   return u.searchParams.get('v') ?? u.pathname.split('/').pop() ?? '';
 }
 
+// 형식: 이 순서대로 보여요
 export const formNames: Record<string, { ko: string; en: string }> = {
+  flat: { ko: '평면', en: '2D' },
+  sculpture: { ko: '입체(조각)', en: 'Sculpture' },
   sound: { ko: '사운드', en: 'Sound' },
-  sculpture: { ko: '조각', en: 'Sculpture' },
   installation: { ko: '설치', en: 'Installation' },
-  performance: { ko: '퍼포먼스', en: 'Performance' },
   video: { ko: '영상', en: 'Video' },
+  performance: { ko: '퍼포먼스', en: 'Performance' },
+};
+export const formOrder = (forms: string[]) => {
+  const keys = Object.keys(formNames);
+  return [...forms].sort((a, b) => (keys.indexOf(a) + 1 || 99) - (keys.indexOf(b) + 1 || 99));
 };
 
 export const kindNames: Record<string, { ko: string; en: string }> = {

@@ -1,0 +1,16 @@
+---
+// 사진 한 장: 그림 + 회색 캡션 + 크레딧. 편집 모드에서 캡션·크레딧을 바로 고칠 수 있어요.
+// 캡션이 없으면 작품 정보로 만든 캡션(자동)을 보여 주고, 고치면 그 글이 저장돼요.
+import { Image } from 'astro:assets';
+import { ed, t, imageBoxStyle, type Lang } from '../lib/site';
+interface Props { img: any; src: string; lang: Lang; alt: string; autoCaption?: string; blk?: number; hidden?: boolean }
+const { img, src, lang, alt, autoCaption, blk, hidden } = Astro.props;
+const cap = img.caption ? t(img.caption, lang) : autoCaption ?? '';
+---
+<figure style={imageBoxStyle(img)} data-img={img.i} data-img-base={`images.${img.i}`} data-img-field="file" data-img-src={src} data-pair={img.pair ? '1' : undefined} data-gap={img.gap} data-w={img.width} data-blk={blk} data-hidden={hidden ? '' : undefined}>
+  <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : alt} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
+  <figcaption data-empty={cap || img.credit ? undefined : ''}>
+    <span {...ed(src, `images.${img.i}.caption`)} data-auto={img.caption ? undefined : ''}>{cap}</span>
+    <div class="credit" data-empty={img.credit ? undefined : ''}>Photo: <span {...ed(src, `images.${img.i}.credit`, 'plain', false)}>{img.credit}</span></div>
+  </figcaption>
+</figure>

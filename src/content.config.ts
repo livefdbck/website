@@ -7,7 +7,8 @@ import { z } from 'astro/zod';
 /** 한국어·영어 한 쌍. 한쪽만 있어도 됩니다. */
 const bi = z.object({ ko: z.string().optional(), en: z.string().optional() });
 
-const themeName = z.enum(['eternity', 'balance', 'transformation']);
+// 주제어 id (home.md 의 themes 에 있는 것: feedback, eternity, transformation, balance … 계속 늘릴 수 있어요)
+const themeName = z.string();
 
 const works = defineCollection({
   // content/works/<폴더>/index.md 하나가 작품 하나
@@ -56,7 +57,7 @@ const works = defineCollection({
         )
         .default([]),
       videos: z
-        .array(z.object({ youtube: z.string(), presentation: z.string().optional() }))
+        .array(z.object({ youtube: z.string(), presentation: z.string().optional(), caption: bi.optional() }))
         .default([]),
       cover: image().optional(),
       featured: z.boolean().default(false),
@@ -64,7 +65,19 @@ const works = defineCollection({
       related_series: z.array(z.string()).default([]),
       recent: z.boolean().default(false),
       draft: z.boolean().default(false), // true 이면 사이트에 안 보임 (숨김)
-      text: bi.optional(), // 작품 설명 (마크다운)
+      text: bi.optional(), // 작품 설명 (마크다운). 첫 화면에도 쓰여요
+      // 작품 페이지 본문 순서. 없으면 글 → 발표별 영상·사진 → 나머지 순서로 보여요.
+      // text(main: true 는 위의 text), 추가 글, 사진(images 번호), 영상(videos 번호), 발표 제목
+      blocks: z
+        .array(
+          z.union([
+            z.object({ type: z.literal('text'), main: z.boolean().optional(), text: bi.optional(), hidden: z.boolean().optional() }),
+            z.object({ type: z.literal('image'), i: z.number(), hidden: z.boolean().optional() }),
+            z.object({ type: z.literal('video'), j: z.number(), hidden: z.boolean().optional() }),
+            z.object({ type: z.literal('presentation'), id: z.string(), hidden: z.boolean().optional() }),
+          ]),
+        )
+        .optional(),
     }),
 });
 
