@@ -1134,8 +1134,9 @@ function initBlocks(token: string) {
   bar.querySelector<HTMLButtonElement>('[data-a="text"]')!.onclick = async () => {
     if (count() && !(await saveAll(token))) return;
     const k = model.length;
-    const w = h(`<div class="blk" data-type="text"><div class="prose" data-src="${src}" data-field="blocks.${k}.text" data-kind="md" data-bi="1"></div></div>`);
-    push({ type: 'text', text: {} }, w);
+    // 새 글은 숨긴 채로 시작해요. 다 쓰고 '게시하기'를 누르면 공개돼요
+    const w = h(`<div class="blk" data-type="text" data-hidden><div class="prose" data-src="${src}" data-field="blocks.${k}.text" data-kind="md" data-bi="1"></div></div>`);
+    push({ type: 'text', text: {}, hidden: true }, w);
     layoutBlocks();
     const p = w.querySelector<HTMLElement>('.prose')!;
     editable(p);
