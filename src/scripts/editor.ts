@@ -172,6 +172,12 @@ async function toWebp(file: File, max = 2000, quality = 0.85): Promise<Uint8Arra
   const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/webp', quality));
   return new Uint8Array(await blob.arrayBuffer());
 }
+const pickFiles = () =>
+  new Promise<File[]>((resolve) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', multiple: true });
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.click();
+  });
 const pickFile = () =>
   new Promise<File | null>((resolve) => {
     const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
@@ -613,7 +619,7 @@ function addImageTools(token: string, fig: HTMLElement) {
   num.onkeydown = (e) => e.stopPropagation();
   const gapNum = tools.querySelector<HTMLInputElement>('.ed-gapnum');
   if (gapNum) {
-    gapNum.value = String(parseFloat(getComputedStyle(fig.parentElement!).columnGap) || 16);
+    gapNum.value = String(parseFloat(getComputedStyle(fig.parentElement!).columnGap) || 4);
     gapNum.onkeydown = (e) => e.stopPropagation();
     gapNum.oninput = () => {
       const v = Number(gapNum.value);
@@ -949,8 +955,9 @@ async function addOtherLang(token: string) {
   const targets = [...document.querySelectorAll<HTMLElement>('[data-src][data-field][data-bi]')].filter(
     (el) => el.dataset.kind !== 'image' && !el.dataset.lang && !el.closest('header, .fgraph, .diagram, .ed-other, a, .admin-bar'),
   );
+  const figs = [...document.querySelectorAll<HTMLElement>('figure[data-img-src][data-img-base^="images."]')];
   const files = new Map<string, any>();
-  for (const src of new Set(targets.map((el) => el.dataset.src!))) {
+  for (const src of new Set([...targets.map((el) => el.dataset.src!), ...figs.map((f) => f.dataset.imgSrc!)])) {
     try {
       const { text } = await getFile(token, src);
       const m = text.match(/^---\n([\s\S]*?)\n?---/);
@@ -958,7 +965,7 @@ async function addOtherLang(token: string) {
     } catch {}
   }
   if (!document.body.classList.contains('editing')) return;
-  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  syncFigLayout(figs, files);
   for (const el of targets) {
     const data = files.get(el.dataset.src!);
     if (!data) continue;
@@ -972,13 +979,42 @@ async function addOtherLang(token: string) {
       el.title = lang === 'en' ? '영문이 비어 있어 한글을 보여 주는 중이에요. 누르면 영문을 새로 써요.' : '한글이 비어 있어 영문을 보여 주는 중이에요. 누르면 한글을 새로 써요.';
       el.addEventListener('focus', () => { if (el.classList.contains('ed-fallback')) { el.classList.remove('ed-fallback'); el.innerHTML = ''; } }, { once: true });
     }
-    const box = document.createElement('div');
-    box.className = 'ed-other';
-    Object.assign(box.dataset, { src: el.dataset.src, field: el.dataset.field, kind: el.dataset.kind, bi: '1', lang: other, langLabel: other === 'en' ? 'English' : '한국어' });
-    box.innerHTML = el.dataset.kind === 'md' ? (marked.parse(oth) as string) : esc(oth);
-    editable(box);
-    el.after(box);
+    addOtherBox(el, oth);
   }
+}
+/** 글 칸 아래에 다른 언어 칸을 붙여요 */
+function addOtherBox(el: HTMLElement, value = '') {
+  const other = lang === 'ko' ? 'en' : 'ko';
+  const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const box = document.createElement('div');
+  box.className = 'ed-other';
+  Object.assign(box.dataset, { src: el.dataset.src, field: el.dataset.field, kind: el.dataset.kind, bi: '1', lang: other, langLabel: other === 'en' ? 'English' : '한국어' });
+  box.innerHTML = el.dataset.kind === 'md' ? (marked.parse(value) as string) : esc(value);
+  editable(box);
+  el.after(box);
+}
+/** 사진 크기·나란히·간격은 한글·영문 페이지가 같은 값을 써요.
+ *  다른 언어 페이지에서 막 바꾼 값이 아직 사이트에 다시 만들어지지 않았어도, 편집 모드에서는 저장된 최신 값으로 보여 줘요. */
+function syncFigLayout(figs: HTMLElement[], files: Map<string, any>) {
+  const blocks = new Set<HTMLElement>();
+  for (const fig of figs) {
+    let img: any = files.get(fig.dataset.imgSrc!);
+    for (const p of basePath(fig)) img = img?.[p];
+    if (!img || typeof img !== 'object') continue;
+    const w = typeof img.width === 'number' ? img.width : null;
+    if (String(w ?? '') !== (fig.dataset.w ?? '') || (img.align ?? '') !== (fig.dataset.al ?? '')) {
+      applyWidth(fig, w ?? 100, img.align);
+      if (w == null) delete fig.dataset.w;
+    }
+    const pair = img.pair ? '1' : undefined, gap = img.gap != null ? String(img.gap) : undefined;
+    if (pair !== fig.dataset.pair || gap !== fig.dataset.gap) {
+      if (pair) fig.dataset.pair = pair; else delete fig.dataset.pair;
+      if (gap) fig.dataset.gap = gap; else delete fig.dataset.gap;
+      const b = blockOf(fig);
+      if (b) blocks.add(b);
+    }
+  }
+  blocks.forEach(relayout);
 }
 
 // ───── 작품 페이지 본문 블록: 글·사진·영상 순서 바꾸기, 게시·숨기기, 삭제, 추가 ─────
@@ -1143,10 +1179,13 @@ function initBlocks(token: string) {
     if (await saveBlocks(token)) p.focus();
   };
   bar.querySelector<HTMLButtonElement>('[data-a="image"]')!.onclick = async () => {
-    const file = await pickFile();
-    if (!file) return;
+    const files = await pickFiles();
+    if (!files.length) return;
     if (count() && !(await saveAll(token))) return;
+    let done = 0;
+    for (const file of files) {
     try {
+      if (files.length > 1) status(`사진 ${done + 1}/${files.length}장 올리는 중…`);
       const { name, preview } = await uploadImage(token, src, file);
       const i = Number(blocksRoot!.dataset.imageCount);
       setValue(src, ['images', i], { file: name });
@@ -1159,10 +1198,16 @@ function initBlocks(token: string) {
       layoutBlocks(); // 먼저 페이지에 붙인 뒤에 도구를 달아요
       addImageTools(token, fig);
       fig.querySelectorAll<HTMLElement>('figcaption [data-field]').forEach(editable);
-      await saveBlocks(token);
+      // 캡션은 한글·영문 칸을 함께 열어 둬요
+      const cap = fig.querySelector<HTMLElement>(`[data-field="images.${i}.caption"]`);
+      if (cap) addOtherBox(cap);
+      done++;
     } catch (e: any) {
-      status(`사진을 올리지 못했어요 (${e.message}).`, 8000);
+      status(`사진을 올리지 못했어요 (${file.name}: ${e.message}).`, 8000);
+      break;
     }
+    }
+    if (done && (await saveBlocks(token))) status(`사진 ${done}장을 올렸어요. 캡션을 한글·영문으로 써 주세요.`, 6000);
   };
   bar.querySelector<HTMLButtonElement>('[data-a="video"]')!.onclick = async () => {
     const link = prompt('유튜브 주소 (예: https://youtu.be/…)');

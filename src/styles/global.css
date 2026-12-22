@@ -104,7 +104,7 @@ html { scroll-behavior: smooth; }
 .ed-login form { background: #fff; padding: 1.5rem; max-width: 24rem; width: calc(100% - 2rem); border-radius: 6px; display: grid; gap: 0.6rem; }
 .ed-login input { font: inherit; padding: 0.45rem; border: 1px solid #ccc; border-radius: 3px; }
 .ed-login p { margin: 0; font-size: 0.85rem; color: #555; }
-.imgrow { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1.5rem; }
+.imgrow { display: flex; gap: 4px; align-items: flex-start; margin-top: 1.5rem; }
 .wblock > .imgrows:first-child > .imgrow:first-child { margin-top: 0; }
 .imgrow > figure { margin: 0; min-width: 0; }
 .imgrow > figure img { width: auto; max-width: 100%; max-height: 85vh; margin: 0 auto; display: block; }
