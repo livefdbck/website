@@ -13,10 +13,25 @@ images:
     width: 101
   - file: dsc-4835-mxycpt3p.webp
     width: 101
+    caption:
+      ko: 모호한 경계자, 전시전경, OCI 미술관, 서울
+      en: ambiguous borderer, installation view, OCI museum, Seoul
   - file: dsc-4840-mxycyb88.webp
+    caption:
+      en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
   - file: dsc-4848-mxycys1f.webp
+    pair: true
+    gap: 4
+    caption:
+      en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
   - file: dsc-4850-mxycz5tj.webp
+    caption:
+      en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
   - file: dsc-4851-mxyczk5o.webp
+    pair: true
+    gap: 4
+    caption:
+      en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
 videos:
   - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
     caption:
