@@ -1,5 +1,5 @@
 ---
-title: { ko: "사물로부터", en: "From Objects" }
+title: { ko: "사물로부터", en: "From the objects" }
 year: 2021
 forms: [ flat ]
 materials: { ko: "나무 패널에 인쇄된 종이 배접", en: "Printed paper mounted on wood panel" }
