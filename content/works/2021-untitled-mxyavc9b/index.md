@@ -6,4 +6,6 @@ materials: { ko: "", en: "" }
 series: video-feedback
 images:
   - file: image-mxybazdt.webp
+videos:
+  - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
 ---
