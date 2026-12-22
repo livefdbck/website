@@ -10,6 +10,7 @@ images:
     caption:
       ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 69cm X 99cm each, 2021
       en: From the object, printed paper on wood panel, 69cm X 99cm each, 2021
+    width: 101
 videos:
   - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
     caption:
