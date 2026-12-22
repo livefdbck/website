@@ -515,7 +515,7 @@ function syncPairBtn(fig: HTMLElement) {
 }
 /** 사진 칸의 원본 위치: 작품 사진은 images.N, 첫 화면 참고 이미지는 flow.N */
 const basePath = (fig: HTMLElement): Path => fig.dataset.imgBase!.split('.').map((p) => (/^\d+$/.test(p) ? Number(p) : p));
-const isRef = (fig: HTMLElement) => blockOf(fig).dataset.ref != null;
+const isRef = (fig: HTMLElement) => blockOf(fig)?.dataset.ref != null;
 /** 지금 화면에서 가장 크게 늘릴 수 있는 크기 (화면 폭 가득) */
 const maxWidthFor = (fig: HTMLElement) => {
   const row = fig.parentElement!.getBoundingClientRect().width || 1;
@@ -1156,9 +1156,9 @@ function initBlocks(token: string) {
       (w as any).fig = fig;
       push({ type: 'image', i }, w);
       blocksRoot!.dataset.imageCount = String(i + 1);
+      layoutBlocks(); // 먼저 페이지에 붙인 뒤에 도구를 달아요
       addImageTools(token, fig);
       fig.querySelectorAll<HTMLElement>('figcaption [data-field]').forEach(editable);
-      layoutBlocks();
       await saveBlocks(token);
     } catch (e: any) {
       status(`사진을 올리지 못했어요 (${e.message}).`, 8000);
