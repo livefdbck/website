@@ -10,4 +10,61 @@ text:
       
 
     작가는 이번 전시를 통해 회문 구조를 탐구하며 생성과 증식, 소멸의 구조가 끊임없이 반복되는 자연과 연결 지점을 발견한다. 그리고 비선형적인 자연계의 생명 현상을 피드백 시스템을 이용하여 모사하고자 한다. 해가 뜨고 지는 일출과 일몰의 현상에서 그 시작 어디인지 가늠할 수 없는 것처럼, 전시장에서 끊임없이 순환하며 진동하는 소리에 둘러싸여 처음과 끝이 모호해지는 순환의 순간을 제안한다.
+images:
+  - file: 1-mxztdqks.webp
+    width: 101
+  - file: 2-mxztdt3d.webp
+    width: 101
+  - file: 3-mxztdv03.webp
+    width: 101
+  - file: 4-mxztdxbl.webp
+  - file: 5-mxztdz8q.webp
+    pair: true
+  - file: 6-mxzte1f0.webp
+    width: 101
+  - file: 7-mxzte3x9.webp
+    width: 101
+  - file: 8-mxzte6ma.webp
+    width: 101
+  - file: 9-mxztea9n.webp
+    width: 101
+  - file: 10-mxztee90.webp
+  - file: 11-mxztegzm.webp
+    pair: true
+  - file: 12-mxztejc4.webp
+  - file: 13-mxztel1x.webp
+    pair: true
+  - file: 14-mxztemxh.webp
+    width: 101
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
+  - type: image
+    i: 7
+  - type: image
+    i: 8
+  - type: image
+    i: 9
+  - type: image
+    i: 10
+  - type: image
+    i: 11
+  - type: image
+    i: 12
+  - type: image
+    i: 13
 ---
