@@ -18,6 +18,12 @@ images:
   - file: dsc-4724-mxznwe5w.webp
   - file: dsc-4727-mxznwhfy.webp
     pair: true
+  - file: dsc-4799-mxznx0qd.webp
+    width: 101
+  - file: dsc-4805-mxznx3dy.webp
+    width: 101
+  - file: dsc-4808-mxznx65a.webp
+    width: 101
 blocks:
   - type: text
     main: true
@@ -25,4 +31,10 @@ blocks:
     i: 0
   - type: image
     i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
 ---
