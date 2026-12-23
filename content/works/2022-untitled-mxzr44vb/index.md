@@ -61,6 +61,7 @@ images:
     caption:
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+    credit: 신동훈 Hoon Shin
   - file: 2-mxzu3d9b.webp
     pair: true
   - file: 2-mxzu3gbm.webp
@@ -68,39 +69,51 @@ images:
     caption:
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+    credit: 신동훈 Hoon Shin
   - file: 3-mxzu3i35.webp
     width: 101
     caption:
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+    credit: 신동훈 Hoon Shin
   - file: 4-mxzu3k1e.webp
     width: 101
     caption:
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+    credit: 신동훈 Hoon Shin
   - file: 6-mxzu3ldn.webp
     caption:
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+    credit: 신동훈 Hoon Shin
   - file: 2-mxzuetcq.webp
     pair: true
     caption:
       en: "Sound performance view, performer: Taeyeon Kim"
       ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
+    credit: 신동훈 Hoon Shin
   - file: 2-1-mxzufpfl.webp
     width: 101
     caption:
       ko: "사운드 퍼포먼스 전경, 퍼포머: 전민제"
       en: "Sound performance view, performer: Minje Jeon"
+    credit: 신동훈 Hoon Shin
   - file: image-mxzujcpt.webp
     width: 101
     caption:
       ko: "사운드 퍼포먼스 전경, 퍼포머: 한재석"
       en: "Sound performance view, performer: JSUK HAN"
+    credit: 신동훈 Hoon Shin
   - file: 1-mxzujibm.webp
     width: 101
     caption:
       en: "Sound performance view, performer: Taeyeon Kim, Minje Jeon, JSUK HAN"
       ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연, 전민제, 한재석"
+    credit: 신동훈 Hoon Shin
   - file: image-mxzumh3v.webp
+    width: 81
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회> 포스터, 디자인: 조용진"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session> poster, design: Yongjin Jo"
 ---
