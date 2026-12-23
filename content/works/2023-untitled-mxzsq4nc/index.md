@@ -45,11 +45,26 @@ dimensions:
 images:
   - file: 1-mxzv6q57.webp
     width: 101
+    caption:
+      ko: 센트럴 도그마, 스피커, 금속막대, 나무프레임, 조명, 그물, 가변크기, 2023
+      en: Central dogma, Speakers, metal rods, wood frame, lighting, nets, 2023
   - file: 2-mxzv6rn4.webp
+    caption:
+      ko: 센트럴 도그마, 스피커, 금속막대, 나무프레임, 조명, 그물, 가변크기, 2023
+      en: Central dogma, Speakers, metal rods, wood frame, lighting, nets, 2023
   - file: perform2-mxzv76mt.webp
     pair: true
+    caption:
+      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 한재석"
+      en: "Opening performance <Central dogma>, performer: JSUK HAN"
   - file: perform1-mxzv7jwx.webp
     width: 101
+    caption:
+      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 한재석"
+      en: "Opening performance <Central dogma>, performer: JSUK HAN"
   - file: perform3-mxzv7lxp.webp
     width: 101
+    caption:
+      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 김준수, 준도, 한재석"
+      en: "Opening performance <Central dogma>, performer: Junsoo Kim, Jundo, JSUK HAN"
 ---
