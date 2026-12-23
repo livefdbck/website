@@ -53,6 +53,7 @@ const works = defineCollection({
             align: z.enum(['left', 'center', 'right']).optional(),
             pair: z.boolean().optional(), // true 이면 앞 사진과 나란히
             gap: z.number().optional(), // 나란히 놓인 앞 사진과의 간격 (px)
+            cover: z.boolean().optional(), // true 이면 작업 목록 썸네일
           }),
         )
         .default([]),

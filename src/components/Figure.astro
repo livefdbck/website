@@ -7,7 +7,7 @@ interface Props { img: any; src: string; lang: Lang; alt: string; autoCaption?: 
 const { img, src, lang, alt, autoCaption, blk, hidden } = Astro.props;
 const cap = img.caption ? t(img.caption, lang) : autoCaption ?? '';
 ---
-<figure style={imageBoxStyle(img)} data-img={img.i} data-img-base={`images.${img.i}`} data-img-field="file" data-img-src={src} data-pair={img.pair ? '1' : undefined} data-gap={img.gap} data-w={img.width} data-blk={blk} data-hidden={hidden ? '' : undefined}>
+<figure style={imageBoxStyle(img)} data-img={img.i} data-img-base={`images.${img.i}`} data-img-field="file" data-img-src={src} data-pair={img.pair ? '1' : undefined} data-gap={img.gap} data-w={img.width} data-cover={img.cover ? '1' : undefined} data-blk={blk} data-hidden={hidden ? '' : undefined}>
   <Image {...ed(src, `images.${img.i}.file`, 'image', false)} src={img.file} alt={img.caption ? t(img.caption, lang) : alt} widths={[800, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" />
   <figcaption data-empty={cap || img.credit ? undefined : ''}>
     <span {...ed(src, `images.${img.i}.caption`)} data-auto={img.caption ? undefined : ''}>{cap}</span>

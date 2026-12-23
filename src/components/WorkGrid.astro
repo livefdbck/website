@@ -4,6 +4,15 @@ import type { Work } from '../lib/data';
 import { url, t, ui, type Lang } from '../lib/site';
 interface Props { works: Work[]; lang: Lang; showOrder?: boolean }
 const { works, lang, showOrder = false } = Astro.props;
+// 썸네일: cover → '썸네일로' 고른 사진 → 본문에서 보이는 첫 사진
+const thumbOf = (w: Work) => {
+  const d = w.data;
+  if (d.cover) return d.cover;
+  const picked = d.images.find((im) => im.cover);
+  if (picked) return picked.file;
+  const shown = d.blocks?.find((b: any) => b.type === 'image' && !b.hidden && d.images[b.i]) as any;
+  return (shown ? d.images[shown.i] : d.images[0])?.file;
+};
 ---
 {works.length === 0 ? (
   <p class="muted small">{ui.comingSoon[lang]}</p>
@@ -13,7 +22,7 @@ const { works, lang, showOrder = false } = Astro.props;
       <li class="card" data-work-id={w.id} data-work-src={w.filePath} data-private={w.data.draft ? '' : undefined}>
         <a href={url(`/works/${w.id}/`, lang)}>
           <div class="thumb">
-            {w.data.cover && <Image src={w.data.cover} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 25vw, 100vw" />}
+            {thumbOf(w) && <Image src={thumbOf(w)!} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 25vw, 100vw" />}
           </div>
           <div class="t">
             {showOrder && w.data.order && <span class="muted">{w.data.order}. </span>}

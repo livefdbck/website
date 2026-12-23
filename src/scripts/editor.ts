@@ -574,9 +574,29 @@ function addImageTools(token: string, fig: HTMLElement) {
       <button data-full title="화면 폭 가득">가득</button>
       <button data-pairbtn></button>
       <label class="ed-gap" title="앞 사진과의 간격 (px)">간격 <input type="number" min="0" max="400" step="2" class="ed-gapnum">px</label>
+      <button data-cover title="작업 목록에 보일 썸네일로 정하기">썸네일로</button>
       <button data-rep>바꾸기</button><button data-del title="이 사진 빼기">삭제</button>
     </div>`);
   fig.prepend(tools);
+  const coverBtn = tools.querySelector<HTMLButtonElement>('[data-cover]')!;
+  if (!fig.closest('[data-blocks]')) coverBtn.remove();
+  else {
+    const mark = () => (coverBtn.textContent = fig.dataset.cover ? '썸네일 ✓' : '썸네일로');
+    mark();
+    coverBtn.onclick = () => {
+      const on = !fig.dataset.cover;
+      for (const f of document.querySelectorAll<HTMLElement>('[data-blocks] figure[data-img-base^="images."]')) {
+        if (f.dataset.cover && f !== fig) {
+          delete f.dataset.cover;
+          setValue(f.dataset.imgSrc!, [...basePath(f), 'cover'], null);
+          const b = f.querySelector<HTMLButtonElement>('[data-cover]'); if (b) b.textContent = '썸네일로';
+        }
+      }
+      if (on) fig.dataset.cover = '1'; else delete fig.dataset.cover;
+      setValue(fig.dataset.imgSrc!, [...basePath(fig), 'cover'], on ? true : null);
+      mark();
+    };
+  }
   const grip = tools.querySelector<HTMLElement>('.ed-grip')!;
   const inBlocks = !!fig.closest('[data-blocks]');
   if (inBlocks) grip.hidden = true; // 작품 페이지에서는 ↑↓ 로 순서를 바꿔요
