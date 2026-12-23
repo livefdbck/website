@@ -50,10 +50,11 @@ text:
 images:
   - file: 1-mxzu38ni.webp
     width: 101
-  - file: image-mxzu3a5n.webp
-    width: 101
   - file: 1-mxzu3f0v.webp
     width: 101
+  - file: image-mxzu3a5n.webp
+    width: 101
+    pair: true
   - file: 2-1-mxzu3bnx.webp
     width: 101
     pair: true
