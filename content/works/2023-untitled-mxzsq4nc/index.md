@@ -8,6 +8,8 @@ venue:
   ko: 백남준 아트센터
 videos:
   - youtube: https://youtu.be/U8UO2n0iYPE?si=x8PyLMDcdwsx_W25
+    caption:
+      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 김준수, 준도, 한재석"
 blocks:
   - type: text
     main: true
