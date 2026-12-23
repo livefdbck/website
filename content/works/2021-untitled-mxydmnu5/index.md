@@ -26,6 +26,8 @@ images:
     width: 101
   - file: dsc-4740-mxznhh90.webp
     width: 101
+  - file: dsc-4717-mxzni3uq.webp
+    width: 101
 blocks:
   - type: text
     main: true
@@ -37,4 +39,6 @@ blocks:
     i: 2
   - type: image
     i: 3
+  - type: image
+    i: 4
 ---
