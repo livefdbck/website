@@ -13,4 +13,12 @@ venue:
 series: audio-feedback
 related_themes:
   - feedback
+images:
+  - file: image-mxzrvapn.webp
+    width: 101
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
 ---
