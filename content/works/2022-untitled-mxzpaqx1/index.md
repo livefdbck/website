@@ -30,4 +30,7 @@ blocks:
     hidden: true
   - type: image
     i: 1
+  - type: text
+    text: {}
+    hidden: true
 ---
