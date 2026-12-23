@@ -24,4 +24,7 @@ blocks:
     main: true
   - type: image
     i: 0
+  - type: text
+    text: {}
+    hidden: true
 ---
