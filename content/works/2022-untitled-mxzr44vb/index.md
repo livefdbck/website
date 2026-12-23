@@ -37,6 +37,8 @@ blocks:
     i: 8
   - type: image
     i: 9
+  - type: image
+    i: 10
 venue:
   ko: 윈드밀, 서울
   en: Windmill, Seoul
@@ -100,4 +102,5 @@ images:
     caption:
       en: "Sound performance view, performer: Taeyeon Kim, Minje Jeon, JSUK HAN"
       ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연, 전민제, 한재석"
+  - file: image-mxzumh3v.webp
 ---
