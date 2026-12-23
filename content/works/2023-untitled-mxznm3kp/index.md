@@ -13,29 +13,71 @@ text:
 images:
   - file: 1-mxztdqks.webp
     width: 101
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 2-mxztdt3d.webp
     width: 101
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 3-mxztdv03.webp
     width: 101
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 4-mxztdxbl.webp
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 5-mxztdz8q.webp
     pair: true
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 6-mxzte1f0.webp
     width: 101
+    caption:
+      en: From the object, printed paper on wood panel, 21cm X 30cm each, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 각각 21cm X 30cm each, 2021
   - file: 7-mxzte3x9.webp
     width: 101
+    caption:
+      en: From the object, printed paper on wood panel, 21cm X 30cm each, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 각각 21cm X 30cm, 2021
   - file: 8-mxzte6ma.webp
     width: 101
+    caption:
+      ko: 팰린드로마, 그물, 8대의 스피커, 전선, 오디오 인터페이스, 컴퓨터, 설치, 2023
+      en: Palindromer, nets, 8 speakers, wires, audio interface, computer, installation, 2023
   - file: 9-mxztea9n.webp
     width: 101
+    caption:
+      ko: 팰린드로마, 그물, 8대의 마이크, 전선, 스탠드, 오디오 인터페이스, 컴퓨터, 설치, 2023
+      en: Palindromer, nets, 8 speakers, wires, audio interface, computer, installation, 2023
   - file: 10-mxztee90.webp
-  - file: 11-mxztegzm.webp
+    caption:
+      ko: 우로보로스, 2개의 스피커, 와이어, 나무프레임, 앰프, 케이블 타이, 60cm x 60cm x 60cm, 2023
+      en: Uroboros, 2 speakers, wire, wood frame, amp, cable tie, 60cm x 60cm x 60cm, 2023
+  - file: dsc7703-mxztk2k5.webp
     pair: true
+    caption:
+      ko: 바운싱 볼, 싱글채널 비디오, 무한루프, 2022
+      en: Bouncing ball, single channel video, infinite loop, 2022
   - file: 12-mxztejc4.webp
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 13-mxztel1x.webp
     pair: true
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
   - file: 14-mxztemxh.webp
     width: 101
+    caption:
+      ko: 팰린드롬, 전시 전경, 인천아트플랫폼 G3, 인천
+      en: Palindrome, Exhibition view at Incheon Art Platform G3, Incheon
 blocks:
   - type: text
     main: true
