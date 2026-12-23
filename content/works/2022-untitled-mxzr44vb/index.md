@@ -7,4 +7,11 @@ forms:
   - video
   - performance
 materials: { ko: "", en: "" }
+videos:
+  - youtube: https://youtu.be/sAX9DHi4C-U?si=bQV0zNAc3J-Jj8yq
+blocks:
+  - type: text
+    main: true
+  - type: video
+    j: 0
 ---
