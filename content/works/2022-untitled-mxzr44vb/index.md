@@ -116,4 +116,5 @@ images:
     caption:
       ko: "전시 <Radio shower: 3-3000Mhz음감회> 포스터, 디자인: 조용진"
       en: "Exhibition <Radio shower: 3-3000Mhz listening session> poster, design: Yongjin Jo"
+list_order: 4
 ---

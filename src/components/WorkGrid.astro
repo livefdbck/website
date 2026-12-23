@@ -19,7 +19,7 @@ const thumbOf = (w: Work) => {
 ) : (
   <ul class="grid">
     {works.map((w) => (
-      <li class="card" data-work-id={w.id} data-work-src={w.filePath} data-private={w.data.draft ? '' : undefined}>
+      <li class="card" data-work-id={w.id} data-work-src={w.filePath} data-private={w.data.draft ? '' : undefined} data-list-order={w.data.list_order}>
         <a href={url(`/works/${w.id}/`, lang)}>
           <div class="thumb">
             {thumbOf(w) && <Image src={thumbOf(w)!} alt="" widths={[400, 800]} sizes="(min-width: 48rem) 25vw, 100vw" />}

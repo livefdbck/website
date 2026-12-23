@@ -39,4 +39,5 @@ images:
     caption:
       ko: <연결악보>, 전시전경, 시민청 소리갤러리, 서울
       en: <Wired score>, exhibition view at Seoul citizen hall sound gallery, Seoul
+list_order: 8
 ---

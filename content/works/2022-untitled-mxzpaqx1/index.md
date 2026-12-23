@@ -86,4 +86,5 @@ blocks:
           모든 저작권은 각 작가와 필자에게 있습니다.\n"
       }
     hidden: true
+list_order: 3
 ---

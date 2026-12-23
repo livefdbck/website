@@ -122,4 +122,5 @@ related_themes:
   - feedback
   - eternity
   - balance
+list_order: 2
 ---

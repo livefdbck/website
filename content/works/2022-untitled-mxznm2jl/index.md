@@ -24,4 +24,5 @@ blocks:
     main: true
   - type: image
     i: 0
+list_order: 2
 ---

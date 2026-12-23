@@ -25,4 +25,5 @@ images:
     presentation: gmoma
     width: 105
 cover: ./install-01.jpg
+list_order: 2
 ---

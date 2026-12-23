@@ -39,4 +39,5 @@ images:
     presentation: t4-performance
 cover: ./performance-01.jpg
 featured: true
+list_order: 1
 ---

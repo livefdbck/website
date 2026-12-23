@@ -1413,7 +1413,11 @@ function addListTools(token: string) {
 const SITE_BASE = import.meta.env.BASE_URL.replace(/\/$/, '') + (lang === 'ko' ? '/ko' : '');
 async function createWork(token: string, year: number, card: HTMLElement) {
   const slug = `${year}-untitled-${Date.now().toString(36)}`;
-  const md = ['---', 'title: { ko: "무제", en: "Untitled" }', `year: ${year}`, 'forms: []', 'materials: { ko: "", en: "" }', '---', ''].join('\n');
+  // 같은 해 작업들 맨 뒤(오른쪽)에 오도록 순서 번호를 정해요
+  const grid = card.closest('ul.grid');
+  const nums = [...(grid?.querySelectorAll<HTMLElement>('li.card[data-work-id]') ?? [])].map((li, k) => Number(li.dataset.listOrder ?? k + 1));
+  const listOrder = (nums.length ? Math.max(...nums) : 0) + 1;
+  const md = ['---', 'title: { ko: "무제", en: "Untitled" }', `year: ${year}`, `list_order: ${listOrder}`, 'forms: []', 'materials: { ko: "", en: "" }', '---', ''].join('\n');
   card.classList.add('ed-busy');
   card.querySelector('.t')!.textContent = '새 작업 만드는 중…';
   try {
@@ -1565,6 +1569,7 @@ function addWorkCardTools(token: string) {
     const title = li.querySelector('.t')?.textContent?.trim() ?? li.dataset.workId!;
     li.append(workControls(token, li, title, () => li.remove()));
   }
+  if (document.querySelector('section[data-year]')) initCardDrag(token);
   const art = document.querySelector<HTMLElement>('article[data-work-id]');
   if (art) {
     const title = art.querySelector('h1')?.textContent?.trim() ?? art.dataset.workId!;
@@ -1572,6 +1577,52 @@ function addWorkCardTools(token: string) {
     box.classList.add('ed-workpage');
     art.prepend(box);
   }
+}
+
+// ───── 작업 목록: 칸을 끌어서 같은 해 안 순서 바꾸기 ─────
+function initCardDrag(token: string) {
+  let dragging: HTMLElement | null = null;
+  const cards = () => [...document.querySelectorAll<HTMLElement>('section[data-year] li.card[data-work-id]')];
+  for (const li of cards()) {
+    li.draggable = true;
+    li.classList.add('ed-dragcard');
+    li.querySelectorAll('a, img').forEach((x) => ((x as HTMLElement).draggable = false));
+    li.addEventListener('dragstart', (e) => {
+      dragging = li;
+      li.classList.add('ed-dragging');
+      e.dataTransfer!.effectAllowed = 'move';
+      e.dataTransfer!.setData('text/plain', li.dataset.workId!);
+    });
+    li.addEventListener('dragend', async () => {
+      li.classList.remove('ed-dragging');
+      const grid = li.closest('ul.grid')!;
+      dragging = null;
+      // 이 해의 칸 순서대로 1, 2, 3… 번호를 다시 매겨 저장해요
+      const list = [...grid.querySelectorAll<HTMLElement>('li.card[data-work-id]')];
+      let changed = 0;
+      list.forEach((c, k) => {
+        if (c.dataset.listOrder !== String(k + 1)) {
+          c.dataset.listOrder = String(k + 1);
+          setValue(c.dataset.workSrc!, ['list_order'], k + 1);
+          changed++;
+        }
+      });
+      if (changed && (await saveAll(token))) status('순서를 저장했어요. 1~2분 뒤 사이트에 반영돼요.', 6000);
+    });
+    li.addEventListener('dragover', (e) => {
+      if (!dragging || dragging === li || dragging.parentElement !== li.parentElement) return; // 같은 해 안에서만
+      e.preventDefault();
+      const r = li.getBoundingClientRect();
+      const after = e.clientX > r.left + r.width / 2;
+      if (after) li.after(dragging);
+      else li.before(dragging);
+    });
+  }
+  // ＋ 새 작업 칸은 늘 맨 뒤에
+  document.querySelectorAll<HTMLElement>('section[data-year] ul.grid').forEach((g) => g.addEventListener('dragend', () => {
+    const add = g.querySelector('.ed-newcard');
+    if (add) g.append(add);
+  }));
 }
 
 // ───── 작품 페이지: 형식·시리즈·주제어 고르기, 첫 화면에 넣기 ─────

@@ -21,4 +21,5 @@ images:
     presentation: hangaram
     width: 104
 cover: ./01.jpg
+list_order: 1
 ---

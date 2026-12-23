@@ -22,4 +22,5 @@ images:
     presentation: platform-l
     width: 105
 cover: ./01.jpg
+list_order: 1
 ---

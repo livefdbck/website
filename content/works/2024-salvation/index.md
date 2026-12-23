@@ -30,4 +30,5 @@ images:
     pair: true
     gap: 4
 cover: ./install-02.jpg
+list_order: 1
 ---

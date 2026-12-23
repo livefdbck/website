@@ -70,4 +70,5 @@ blocks:
     i: 4
   - type: image
     i: 5
+list_order: 7
 ---

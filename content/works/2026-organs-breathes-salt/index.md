@@ -46,4 +46,5 @@ text:
     Organs, Breathes, Salt transforms the historic Naval Store—a building that has long held the breath of Fremantle harbour—into a living acoustic organ. Acoustic feedback loops are generated and modulated by three interconnected systems: real-time Fremantle weather data (the "Fremantle Doctor" wind), flocking algorithms, and the resonant frequencies of the building itself. Suspended membranes listen, sound, and feed back in an unending circulation.
 
     At the opening, ritual vocalist Sage Pbbbt and bass clarinetist Raras Sukardi entered into direct dialogue alongside—rather than over—the installation, allowing their voices and tones to be absorbed into the building's resonant frequencies and leave behind new sonic crystallizations.
+list_order: 3
 ---

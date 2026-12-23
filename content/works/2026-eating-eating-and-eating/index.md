@@ -39,4 +39,5 @@ text:
     Eating, Eating, and Eating examines contemporary culture absorbed in one-sided visual intake and its hidden metaphors of circulation. Reinterpreting human metabolic functions—ingestion, digestion, and excretion—into sound sculptures and performance, the project absorbs the historical context of an industrial hub to re-illuminate urban byproducts and acoustic data as a recursive feedback system.
 
     The opening performance, Dyspepsia, confronts metabolic fractures of media and industry through extreme bodily resonance. Using a custom breath-feedback device and an intra-oral drum microphone, the mouth is transformed from a channel of consumption into a dynamic organ of acoustic excretion—shattering the smooth illusion of screen-based hyper-ingestion and embodying "post-performance" (tal-yeonju).
+list_order: 1
 ---

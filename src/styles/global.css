@@ -192,3 +192,5 @@ figcaption[data-empty], figcaption .credit[data-empty], .vcap[data-empty] { disp
 .ed-other:empty::after { content: '비어 있음 — 여기에 쓰세요'; color: #bbb; }
 .ed-fallback { color: #999 !important; font-style: italic; }
 dl.meta .ed-other { grid-column: 2; }
+.ed-dragcard { cursor: grab; }
+.ed-dragging { opacity: 0.4; }

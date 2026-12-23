@@ -64,6 +64,7 @@ const works = defineCollection({
       cover: image().optional(),
       featured: z.boolean().default(false),
       order: z.number().optional(),
+      list_order: z.number().optional(), // 작업 목록(연도별)에서의 순서. 편집 모드에서 끌어서 바꿔요
       related_series: z.array(z.string()).default([]),
       recent: z.boolean().default(false),
       draft: z.boolean().default(false), // true 이면 사이트에 안 보임 (숨김)
