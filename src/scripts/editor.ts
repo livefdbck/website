@@ -1029,6 +1029,14 @@ function syncBlockText(el: HTMLElement) {
   const b = model[Number(m[1])];
   if (b) b.text = { ...(b.text ?? {}), [el.dataset.lang ?? lang]: valueOf(el) };
 }
+/** 세로 사진인지: 새로 올린 사진은 표시해 두고, 원래 있던 사진은 그림 크기로 봐요 */
+function isPortraitFig(fig: HTMLElement) {
+  if (fig.dataset.orient) return fig.dataset.orient === 'p';
+  const img = fig.querySelector('img');
+  if (!img) return false;
+  const w = img.naturalWidth || Number(img.getAttribute('width')), hh = img.naturalHeight || Number(img.getAttribute('height'));
+  return !!w && !!hh && hh > w;
+}
 /** 사진 블록: 나란히(pair) 사진은 앞 사진 줄에 붙여요 */
 function regroup() {
   model.forEach((b, k) => {
@@ -1186,16 +1194,23 @@ function initBlocks(token: string) {
     for (const file of files) {
     try {
       if (files.length > 1) status(`사진 ${done + 1}/${files.length}장 올리는 중…`);
+      // 가로 사진은 크기 101(화면 폭 가득), 세로 사진은 바로 앞 세로 사진과 두 장씩 나란히
+      const bmp = await createImageBitmap(file);
+      const portrait = bmp.height > bmp.width;
+      bmp.close();
       const { name, preview } = await uploadImage(token, src, file);
       const i = Number(blocksRoot!.dataset.imageCount);
-      setValue(src, ['images', i], { file: name });
       const k = model.length;
+      const prevFig = model[k - 1]?.type === 'image' ? figOf(k - 1) : undefined;
+      const pair = portrait && !!prevFig && isPortraitFig(prevFig) && !prevFig.dataset.pair;
+      setValue(src, ['images', i], portrait ? (pair ? { file: name, pair: true } : { file: name }) : { file: name, width: 101 });
       const w = h(`<div class="blk" data-type="image"></div>`);
-      const fig = h(`<figure data-img="${i}" data-img-base="images.${i}" data-img-field="file" data-img-src="${src}" data-blk="${k}"><img src="${preview}" alt="" data-src="${src}" data-field="images.${i}.file" data-kind="image"><figcaption><span data-src="${src}" data-field="images.${i}.caption" data-kind="plain" data-bi="1"></span><div class="credit" data-empty>Photo: <span data-src="${src}" data-field="images.${i}.credit" data-kind="plain"></span></div></figcaption></figure>`);
+      const fig = h(`<figure data-img="${i}" data-img-base="images.${i}" data-img-field="file" data-img-src="${src}" data-blk="${k}" data-orient="${portrait ? 'p' : 'l'}"${pair ? ' data-pair="1"' : ''}><img src="${preview}" alt="" data-src="${src}" data-field="images.${i}.file" data-kind="image"><figcaption><span data-src="${src}" data-field="images.${i}.caption" data-kind="plain" data-bi="1"></span><div class="credit" data-empty>Photo: <span data-src="${src}" data-field="images.${i}.credit" data-kind="plain"></span></div></figcaption></figure>`);
       (w as any).fig = fig;
       push({ type: 'image', i }, w);
       blocksRoot!.dataset.imageCount = String(i + 1);
       layoutBlocks(); // 먼저 페이지에 붙인 뒤에 도구를 달아요
+      if (!portrait) applyWidth(fig, 101);
       addImageTools(token, fig);
       fig.querySelectorAll<HTMLElement>('figcaption [data-field]').forEach(editable);
       // 캡션은 한글·영문 칸을 함께 열어 둬요
