@@ -18,6 +18,8 @@ videos:
     caption:
       ko: 연결된 악보, 3채널 비디오, 2:02, 2020
   - youtube: https://youtu.be/UsqNPuU8o2c?si=JSFdR-0SG80ct-aS
+    caption:
+      ko: 결(結)의악보, 단채널 비디오 프로젝션, 6분 59초, 2021
 blocks:
   - type: text
     main: true
