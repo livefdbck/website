@@ -4,10 +4,10 @@ title: { ko: 소개, en: About }
 name: { ko: 한재석, en: JSUK HAN }
 disciplines: { ko: 사운드 / 설치 / 퍼포먼스, en: Sound / Installation / Performance }
 links:
-  - { label: Instagram @livefdbck, url: "https://www.instagram.com/livefdbck/" }
-  - { label: YouTube @livefdbck, url: "https://www.youtube.com/@livefdbck" }
-  - label: livefdbck.bandcamp.com/
-    url: https://livefdbck.bandcamp.com/
+  # header: true 인 링크만 머리글(왼쪽 위)에도 보여요
+  - { label: Instagram @livefdbck, url: "https://www.instagram.com/livefdbck/", header: true }
+  - { label: YouTube @livefdbck, url: "https://www.youtube.com/@livefdbck", header: true }
+  - { label: Bandcamp @livefdbck, url: "https://livefdbck.bandcamp.com/" }
   # 이메일을 공개하려면 아래 줄의 # 을 지우고 주소를 적으세요.
   # - { label: Email, url: "mailto:이메일주소" }
 contacts:

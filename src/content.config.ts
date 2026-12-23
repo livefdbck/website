@@ -121,10 +121,10 @@ const pages = defineCollection({
       title: bi,
       name: bi.optional(),
       disciplines: bi.optional(),
-      links: z.array(z.object({ label: z.string(), url: z.string() })).default([]),
+      links: z.array(z.object({ label: z.string(), url: z.string().default(''), header: z.boolean().optional() })).default([]), // header: true 이면 머리글에도 보여요
       year_labels: z.record(z.string(), z.string()).optional(), // 작업 목록의 연도 제목 바꾸기
       bio_title: bi.optional(), // 소개 페이지 바이오 제목
-      contacts: z.array(z.object({ label: z.string(), value: z.string() })).default([]), // 연락처 (소개 페이지)
+      contacts: z.array(z.object({ label: z.string(), value: z.string().default('') })).default([]), // 연락처 (소개 페이지)
       themes: z
         .array(z.object({ id: themeName, name: bi, summary: bi.optional() }))
         .default([]),

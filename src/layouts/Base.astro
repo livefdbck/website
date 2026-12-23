@@ -32,7 +32,7 @@ const src = about.filePath;
         <p class="who" data-links-src={src} data-links-count={d.links.length}>
           <a class="name" href={url('/', lang)}><strong><span data-scope="header" {...ed(src, 'name.en', 'plain', false)}>{d.name?.en}</span> <span data-scope="header" {...ed(src, 'name.ko', 'plain', false)}>{d.name?.ko}</span></strong></a><br />
           <a href={url('/works/', lang)}><span data-scope="header" {...ed(src, 'disciplines')}>{t(d.disciplines, lang)}</span></a><br />
-          <a class="who-links" href={url('/about/', lang)}>{d.links.map((l, i) => (<>{i > 0 && <br />}<span data-scope="header" {...ed(src, `links.${i}.label`, 'plain', false)}>{l.label}</span></>))}</a>
+          <a class="who-links" href={url('/about/', lang)}>{d.links.map((l, i) => [l, i] as const).filter(([l]) => l.header).map(([l, i], n) => (<>{n > 0 && <br />}<span data-scope="header" {...ed(src, `links.${i}.label`, 'plain', false)}>{l.label}</span></>))}</a>
         </p>
         <nav class="lang" aria-label="Language">
           <a href={url(rest, 'en')} aria-current={lang === 'en' ? 'true' : undefined} hreflang="en">EN</a>
