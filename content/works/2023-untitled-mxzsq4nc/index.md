@@ -6,7 +6,7 @@ forms:
   - installation
   - performance
 materials: { ko: "스피커, 금속막대, 나무프레임, 조명, 그물", en: "Speakers, metal rods, wood frame, lighting, nets" }
-list_order: 3
+list_order: 2
 venue:
   ko: 백남준 아트센터
   en: Nam June Paik art center
