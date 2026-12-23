@@ -17,6 +17,7 @@ videos:
   - youtube: https://youtu.be/ZzGOJ_B3eVA?si=9UdGmvzp-x5aG9vS
     caption:
       ko: 연결된 악보, 3채널 비디오, 2:02, 2020
+  - youtube: https://youtu.be/UsqNPuU8o2c?si=JSFdR-0SG80ct-aS
 blocks:
   - type: text
     main: true
@@ -24,4 +25,6 @@ blocks:
     j: 0
   - type: video
     j: 1
+  - type: video
+    j: 2
 ---
