@@ -22,6 +22,8 @@ images:
     width: 101
     caption:
       ko: 모호한 경계자, 6대의 AI스피커, 와이어, 흡음재 등, 사운드 설치, 2021
+  - file: dsc-4774-mxznh7d0.webp
+    width: 101
 blocks:
   - type: text
     main: true
@@ -29,4 +31,6 @@ blocks:
     i: 0
   - type: image
     i: 1
+  - type: image
+    i: 2
 ---
