@@ -33,8 +33,6 @@ blocks:
     i: 6
   - type: image
     i: 7
-  - type: image
-    i: 8
 venue:
   ko: 윈드밀, 서울
   en: Windmill, Seoul
@@ -83,8 +81,6 @@ images:
     caption:
       en: "Sound performance view, performer: Taeyeon Kim"
       ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
-  - file: image-mxzufnxo.webp
-    width: 101
   - file: 2-1-mxzufpfl.webp
     width: 101
 ---
