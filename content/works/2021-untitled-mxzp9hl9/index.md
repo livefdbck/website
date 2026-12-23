@@ -15,6 +15,8 @@ videos:
     caption:
       ko: 연(連)의악보, 2채널 비디오 프로젝션, 4분 48초, 2021
   - youtube: https://youtu.be/ZzGOJ_B3eVA?si=9UdGmvzp-x5aG9vS
+    caption:
+      ko: 연결된 악보, 3채널 비디오, 2:02, 2020
 blocks:
   - type: text
     main: true
