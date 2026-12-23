@@ -35,6 +35,8 @@ blocks:
     i: 7
   - type: image
     i: 8
+  - type: image
+    i: 9
 venue:
   ko: 윈드밀, 서울
   en: Windmill, Seoul
@@ -89,5 +91,7 @@ images:
       ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
       en: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
   - file: image-mxzujcpt.webp
+    width: 101
+  - file: 1-mxzujibm.webp
     width: 101
 ---
