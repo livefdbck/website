@@ -1,5 +1,5 @@
 ---
-title: { ko: "전시 <라디오 샤워>", en: "Exhibition <Radio shower>" }
+title: { ko: "전시 <Radio shower: 3-3000Mhz음감회>", en: "Exhibition <Radio shower: 3-3000Mhz listening session>" }
 year: 2022
 forms:
   - sound
@@ -9,6 +9,9 @@ forms:
 materials: { ko: "", en: "" }
 videos:
   - youtube: https://youtu.be/sAX9DHi4C-U?si=bQV0zNAc3J-Jj8yq
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 아카이브 비디오, 2022"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Archive video, 2022"
 blocks:
   - type: text
     main: true
@@ -45,13 +48,28 @@ images:
   - file: 2-1-mxzu3bnx.webp
     width: 101
     pair: true
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
   - file: 2-mxzu3d9b.webp
     pair: true
   - file: 2-mxzu3gbm.webp
     width: 101
+    caption:
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
   - file: 3-mxzu3i35.webp
     width: 101
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
   - file: 4-mxzu3k1e.webp
     width: 101
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
   - file: 6-mxzu3ldn.webp
+    caption:
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
 ---
