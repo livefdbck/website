@@ -16,8 +16,12 @@ text:
 images:
   - file: dsc-4745-mxzn8qq8.webp
     width: 101
+    caption:
+      ko: 모호한 경계자, 6대의 AI스피커, 와이어, 흡음재 등, 사운드 설치, 2021
   - file: dsc-4759-mxzn8tdm.webp
     width: 101
+    caption:
+      ko: 모호한 경계자, 6대의 AI스피커, 와이어, 흡음재 등, 사운드 설치, 2021
 blocks:
   - type: text
     main: true
