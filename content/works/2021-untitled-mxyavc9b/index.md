@@ -14,7 +14,7 @@ images:
   - file: dsc-4835-mxycpt3p.webp
     width: 101
     caption:
-      ko: 모호한 경계자, 전시전경, OCI 미술관, 서울
+      ko: "피드백커: 모호한 경계자, 전시전경, OCI 미술관, 서울"
       en: ambiguous borderer, installation view, OCI museum, Seoul
   - file: dsc-4840-mxycyb88.webp
     caption:
