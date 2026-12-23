@@ -19,19 +19,23 @@ images:
   - file: dsc-4840-mxycyb88.webp
     caption:
       en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 105cm X 180cm, 2021
   - file: dsc-4848-mxycys1f.webp
     pair: true
     gap: 4
     caption:
       en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 105cm X 180cm, 2021
   - file: dsc-4850-mxycz5tj.webp
     caption:
       en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 105cm X 180cm, 2021
   - file: dsc-4851-mxyczk5o.webp
     pair: true
     gap: 4
     caption:
       en: From the object, printed paper on wood panel, 105cm X 180cm, 2021
+      ko: 사물로부터, 나무패널에 인쇄된 종이 배접, 105cm X 180cm, 2021
 videos:
   - youtube: https://youtu.be/lSEK7TcnK2s?si=Y1bgT73vQMBFfak5
     caption:
