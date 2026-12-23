@@ -13,7 +13,7 @@ venue:
 videos:
   - youtube: https://youtu.be/U8UO2n0iYPE?si=x8PyLMDcdwsx_W25
     caption:
-      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 김준수, 준도, 한재석"
+      ko: "오프닝 퍼포먼스 <센트럴 도그마> 전경, 퍼포머: 김준수, 준도, 한재석 Opening performance <Central dogma>, performer: Junsoo Kim, Jundo, JSUK HAN"
 blocks:
   - type: text
     main: true
