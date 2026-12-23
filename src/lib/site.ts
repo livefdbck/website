@@ -40,6 +40,7 @@ export const ui = {
   form: { en: 'Form', ko: '형식' },
   materials: { en: 'Materials', ko: '재료' },
   dimensions: { en: 'Dimensions', ko: '크기' },
+  venue: { en: 'Venue', ko: '장소' },
   duration: { en: 'Duration', ko: '길이' },
   series: { en: 'Project', ko: '프로젝트' },
   themes: { en: 'Themes', ko: '주제' },

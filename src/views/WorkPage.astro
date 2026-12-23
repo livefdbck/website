@@ -74,6 +74,7 @@ const yt = (link: string) => `https://www.youtube-nocookie.com/embed/${youtubeId
         <dd data-forms={JSON.stringify(d.forms)}>{formOrder(d.forms).map((f) => formNames[f]?.[lang] ?? f).join(' · ')}</dd></div>
       <div class="row" data-empty={t(d.materials, lang) ? undefined : ''}><dt>{ui.materials[lang]}</dt><dd {...ed(src, 'materials')}>{t(d.materials, lang)}</dd></div>
       <div class="row" data-empty={d.dimensions ? undefined : ''}><dt>{ui.dimensions[lang]}</dt><dd {...ed(src, 'dimensions')}>{d.dimensions && t(d.dimensions, lang)}</dd></div>
+      <div class="row" data-empty={d.venue ? undefined : ''}><dt>{ui.venue[lang]}</dt><dd {...ed(src, 'venue')}>{d.venue && t(d.venue, lang)}</dd></div>
       <div class="row" data-duration data-video-work={d.video_work || d.duration ? '1' : undefined} data-empty={d.duration ? undefined : ''}><dt>{ui.duration[lang]}</dt><dd {...ed(src, 'duration')}>{d.duration && t(d.duration, lang)}</dd></div>
       <div class="row" data-empty={series ? undefined : ''}><dt>{ui.series[lang]}</dt><dd data-series={d.series ?? ''}>
         {series && (<>{parent && (<><a href={url(`/series/${parent.id}/`, lang)}>{t(parent.data.title, lang)}</a> › </>)}

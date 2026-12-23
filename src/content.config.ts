@@ -27,6 +27,7 @@ const works = defineCollection({
       forms: z.array(z.string()).default([]),
       materials: bi,
       dimensions: bi.optional(),
+      venue: bi.optional(), // 이 작업을 전시·공연한 곳 (예: OCI 미술관, 서울)
       duration: bi.optional(),
       video_work: z.boolean().optional(), // 영상 작업이면 길이(duration) 칸이 보여요
       presentations: z
