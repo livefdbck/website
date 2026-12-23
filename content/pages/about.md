@@ -6,6 +6,8 @@ disciplines: { ko: 사운드 / 설치 / 퍼포먼스, en: Sound / Installation /
 links:
   - { label: Instagram @livefdbck, url: "https://www.instagram.com/livefdbck/" }
   - { label: YouTube @livefdbck, url: "https://www.youtube.com/@livefdbck" }
+  - label: livefdbck.bandcamp.com/
+    url: https://livefdbck.bandcamp.com/
   # 이메일을 공개하려면 아래 줄의 # 을 지우고 주소를 적으세요.
   # - { label: Email, url: "mailto:이메일주소" }
 contacts:
