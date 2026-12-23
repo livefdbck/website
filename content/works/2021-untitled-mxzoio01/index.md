@@ -27,16 +27,34 @@ text:
 images:
   - file: dsc-4687-mxzp1ptf.webp
     width: 101
+    caption:
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
   - file: dsc-4690-mxzp1spw.webp
     width: 101
+    caption:
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
   - file: dsc-4692-mxzp1vps.webp
     width: 101
+    caption:
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
   - file: dsc-4702-mxzp1zb4.webp
     width: 101
+    caption:
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
   - file: dsc-4704-mxzp2329.webp
     width: 101
+    caption:
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
   - file: dsc-4709-mxzp260g.webp
     width: 101
+    caption:
+      en: Labyrinth,  2ch video projectors, screen and media player, 8hour loop, 2021
+      ko: 미궁, 2채널 비디오 프로젝션, 스크린, 미디어 플레이어 등, 8시간 루프 재생, 2021
 blocks:
   - type: text
     main: true
