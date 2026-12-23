@@ -31,6 +31,12 @@ blocks:
     i: 5
   - type: image
     i: 6
+  - type: image
+    i: 7
+  - type: image
+    i: 8
+  - type: image
+    i: 9
 venue:
   ko: 윈드밀, 서울
   en: Windmill, Seoul
@@ -79,4 +85,10 @@ images:
     caption:
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
       ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+  - file: 1-mxzufm6z.webp
+    width: 101
+  - file: image-mxzufnxo.webp
+    width: 101
+  - file: 2-1-mxzufpfl.webp
+    width: 101
 ---
