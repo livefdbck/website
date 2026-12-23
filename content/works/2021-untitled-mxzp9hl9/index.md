@@ -12,6 +12,8 @@ text:
     Utility poles are vital connectors and mediators that deliver electricity from power plants to our daily lives, rigged with a variety of different components. Yet, despite the unique character they give to each neighborhood, these poles are unfortunately fading into history due to recent undergrounding initiatives and overhead cable maintenance projects. Through this work, these objects break free from their original, passive functions and transition into new purposes via encounters and combinations with other objects. Transformed into graphic scores, the utility poles and their surrounding environments are converted into musical scales with specific pitches through a set of rules established by the artist, which are then composed into unpredictable music through random variations. At the same time, these scored poles and wires capture the passage of time in a changing neighborhood, recorded as moments where the relationships between multiple objects converge.
 videos:
   - youtube: https://youtu.be/ZdWqNwXIA0c?si=2xeFsXAbLvOQhQoK
+    caption:
+      ko: 연(連)의악보, 2채널 비디오 프로젝션, 4분 48초, 2021
 blocks:
   - type: text
     main: true
