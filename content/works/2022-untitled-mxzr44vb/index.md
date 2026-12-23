@@ -54,9 +54,10 @@ images:
     width: 101
   - file: 2-1-mxzu3bnx.webp
     width: 101
-  - file: 2-mxzu3d9b.webp
   - file: 1-mxzu3f0v.webp
     width: 101
+  - file: 2-mxzu3d9b.webp
+    pair: true
   - file: 2-mxzu3gbm.webp
     width: 101
   - file: 3-mxzu3i35.webp
