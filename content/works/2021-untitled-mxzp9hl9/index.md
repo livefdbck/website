@@ -29,6 +29,11 @@ blocks:
     j: 1
   - type: video
     j: 2
+  - type: image
+    i: 0
 dimensions:
   ko: 가변크기
+images:
+  - file: image-mxzpx6q1.webp
+    width: 101
 ---
