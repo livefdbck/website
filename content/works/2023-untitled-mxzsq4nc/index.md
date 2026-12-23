@@ -25,6 +25,10 @@ blocks:
     i: 1
   - type: image
     i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
 text:
   ko: |
     랜덤액세스 프로젝트 3.0으로 선정된 한재석 작가의 설치 '센트럴 도그마'(2023)가 백남준아트센터 제2전시실 특별전 '트랜스미션: 너에게 닿기를' 공간 한가운데서 전시 하였다. 한재석은 입력과 출력, 수신과 발신 등 의사소통의 한 형태로서 피드백의 원리를 설치 작업으로 구현해 전시 공간에서 빛과 소리 요소를 극대화한다.
@@ -44,4 +48,8 @@ images:
   - file: 2-mxzv6rn4.webp
   - file: perform2-mxzv76mt.webp
     pair: true
+  - file: perform1-mxzv7jwx.webp
+    width: 101
+  - file: perform3-mxzv7lxp.webp
+    width: 101
 ---
