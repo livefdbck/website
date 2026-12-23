@@ -2,7 +2,7 @@
 // - 로그인(GitHub 토큰)한 브라우저에서만 동작합니다. 방문자에게는 불러오지도 않아요.
 // - [data-src][data-field] 가 달린 글자·사진을 화면에서 바로 고치고, '저장'을 누르면
 //   GitHub 저장소의 원본 파일(content/…)을 고쳐 커밋합니다. 1~2분 뒤 사이트에 반영돼요.
-import { parseDocument } from 'yaml';
+import { parseDocument, isCollection } from 'yaml';
 import TurndownService from 'turndown';
 import { marked } from 'marked';
 
@@ -96,6 +96,32 @@ function mark(el: HTMLElement) {
 }
 const count = () => [...ops.values()].reduce((n, l) => n + l.length, 0);
 
+/** 비어 있는 칸을 지울 때, 위 칸(예: dimensions)이 아예 없으면 그냥 넘어가요. 지우고 나서 빈 묶음이 남으면 그것도 지워요. */
+function safeDelete(doc: any, path: Path) {
+  for (let n = 1; n < path.length; n++) {
+    const parent = doc.getIn(path.slice(0, n), true);
+    if (!parent || !isCollection(parent)) return;
+  }
+  doc.deleteIn(path);
+  for (let n = path.length - 1; n > 0; n--) {
+    const parent: any = doc.getIn(path.slice(0, n), true);
+    if (isCollection(parent) && parent.items.length === 0 && typeof path[n - 1] === 'string') doc.deleteIn(path.slice(0, n));
+    else break;
+  }
+}
+/** 값 쓰기: 위 칸이 글자 하나(예: dimensions: 가변크기)로 되어 있으면 묶음으로 바꿔서 써요 */
+function safeSet(doc: any, path: Path, value: unknown) {
+  for (let n = 1; n < path.length; n++) {
+    const parent = doc.getIn(path.slice(0, n), true);
+    if (parent != null && !isCollection(parent)) {
+      const old = String((parent as any).value ?? '').trim();
+      const keep = old ? { [/[가-힣]/.test(old) ? 'ko' : 'en']: old } : {};
+      doc.setIn(path.slice(0, n), doc.createNode(keep));
+      break;
+    }
+  }
+  doc.setIn(path, value);
+}
 async function saveAll(token: string): Promise<boolean> {
   if (!count()) return true;
   status('저장하는 중…');
@@ -109,8 +135,8 @@ async function saveAll(token: string): Promise<boolean> {
           const doc = parseDocument(m[1]);
           for (const o of list) {
             if (o.t === 'set') {
-              if (o.value === '' || o.value === '\n' || o.value === null) doc.deleteIn(o.path);
-              else doc.setIn(o.path, o.value);
+              if (o.value === '' || o.value === '\n' || o.value === null) safeDelete(doc, o.path);
+              else safeSet(doc, o.path, o.value);
             } else {
               const seq: any = doc.getIn(o.arr, true);
               if (!seq?.items) continue;
