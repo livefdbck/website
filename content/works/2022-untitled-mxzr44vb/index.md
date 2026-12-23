@@ -14,6 +14,24 @@ blocks:
     main: true
   - type: video
     j: 0
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
+  - type: image
+    i: 7
+  - type: image
+    i: 8
 venue:
   ko: 윈드밀, 서울
   en: Windmill, Seoul
@@ -29,4 +47,21 @@ text:
       
 
     앞서 언급했듯 이번 프로젝트는 들을 수 있는 가청 주파수의 진동수를 넘어, 분당 30,000 – 3,000,000번 진동하는 라디오 웨이브들을 감상하고 더 나아가 이 전파들과 공명하여 보는 것이다. 마치 어렸을 적 목적 없이 떨어지는 빗물에 자유롭게 몸을 적시 듯, 우리 주변에 항시 존재하는 전파들을 받아들이고 보이지 않는 것들에 대해 고찰하고자 한다.
+images:
+  - file: 1-mxzu38ni.webp
+    width: 101
+  - file: image-mxzu3a5n.webp
+    width: 101
+  - file: 2-1-mxzu3bnx.webp
+    width: 101
+  - file: 2-mxzu3d9b.webp
+  - file: 1-mxzu3f0v.webp
+    width: 101
+  - file: 2-mxzu3gbm.webp
+    width: 101
+  - file: 3-mxzu3i35.webp
+    width: 101
+  - file: 4-mxzu3k1e.webp
+    width: 101
+  - file: 6-mxzu3ldn.webp
 ---
