@@ -83,10 +83,12 @@ images:
   - file: 2-mxzuetcq.webp
     pair: true
     caption:
-      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
-      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
+      en: "Sound performance view, performer: Taeyeon Kim"
+      ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
   - file: 1-mxzufm6z.webp
     width: 101
+    caption:
+      ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
   - file: image-mxzufnxo.webp
     width: 101
   - file: 2-1-mxzufpfl.webp
