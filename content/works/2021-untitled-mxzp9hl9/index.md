@@ -14,9 +14,12 @@ videos:
   - youtube: https://youtu.be/ZdWqNwXIA0c?si=2xeFsXAbLvOQhQoK
     caption:
       ko: 연(連)의악보, 2채널 비디오 프로젝션, 4분 48초, 2021
+  - youtube: https://youtu.be/ZzGOJ_B3eVA?si=9UdGmvzp-x5aG9vS
 blocks:
   - type: text
     main: true
   - type: video
     j: 0
+  - type: video
+    j: 1
 ---
