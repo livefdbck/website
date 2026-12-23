@@ -16,6 +16,9 @@ related_themes:
 images:
   - file: image-mxzrvapn.webp
     width: 101
+    caption:
+      ko: 먹이 속에 유령들, 8개의 마이크, 8개의 스피커, 컴퓨터, 오디오 인터페이스, 가변크기, 2022
+      en: Ghost in the feed, 8 speakers and 8 microphones, sound installation, 2022
 blocks:
   - type: text
     main: true
