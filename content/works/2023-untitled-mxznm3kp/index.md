@@ -1,7 +1,12 @@
 ---
 title: { ko: "전시 <팰린드롬>", en: "Exhibition <palindrome>" }
 year: 2023
-forms: []
+forms:
+  - flat
+  - sculpture
+  - sound
+  - installation
+  - video
 materials: { ko: "", en: "" }
 text:
   ko: |
@@ -109,4 +114,12 @@ blocks:
     i: 12
   - type: image
     i: 13
+venue:
+  en: Incheon Art Platform G3
+  ko: 인천아트플랫폼 G3
+series: feedback-systems
+related_themes:
+  - feedback
+  - eternity
+  - balance
 ---
