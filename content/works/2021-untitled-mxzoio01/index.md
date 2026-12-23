@@ -24,4 +24,32 @@ text:
       
 
     The Labyrinth series explores human temporality and the repetitive structure of lived experience, centering on the relationship between the moment and eternity. Grounded in Gilles Deleuze’s concept of difference and repetition, the work seeks to render—both visually and sonically—the sensation of time endlessly circulating within everyday repetition. The video piece employs the image of a navigation system endlessly guiding a vehicle along a circular road, serving as a metaphor for a human life that repeats without ever reaching a final destination. The repetition within the video is not merely an expression of monotony; rather, through the loop itself, it becomes a process of reflection that requestions the fundamental conditions of existence.
+images:
+  - file: dsc-4687-mxzp1ptf.webp
+    width: 101
+  - file: dsc-4690-mxzp1spw.webp
+    width: 101
+  - file: dsc-4692-mxzp1vps.webp
+    width: 101
+  - file: dsc-4702-mxzp1zb4.webp
+    width: 101
+  - file: dsc-4704-mxzp2329.webp
+    width: 101
+  - file: dsc-4709-mxzp260g.webp
+    width: 101
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
 ---
