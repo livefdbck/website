@@ -76,4 +76,7 @@ images:
       en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
   - file: 2-mxzuetcq.webp
     pair: true
+    caption:
+      en: "Exhibition <Radio shower: 3-3000Mhz listening session>, Installation view, Windmill, Seoul"
+      ko: "전시 <Radio shower: 3-3000Mhz음감회>, 전시전경, 윈드밀, 서울"
 ---
