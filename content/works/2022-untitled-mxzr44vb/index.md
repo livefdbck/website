@@ -88,10 +88,16 @@ images:
   - file: 2-1-mxzufpfl.webp
     width: 101
     caption:
-      ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
-      en: "사운드 퍼포먼스 전경, 퍼포머: 김태연"
+      ko: "사운드 퍼포먼스 전경, 퍼포머: 전민제"
+      en: "Sound performance view, performer: Minje Jeon"
   - file: image-mxzujcpt.webp
     width: 101
+    caption:
+      ko: "사운드 퍼포먼스 전경, 퍼포머: 한재석"
+      en: "Sound performance view, performer: JSUK HAN"
   - file: 1-mxzujibm.webp
     width: 101
+    caption:
+      en: "Sound performance view, performer: Taeyeon Kim, Minje Jeon, JSUK HAN"
+      ko: "사운드 퍼포먼스 전경, 퍼포머: 김태연, 전민제, 한재석"
 ---
