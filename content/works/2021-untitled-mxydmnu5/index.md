@@ -24,10 +24,16 @@ images:
       ko: 모호한 경계자, 6대의 AI스피커, 와이어, 흡음재 등, 사운드 설치, 2021
   - file: dsc-4774-mxznh7d0.webp
     width: 101
+    caption:
+      ko: "피드백커: 모호한 경계자, 전시전경, OCI 미술관, 서울"
   - file: dsc-4740-mxznhh90.webp
     width: 101
+    caption:
+      ko: "피드백커: 모호한 경계자, 전시전경, OCI 미술관, 서울"
   - file: dsc-4717-mxzni3uq.webp
     width: 101
+    caption:
+      ko: "피드백커: 모호한 경계자, 전시전경, OCI 미술관, 서울"
 blocks:
   - type: text
     main: true
