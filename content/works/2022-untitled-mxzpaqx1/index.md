@@ -1,6 +1,16 @@
 ---
-title: { ko: "무제", en: "Untitled" }
+title: { ko: "먹이 속에 유령들", en: "Ghost in the feed" }
 year: 2022
-forms: []
-materials: { ko: "", en: "" }
+forms:
+  - sound
+  - installation
+materials: { ko: "8개의 마이크, 8개의 스피커, 컴퓨터, 오디오 인터페이스", en: "8 speakers and 8 microphones, computer, audio interface" }
+dimensions:
+  ko: 가변크기
+venue:
+  ko: This is not a church (TINC)
+  en: This is not a church (TINC)
+series: audio-feedback
+related_themes:
+  - feedback
 ---
