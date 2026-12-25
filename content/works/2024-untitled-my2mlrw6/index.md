@@ -34,6 +34,12 @@ blocks:
     i: 2
   - type: image
     i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
 series: flocking-feedback
 related_themes:
   - feedback
@@ -46,5 +52,10 @@ images:
     width: 101
   - file: 3-my2r3o0u.webp
   - file: 4-my2r3rar.webp
+    pair: true
+  - file: 5-my2rjm0p.webp
+    width: 101
+  - file: 6-my2rjp9y.webp
+  - file: 7-my2rjs0g.webp
     pair: true
 ---
