@@ -13,8 +13,14 @@ related_themes:
   - feedback
 videos:
   - youtube: https://youtu.be/LEV10FvFSDE?si=hNeOnRpLZqkqC70S
+    caption:
+      ko: "하울링 벌트1, 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 고휘"
   - youtube: https://youtu.be/KXvlxMRlRqg?si=qubxJDn32FrYMk_R
+    caption:
+      ko: "하울링 벌트2, 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 송지윤"
   - youtube: https://youtu.be/-Et71QbLQw8?si=TBr_zDSGVntV8fq1
+    caption:
+      ko: "하울링 벌트3, 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 진상태"
 blocks:
   - type: text
     main: true
