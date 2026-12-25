@@ -34,8 +34,6 @@ images:
     pair: true
   - file: 20240428-0202-my2lufnx.webp
     width: 101
-  - file: 20240428-0203-my2lui3e.webp
-    width: 101
   - file: 20240428-0102-my2lzu17.webp
   - file: 20240428-0205-my2luk0u.webp
     pair: true
@@ -64,6 +62,4 @@ blocks:
     i: 6
   - type: image
     i: 7
-  - type: image
-    i: 8
 ---
