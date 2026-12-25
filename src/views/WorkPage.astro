@@ -35,7 +35,7 @@ else {
 d.images.forEach((_, i) => !model.some((b) => b.type === 'image' && b.i === i) && model.push({ type: 'image', i }));
 d.videos.forEach((_, j) => !model.some((b) => b.type === 'video' && b.j === j) && model.push({ type: 'video', j }));
 // 나란히(pair) 사진은 앞 사진 칸에 함께 그려요
-const ok = (b: Blk) => (b.type === 'image' ? !!d.images[b.i!] : b.type === 'video' ? !!d.videos[b.j!] : b.type === 'presentation' ? ids.has(b.id!) : true);
+const ok = (b: Blk) => (b.type === 'image' ? !!d.images[b.i!]?.file : b.type === 'video' ? !!d.videos[b.j!] : b.type === 'presentation' ? ids.has(b.id!) : true);
 const mergedInto = model.map((b, k) => {
   if (b.type !== 'image' || !ok(b) || !d.images[b.i!].pair) return -1;
   let p = k - 1;

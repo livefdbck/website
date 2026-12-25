@@ -8,10 +8,10 @@ const { works, lang, showOrder = false } = Astro.props;
 const thumbOf = (w: Work) => {
   const d = w.data;
   if (d.cover) return d.cover;
-  const picked = d.images.find((im) => im.cover);
+  const picked = d.images.find((im) => im.cover && im.file);
   if (picked) return picked.file;
-  const shown = d.blocks?.find((b: any) => b.type === 'image' && !b.hidden && d.images[b.i]) as any;
-  return (shown ? d.images[shown.i] : d.images[0])?.file;
+  const shown = d.blocks?.find((b: any) => b.type === 'image' && !b.hidden && d.images[b.i]?.file) as any;
+  return (shown ? d.images[shown.i] : d.images.find((im) => im.file))?.file;
 };
 ---
 {works.length === 0 ? (

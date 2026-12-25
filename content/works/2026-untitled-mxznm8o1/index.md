@@ -81,7 +81,8 @@ images:
     caption:
       ko: "Cavités, Souffle, Taxidermie, 퍼포먼스 전경: 시테 로비및 오디토리움, 퍼포머: 한재석"
   - file: 7-my2nm276.webp
-  - pair: true
+  - file: 8-my2nm43a.webp
+    pair: true
     caption:
       ko: "Cavités, Souffle, Taxidermie, 퍼포먼스 전경: 시테 로비및 오디토리움, 퍼포머: 한재석"
   - file: 9-my2nm5wa.webp

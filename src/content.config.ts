@@ -46,7 +46,7 @@ const works = defineCollection({
       images: z
         .array(
           z.object({
-            file: image(),
+            file: image().optional(), // 비어 있으면 그 사진만 안 보이고 사이트는 그대로 만들어져요
             presentation: z.string().optional(),
             caption: bi.optional(),
             credit: z.string().optional(),

@@ -8,7 +8,7 @@ import ImageRows from './ImageRows.astro';
 interface Props { work: Work; lang: Lang; presentation?: string }
 const { work, lang, presentation } = Astro.props;
 const d = work.data;
-const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => !presentation || img.presentation === presentation);
+const imgs = d.images.map((img, i) => ({ ...img, i })).filter((img) => img.file && (!presentation || img.presentation === presentation));
 const src = work.filePath;
 const vids = d.videos.map((v, j) => ({ ...v, j })).filter((v) => !presentation || v.presentation === presentation);
 const cap = caption(work, presentation ?? imgs[0]?.presentation, lang);
