@@ -34,6 +34,4 @@ blocks:
     j: 0
   - type: image
     i: 0
-  - type: image
-    i: 1
 ---
