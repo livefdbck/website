@@ -26,9 +26,25 @@ blocks:
     j: 1
   - type: video
     j: 2
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
 series: flocking-feedback
 related_themes:
   - feedback
 venue:
   ko: 문화역 서울 284 (언폴드엑스)
+images:
+  - file: 1-my2r3h9i.webp
+    width: 101
+  - file: 2-my2r3k9m.webp
+    width: 101
+  - file: 3-my2r3o0u.webp
+  - file: 4-my2r3rar.webp
+    pair: true
 ---
