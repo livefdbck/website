@@ -1,5 +1,5 @@
 ---
-title: { ko: "영소-닉", en: "Youngso-Nic" }
+title: { ko: "영소닉", en: "Youngso-Nic" }
 year: 2024
 list_order: 3
 forms: []
@@ -23,4 +23,9 @@ blocks:
     j: 1
   - type: video
     j: 2
+series: flocking-feedback
+related_themes:
+  - feedback
+venue:
+  ko: 문화역 서울 284 (언폴드엑스)
 ---
