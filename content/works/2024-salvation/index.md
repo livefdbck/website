@@ -29,7 +29,6 @@ images:
     gap: 4
   - file: 20240428-0101-my2ltyea.webp
     width: 101
-  - file: 20240428-0102-my2lu0xb.webp
   - file: 20240428-0105-my2lu3lf.webp
     width: 101
   - file: 20240428-0106-my2lu5qh.webp
@@ -72,6 +71,4 @@ blocks:
     i: 8
   - type: image
     i: 9
-  - type: image
-    i: 10
 ---
