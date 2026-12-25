@@ -30,4 +30,33 @@ blocks:
     j: 1
   - type: video
     j: 2
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
+images:
+  - file: 1-my2ogd50.webp
+    width: 101
+  - file: 2-my2ogfu9.webp
+    width: 101
+  - file: 3-my2ogilu.webp
+    width: 101
+  - file: 4-my2ogkxs.webp
+    width: 101
+  - file: 5-my2ogmvu.webp
+    width: 101
+  - file: 6-my2ogpcp.webp
+    width: 101
+  - file: 7-my2ogryv.webp
+    width: 101
 ---
