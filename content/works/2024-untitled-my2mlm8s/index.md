@@ -1,7 +1,14 @@
 ---
-title: { ko: "무제", en: "Untitled" }
+title: { ko: "하울링 벌트", en: "Howling vault" }
 year: 2024
 list_order: 3
 forms: []
-materials: { ko: "", en: "" }
+materials: { ko: "12개의 스피커, 나무 프레임, 전자기기 및 앰비소닉 시스템 등", en: "" }
+dimensions:
+  ko: 가변크기 (사운드 설치)
+venue:
+  ko: 옥상팩토리
+series: flocking-feedback
+related_themes:
+  - feedback
 ---
