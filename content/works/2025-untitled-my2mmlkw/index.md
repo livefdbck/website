@@ -16,14 +16,25 @@ venue:
   ko: 묵리 459, 용인
 images:
   - file: 1-my2vmzw4.webp
+    caption:
+      ko: 퇴적의 부유, 스피커 유닛, 플라스틱 카본보드, 앰프, 전선, 가변크기, 2025
   - file: 2-my2vn23k.webp
     pair: true
+    caption:
+      ko: 퇴적의 부유, 스피커 유닛, 플라스틱 카본보드, 앰프, 전선, 가변크기, 2025
   - file: 3-my2vn432.webp
+    caption:
+      ko: 퇴적의 부유, 스피커 유닛, 플라스틱 카본보드, 앰프, 전선, 가변크기, 2025
   - file: 4-my2vn61f.webp
     pair: true
+    caption:
+      ko: 퇴적의 부유, 스피커 유닛, 플라스틱 카본보드, 앰프, 전선, 가변크기, 2025
   - file: 5-my2vn897.webp
     width: 101
   - file: 6-my2vn9u5.webp
+    width: 79
+    caption:
+      ko: 퇴적의 부유, 스피커 유닛, 플라스틱 카본보드, 앰프, 전선, 가변크기, 2025
 blocks:
   - type: text
     main: true
