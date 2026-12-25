@@ -1,5 +1,5 @@
 ---
-title: { ko: "피지컬 피드백", en: "Physical feedback" }
+title: { ko: "공연 <약수사>", en: "Performance <Yaksu-sa>" }
 year: 2025
 list_order: 2
 forms:
