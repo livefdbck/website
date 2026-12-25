@@ -36,10 +36,11 @@ images:
     width: 101
   - file: 20240428-0203-my2lui3e.webp
     width: 101
+  - file: 20240428-0102-my2lzu17.webp
   - file: 20240428-0205-my2luk0u.webp
+    pair: true
   - file: 20240428-0109-my2lz89a.webp
     pair: true
-  - file: 20240428-0102-my2lzu17.webp
 cover: ./install-02.jpg
 list_order: 1
 blocks:
