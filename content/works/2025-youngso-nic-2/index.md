@@ -1,5 +1,5 @@
 ---
-title: { ko: 영소-닉 Ⅱ, en: Youngso-Nic Ⅱ }
+title: { ko: 영소닉 Ⅱ, en: Youngso-Nic Ⅱ }
 year: 2025 # 예전 문서에는 2024로 적혀 있었어요
 series: flocking-feedback
 order: 3
