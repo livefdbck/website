@@ -32,8 +32,6 @@ images:
   - file: 20240428-0107-my2lu87k.webp
   - file: 20240428-0108-my2lub38.webp
     pair: true
-  - file: 20240428-0205-my2luk0u.webp
-    pair: true
 cover: ./install-02.jpg
 list_order: 1
 blocks:
