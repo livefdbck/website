@@ -21,14 +21,19 @@ videos:
   - youtube: https://youtu.be/T8h8b_NZDcg
     presentation: b39
 images:
-  - file: ./install-01.jpg
-    presentation: b39
-    width: 57
-    align: right
   - file: ./install-02.jpg
     presentation: b39
     pair: true
     gap: 4
 cover: ./install-02.jpg
 list_order: 1
+blocks:
+  - type: text
+    main: true
+  - type: presentation
+    id: b39
+  - type: video
+    j: 0
+  - type: image
+    i: 0
 ---
