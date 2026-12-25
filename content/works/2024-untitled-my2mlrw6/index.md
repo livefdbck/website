@@ -60,6 +60,26 @@ blocks:
     i: 15
   - type: image
     i: 16
+  - type: image
+    i: 17
+  - type: image
+    i: 18
+  - type: image
+    i: 19
+  - type: image
+    i: 20
+  - type: image
+    i: 21
+  - type: image
+    i: 22
+  - type: image
+    i: 23
+  - type: image
+    i: 24
+  - type: image
+    i: 25
+  - type: image
+    i: 26
 series: flocking-feedback
 related_themes:
   - feedback
@@ -94,5 +114,22 @@ images:
   - file: 9-my2rktls.webp
     width: 101
   - file: 10-my2rkvvh.webp
+    width: 101
+  - file: 1-my2s0dxe.webp
+    width: 101
+  - file: 2-my2s0gib.webp
+    width: 101
+  - file: 3-1-my2s0iot.webp
+  - file: 4-my2s0lef.webp
+    pair: true
+  - file: 5-my2s0nmg.webp
+  - file: 6-my2s0puj.webp
+    pair: true
+  - file: 7-my2s0rym.webp
+  - file: 8-my2s0u3j.webp
+    pair: true
+  - file: 9-my2s0wj5.webp
+    width: 101
+  - file: 10-my2s0z8c.webp
     width: 101
 ---
