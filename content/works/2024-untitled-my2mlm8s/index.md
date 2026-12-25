@@ -11,4 +11,11 @@ venue:
 series: flocking-feedback
 related_themes:
   - feedback
+videos:
+  - youtube: https://youtu.be/LEV10FvFSDE?si=hNeOnRpLZqkqC70S
+blocks:
+  - type: text
+    main: true
+  - type: video
+    j: 0
 ---
