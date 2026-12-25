@@ -131,16 +131,30 @@ images:
       ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 1-my2p5g7f.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 2-my2p5iah.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 3-my2p5kym.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 4-my2p5nj7.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 5-my2p5pms.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 6-my2p5rl4.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
   - file: 7-my2p5tz0.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 3, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 진상태"
 ---
