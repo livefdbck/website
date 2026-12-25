@@ -47,16 +47,30 @@ blocks:
 images:
   - file: 1-my2ogd50.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 고휘"
   - file: 2-my2ogfu9.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 고휘"
   - file: 3-my2ogilu.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 고휘"
   - file: 4-my2ogkxs.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 고휘"
   - file: 5-my2ogmvu.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석"
   - file: 6-my2ogpcp.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 고휘"
   - file: 7-my2ogryv.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 고휘"
 ---
