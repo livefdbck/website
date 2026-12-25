@@ -11,4 +11,24 @@ venue:
 series: physical-feedback
 related_themes:
   - feedback
+images:
+  - file: 1-my2ln2j3.webp
+    width: 101
+  - file: 2-my2ln3v6.webp
+    width: 101
+  - file: 3-my2ln5g9.webp
+    width: 101
+  - file: 4-my2ln734.webp
+    width: 101
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
 ---
