@@ -22,4 +22,64 @@ blocks:
     main: true
   - type: video
     j: 0
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
+  - type: image
+    i: 7
+  - type: image
+    i: 8
+  - type: image
+    i: 9
+  - type: image
+    i: 10
+  - type: image
+    i: 11
+  - type: image
+    i: 12
+  - type: image
+    i: 13
+  - type: image
+    i: 14
+  - type: image
+    i: 15
+images:
+  - file: 1-my2nlnw0.webp
+    width: 101
+  - file: 2-my2nlqj6.webp
+  - file: 3-my2nltcl.webp
+    pair: true
+  - file: 4-my2nlvhh.webp
+    width: 101
+  - file: 5-my2nlxll.webp
+  - file: 6-my2nlzxp.webp
+    pair: true
+  - file: 7-my2nm276.webp
+  - pair: true
+  - file: 9-my2nm5wa.webp
+    width: 101
+  - file: 10-my2nm7yf.webp
+    width: 101
+  - file: 11-my2nmacr.webp
+    width: 101
+  - file: 12-my2nmcg5.webp
+  - file: 13-my2nmecv.webp
+    pair: true
+  - file: 14-my2nmgjx.webp
+    width: 101
+  - file: 15-my2nmikj.webp
+    width: 101
+  - file: 16-my2nmky7.webp
+    width: 101
 ---
