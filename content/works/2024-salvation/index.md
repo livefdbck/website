@@ -51,6 +51,4 @@ blocks:
     i: 3
   - type: image
     i: 4
-  - type: image
-    i: 5
 ---
