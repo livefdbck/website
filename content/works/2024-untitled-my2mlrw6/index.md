@@ -2,7 +2,10 @@
 title: { ko: "영소닉", en: "Youngso-Nic" }
 year: 2024
 list_order: 3
-forms: []
+forms:
+  - sound
+  - installation
+  - performance
 materials: { ko: "", en: "" }
 videos:
   - youtube: https://youtu.be/nMlHWgZkDGE?si=x5OGSSONVdeO8mS3
