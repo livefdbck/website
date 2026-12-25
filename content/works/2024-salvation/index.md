@@ -20,11 +20,29 @@ presentations:
 videos:
   - youtube: https://youtu.be/T8h8b_NZDcg
     presentation: b39
+    caption:
+      ko: 셀베이션
 images:
   - file: ./install-02.jpg
     presentation: b39
     pair: true
     gap: 4
+  - file: 20240428-0101-my2ltyea.webp
+    width: 101
+  - file: 20240428-0102-my2lu0xb.webp
+  - file: 20240428-0105-my2lu3lf.webp
+    width: 101
+  - file: 20240428-0106-my2lu5qh.webp
+    width: 101
+  - file: 20240428-0107-my2lu87k.webp
+  - file: 20240428-0108-my2lub38.webp
+    pair: true
+  - file: 20240428-0109-my2ludci.webp
+  - file: 20240428-0202-my2lufnx.webp
+    width: 101
+  - file: 20240428-0203-my2lui3e.webp
+    width: 101
+  - file: 20240428-0205-my2luk0u.webp
 cover: ./install-02.jpg
 list_order: 1
 blocks:
@@ -36,4 +54,24 @@ blocks:
     j: 0
   - type: image
     i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
+  - type: image
+    i: 6
+  - type: image
+    i: 7
+  - type: image
+    i: 8
+  - type: image
+    i: 9
+  - type: image
+    i: 10
 ---
