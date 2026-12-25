@@ -89,16 +89,30 @@ images:
       ko: "하울링 벌트 1, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 고휘"
   - file: 1-my2ot18q.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 2-my2ot4dr.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 3-my2ot6y3.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 4-my2ot9q1.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 5-my2otbwa.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 6-my2oteyy.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
   - file: 7-my2othg3.webp
     width: 101
+    caption:
+      ko: "하울링 벌트 2, 사운드 퍼포먼스 전경, 퍼포머: 한재석, 송지윤"
 ---
