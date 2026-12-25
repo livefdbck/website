@@ -21,7 +21,7 @@ videos:
   - youtube: https://youtu.be/T8h8b_NZDcg
     presentation: b39
     caption:
-      ko: 셀베이션
+      ko: 셀베이션, 트랜스듀서, 실리콘, 전자부품, 멀티채널 사운드 시스템, 가변크기, 2024
 images:
   - file: ./install-02.jpg
     presentation: b39
