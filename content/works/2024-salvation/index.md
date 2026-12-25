@@ -23,10 +23,6 @@ videos:
     caption:
       ko: "셀베이션, 트랜스듀서, 실리콘, 전자부품, 멀티채널 사운드 시스템, 가변크기, 2024 (퍼포먼스 전경: 부천아트벙커 B39, 부천)"
 images:
-  - file: ./install-02.jpg
-    presentation: b39
-    pair: true
-    gap: 4
   - file: 20240428-0101-my2ltyea.webp
     width: 101
   - file: 20240428-0105-my2lu3lf.webp
@@ -69,6 +65,4 @@ blocks:
     i: 7
   - type: image
     i: 8
-  - type: image
-    i: 9
 ---
