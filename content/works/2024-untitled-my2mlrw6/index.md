@@ -13,7 +13,7 @@ videos:
       ko: "영소닉2, 사운드 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 남궁예은, 중원"
   - youtube: https://youtu.be/HXrNugu6jmk?si=sZy05TL5inc3C33y
     caption:
-      ko: "영소닉1, 사운드 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 이안존, 이한주, 지나가던 조씨"
+      ko: "영소닉3, 사운드 퍼포먼스 아카이브 비디오, 퍼포머: 한재석, 이안존, 이한주, 지나가던 조씨"
 blocks:
   - type: text
     main: true
