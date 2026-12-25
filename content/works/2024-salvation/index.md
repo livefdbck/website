@@ -32,6 +32,4 @@ blocks:
     id: b39
   - type: video
     j: 0
-  - type: image
-    i: 0
 ---
