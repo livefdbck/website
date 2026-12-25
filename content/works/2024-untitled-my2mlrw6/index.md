@@ -186,4 +186,5 @@ images:
     width: 101
     caption:
       ko: "영소닉3, 사운드 퍼포먼스, 퍼포머: 한재석, 이안존, 이한주, 지나가던 조씨"
+    cover: true
 ---
