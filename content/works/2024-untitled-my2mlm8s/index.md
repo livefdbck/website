@@ -14,6 +14,7 @@ related_themes:
 videos:
   - youtube: https://youtu.be/LEV10FvFSDE?si=hNeOnRpLZqkqC70S
   - youtube: https://youtu.be/KXvlxMRlRqg?si=qubxJDn32FrYMk_R
+  - youtube: https://youtu.be/-Et71QbLQw8?si=TBr_zDSGVntV8fq1
 blocks:
   - type: text
     main: true
@@ -21,4 +22,6 @@ blocks:
     j: 0
   - type: video
     j: 1
+  - type: video
+    j: 2
 ---
