@@ -22,7 +22,7 @@ videos:
     presentation: b39
     caption:
       ko: "셀베이션, 트랜스듀서, 실리콘, 전자부품, 멀티채널 사운드 시스템, 가변크기, 2024 (퍼포먼스 전경: 부천아트벙커 B39, 부천)"
-images: [ { file: 1-my2m5nsg.webp, width: 101 }, { file: 2-my2m5pog.webp, width: 101 }, { file: 3-my2m5rz5.webp, width: 101 }, { file: 4-my2m5urw.webp }, { file: 5-my2m5x33.webp, pair: true }, { file: 6-my2m5zos.webp, width: 101 }, { file: 7-my2m61w9.webp }, { file: 8-my2m643p.webp, pair: true }, { file: 9-my2m66at.webp, width: 101 }, { file: 11-my2ma4js.webp }, { file: 12-my2ma6zx.webp, pair: true } ]
+images: [ { file: 1-my2m5nsg.webp, width: 101 }, { file: 2-my2m5pog.webp, width: 101 }, { file: 3-my2m5rz5.webp, width: 101 }, { file: 4-my2m5urw.webp }, { file: 5-my2m5x33.webp, pair: true }, { file: 6-my2m5zos.webp, width: 101 }, { file: 7-my2m61w9.webp }, { file: 8-my2m643p.webp, pair: true }, { file: 9-my2m66at.webp, width: 101 }, { file: 11-my2ma4js.webp }, { file: 12-my2ma6zx.webp, pair: true }, { file: 10-my2mafn6.webp, width: 101 } ]
 cover: ./install-02.jpg
 list_order: 1
 blocks:
@@ -54,4 +54,6 @@ blocks:
     i: 9
   - type: image
     i: 10
+  - type: image
+    i: 11
 ---
