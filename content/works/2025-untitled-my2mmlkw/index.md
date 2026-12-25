@@ -14,4 +14,29 @@ dimensions:
   ko: speaker units, plastic board, amp, electric wires
 venue:
   ko: 묵리 459, 용인
+images:
+  - file: 1-my2vmzw4.webp
+  - file: 2-my2vn23k.webp
+    pair: true
+  - file: 3-my2vn432.webp
+  - file: 4-my2vn61f.webp
+    pair: true
+  - file: 5-my2vn897.webp
+    width: 101
+  - file: 6-my2vn9u5.webp
+blocks:
+  - type: text
+    main: true
+  - type: image
+    i: 0
+  - type: image
+    i: 1
+  - type: image
+    i: 2
+  - type: image
+    i: 3
+  - type: image
+    i: 4
+  - type: image
+    i: 5
 ---
